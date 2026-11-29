@@ -293,9 +293,9 @@ PanelWindow {
                             }
 
                             Text {
-                                visible: !!sec.modelData.hint
+                                visible: !!sec.modelData.description
                                 width: parent.width
-                                text: sec.modelData.hint || ""
+                                text: sec.modelData.description || ""
                                 wrapMode: Text.WordWrap
                                 color: Theme.text
                                 opacity: 0.6

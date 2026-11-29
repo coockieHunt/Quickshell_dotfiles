@@ -14,6 +14,8 @@ Singleton {
     property bool splashDone: false
     property bool minTimeElapsed: false
 
+    property bool useWallpaperColors: true
+
     property color bg: Qt.rgba(0.157, 0.157, 0.157, 0.88)
     readonly property real backgroundOpacity: 0.88
     property color surface: "#3c3836"
@@ -178,8 +180,26 @@ Singleton {
         const fonts = config.fonts
         const superCfg = config.superHighlight
 
-        if (!root.themeReady)
+        // CHANGED: choix de la source des couleurs
+        const wasWallpaper = root.useWallpaperColors
+        root.useWallpaperColors =
+            typeof c.useWallpaperColors === "boolean" ? c.useWallpaperColors : true
+
+        if (!root.useWallpaperColors) {
+            // Couleurs fixes : toujours appliquées depuis config.jsonc
             root.applyThemeColors(c)
+
+            if (!root.themeReady) {
+                root.themeReady = true
+                settleTimer.start()
+            }
+        } else if (!root.themeReady) {
+            // Mode fond d'écran : la config sert de repli tant que la palette n'est pas prête
+            root.applyThemeColors(c)
+        } else if (!wasWallpaper) {
+            // Retour au mode fond d'écran : recharger la palette générée
+            colorsFile.reload()
+        }
 
         root.cornerRadius = ui.cornerRadius
         root.accentBorders = ui.accentBorders
@@ -335,6 +355,10 @@ Singleton {
         onFileChanged: reload()
 
         onLoaded: {
+            // NEW: palette du fond d'écran ignorée si le mode est désactivé
+            if (!root.useWallpaperColors)
+                return
+
             try {
                 const loaded = root.applyThemeColors(JSON.parse(text()))
 

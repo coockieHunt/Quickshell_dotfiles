@@ -1,6 +1,7 @@
 {
     // Defines the main interface colors.
     "theme": {
+        "useWallpaperColors": true,
         "bg": "#0f1417",
         "surface": "#1b2023",
         "text": "#dfe3e7",

@@ -3,15 +3,16 @@ import QtQuick
 QtObject {
     readonly property var pages: [
         { name: "Thème", icon: "palette", sections: [
-            { title: "Couleurs (repli, le fond d'écran peut les remplacer)",
-              description: "Couleurs de l'interface. Quand un fond d'écran est appliqué, sa palette prend le dessus ; ces valeurs servent de repli.",
+            { title: "Couleurs",
+              description: "Activé, la palette du fond d'écran remplace les couleurs ci-dessous (elles servent de repli). Désactivé, ces couleurs sont utilisées telles quelles.",
               fields: [
-                { path: "theme.bg", label: "Fond", type: "color" },
-                { path: "theme.surface", label: "Surface", type: "color" },
-                { path: "theme.text", label: "Texte", type: "color" },
-                { path: "theme.accent", label: "Accent", type: "color" },
-                { path: "theme.textOnAccent", label: "Texte sur accent", type: "color" },
-                { path: "theme.buttonHover", label: "Survol des boutons", type: "color" }
+                { path: "theme.useWallpaperColors", label: "Couleurs du fond d'écran", type: "bool" },
+                { path: "theme.bg", label: "Fond", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { path: "theme.surface", label: "Surface", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { path: "theme.text", label: "Texte", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { path: "theme.accent", label: "Accent", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { path: "theme.textOnAccent", label: "Texte sur accent", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { path: "theme.buttonHover", label: "Survol des boutons", type: "color", disabledWhen: "theme.useWallpaperColors" }
             ]},
             { title: "Style",
               description: "Forme des éléments : arrondi des coins et bordures colorées avec l'accent.",
@@ -121,7 +122,7 @@ QtObject {
                 { path: "watchers.soundExt", label: "Extension", type: "string" }
             ]},
             { title: "Sons par évènement",
-              description: "Nom du fichier joué pour chaque évènement (sans l'extension), ou un chemin complet.",
+              description: "Nom du fichier joué pour chaque évènement (sans l'extension), ou un chemin complet. Si le fichier est absent, un bip de secours est joué.",
               fields: [
                 { path: "watchers.sounds.plug", label: "Secteur branché", type: "string" },
                 { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string" },

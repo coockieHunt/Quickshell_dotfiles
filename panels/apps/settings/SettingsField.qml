@@ -1,6 +1,7 @@
 import QtQuick
 import "../../../components/action"
 import "../../../components/info"
+import "../../../services"
 import "../../../theme"
 
 Item {
@@ -9,7 +10,15 @@ Item {
     required property var field
     property real labelWidth: 240
 
+    readonly property bool locked:
+        !!root.field.disabledWhen
+        && ConfigStore.val(root.field.disabledWhen, false) === true
+
     height: 38
+    opacity: locked ? 0.4 : 1
+    enabled: !locked
+
+    Behavior on opacity { NumberAnimation { duration: 120 } }
 
     Text {
         anchors.verticalCenter: parent.verticalCenter
