@@ -10,22 +10,61 @@ Scope {
     property bool ready: false
     property bool lowWarned: false
 
+    readonly property string fallbackPath: Quickshell.shellPath("sond/fallback.wav")
+
     Timer {
         interval: 2000
         running: true
         onTriggered: root.ready = true
     }
 
+    Component {
+        id: playerComponent
+
+        Process {
+            id: player
+
+            property string event: ""
+            property string path: ""
+            property bool isFallback: false
+
+            running: true
+            command: ["pw-play", player.path]
+
+            onExited: (exitCode) => {
+                if (exitCode !== 0) {
+                    if (player.isFallback) {
+                        console.warn("[Watchers] fallback sound failed for '" + player.event + "':", player.path)
+                    } else {
+                        console.warn("[Watchers] sound failed for '" + player.event + "':", player.path, "-> using fallback")
+                        root.playFallback(player.event)
+                    }
+                }
+                player.destroy()
+            }
+        }
+    }
+
+    function playFallback(event) {
+        playerComponent.createObject(root, {
+            event: event,
+            path: root.fallbackPath,
+            isFallback: true
+        })
+    }
 
     function playSound(event) {
         const path = Theme.soundPath(event)
-        if (path !== "")
-            Quickshell.execDetached(["pw-play", path])
+        if (path === "") {
+            console.warn("[Watchers] no sound configured for '" + event + "' -> using fallback")
+            root.playFallback(event)
+            return
+        }
+        playerComponent.createObject(root, { event: event, path: path, isFallback: false })
     }
 
     function notify(title, body, urgency) {
         Quickshell.execDetached(["notify-send", "-a", "Système", "-u", urgency || "normal", title, body || ""])
-
     }
 
     Connections {
