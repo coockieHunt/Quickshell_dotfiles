@@ -17,7 +17,6 @@ Scope {
     }
 
 
-    // event : plug, unplug, batteryLow, usbAdd, usbRemove (voir watchers.sounds dans config.jsonc)
     function playSound(event) {
         const path = Theme.soundPath(event)
         if (path !== "")

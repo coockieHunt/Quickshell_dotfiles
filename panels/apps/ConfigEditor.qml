@@ -1,0 +1,417 @@
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import QtQuick
+import QtQuick.Controls
+import "../../components"
+import "../../components/action"
+import "../../services"
+import "../../theme"
+import "settings"
+
+PanelWindow {
+    id: win
+    visible: false
+
+    readonly property real cardAlpha: 0.97
+
+    readonly property bool navRight: false
+    property bool navCollapsed: false
+
+    property int page: 0
+    readonly property var sections: schema.pages[page].sections
+
+    property string pendingAction: ""
+    readonly property bool confirming: pendingAction !== ""
+
+    function toggle() { visible = !visible }
+
+    function requestSave() {
+        if (ConfigStore.dirty)
+            pendingAction = "save"
+    }
+
+    function requestReload() {
+        if (ConfigStore.dirty)
+            pendingAction = "reload"
+        else
+            ConfigStore.reload()
+    }
+
+    function requestClose() {
+        if (ConfigStore.dirty)
+            pendingAction = "close"
+        else
+            visible = false
+    }
+
+    screen: Quickshell.screens[0]
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-config"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    SettingsSchema { id: schema }
+
+    IpcHandler {
+        target: "config"
+        function toggle(): void { win.toggle() }
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        enabled: win.visible && !win.confirming
+        onActivated: win.requestClose()
+    }
+
+    Shortcut {
+        sequences: ["Ctrl+Return", "Ctrl+Enter"]
+        enabled: win.visible && ConfigStore.dirty && !win.confirming
+        onActivated: win.requestSave()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+R"
+        enabled: win.visible && !win.confirming
+        onActivated: win.requestReload()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+PgDown"
+        enabled: win.visible && !win.confirming
+        onActivated: win.page = (win.page + 1) % schema.pages.length
+    }
+
+    Shortcut {
+        sequence: "Ctrl+PgUp"
+        enabled: win.visible && !win.confirming
+        onActivated: win.page = (win.page - 1 + schema.pages.length) % schema.pages.length
+    }
+
+    onVisibleChanged: {
+        if (visible && !ConfigStore.dirty)
+            ConfigStore.reload()
+        if (!visible)
+            pendingAction = ""
+    }
+    onPageChanged: flick.contentY = 0
+
+    ModalBackdrop {
+        anchors.fill: parent
+        onDismissed: if (!win.confirming) win.requestClose()
+    }
+
+    Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: Math.min(1000, win.screen.width * 0.88)
+        height: Math.min(720, win.screen.height * 0.88)
+        radius: Theme.cornerRadius
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
+        clip: true
+
+        MouseArea { anchors.fill: parent }
+
+        Rectangle {
+            id: sidebar
+            x: win.navRight ? card.width - width : 0
+            y: 0
+            width: win.navCollapsed ? 44 : 180
+            height: card.height
+            color: Theme.componentSurface
+
+            Behavior on width {
+                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+            }
+
+            Column {
+                anchors.fill: parent
+                spacing: 2
+
+                Item {
+                    width: parent.width
+                    height: 36
+
+                    Text {
+                        visible: !win.navCollapsed
+                        anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: "Paramètres"
+                        color: Theme.accent
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize + 4
+                        font.bold: true
+                    }
+
+                    Rectangle {
+                        width: 28
+                        height: 28
+                        radius: 4
+                        color: collapseMouse.containsMouse ? Theme.buttonHover : "transparent"
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            right: win.navCollapsed ? undefined : parent.right
+                            rightMargin: win.navCollapsed ? 0 : 4
+                            horizontalCenter: win.navCollapsed ? parent.horizontalCenter : undefined
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: win.navCollapsed
+                                ? (win.navRight ? "chevron_left" : "chevron_right")
+                                : (win.navRight ? "chevron_right" : "chevron_left")
+                            color: Theme.text
+                            font.family: Theme.iconFont
+                            font.pixelSize: Theme.iconSize
+                        }
+
+                        MouseArea {
+                            id: collapseMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.navCollapsed = !win.navCollapsed
+                        }
+                    }
+                }
+
+                Repeater {
+                    model: schema.pages
+
+                    delegate: Rectangle {
+                        id: navItem
+                        required property var modelData
+                        required property int index
+                        readonly property bool selected: win.page === index
+
+                        width: parent.width
+                        height: 32
+                        radius: 0
+                        color: selected ? Theme.accent
+                             : navMouse.containsMouse ? Theme.buttonHover : "transparent"
+
+                        Row {
+                            anchors {
+                                verticalCenter: parent.verticalCenter
+                                left: win.navCollapsed ? undefined : parent.left
+                                leftMargin: win.navCollapsed ? 0 : 8
+                                horizontalCenter: win.navCollapsed ? parent.horizontalCenter : undefined
+                            }
+                            spacing: 8
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: navItem.modelData.icon || "tune"
+                                color: navItem.selected ? Theme.textOnAccent : Theme.text
+                                font.family: Theme.iconFont
+                                font.pixelSize: Theme.iconSize
+                            }
+
+                            Text {
+                                visible: !win.navCollapsed
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: navItem.modelData.name
+                                color: navItem.selected ? Theme.textOnAccent : Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize
+                                font.bold: navItem.selected
+                            }
+                        }
+
+                        MouseArea {
+                            id: navMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.page = navItem.index
+                        }
+                    }
+                }
+            }
+        }
+
+        Flickable {
+            id: flick
+            anchors {
+                left: win.navRight ? parent.left : sidebar.right
+                right: win.navRight ? sidebar.left : parent.right
+                top: parent.top
+                bottom: footer.top
+                topMargin: 8
+                bottomMargin: 8
+            }
+            contentWidth: width
+            contentHeight: content.height
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+
+            Column {
+                id: content
+                width: flick.width
+                spacing: 8
+
+                Repeater {
+                    model: win.sections
+
+                    delegate: Rectangle {
+                        id: sec
+                        required property var modelData
+
+                        width: content.width
+                        height: secColumn.height + 16
+                        radius: 0
+                        color: "transparent"
+
+                        Column {
+                            id: secColumn
+                            anchors {
+                                left: parent.left
+                                right: parent.right
+                                top: parent.top
+                                leftMargin: 12
+                                rightMargin: 12
+                                topMargin: 8
+                            }
+                            spacing: 4
+
+                            Text {
+                                text: sec.modelData.title
+                                color: Theme.accent
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize + 1
+                                font.bold: true
+                                bottomPadding: 4
+                            }
+
+                            Text {
+                                visible: !!sec.modelData.hint
+                                width: parent.width
+                                text: sec.modelData.hint || ""
+                                wrapMode: Text.WordWrap
+                                color: Theme.text
+                                opacity: 0.6
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize - 1
+                                bottomPadding: 2
+                            }
+
+                            Rectangle { width: parent.width; height: 1; color: Theme.componentBorder }
+
+                            Repeater {
+                                model: sec.modelData.fields
+
+                                delegate: SettingsField {
+                                    required property var modelData
+                                    width: Math.min(secColumn.width, 620)
+                                    field: modelData
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Item {
+            id: footer
+            anchors {
+                left: win.navRight ? parent.left : sidebar.right
+                right: win.navRight ? sidebar.left : parent.right
+                bottom: parent.bottom
+            }
+            height: 48
+
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 1
+                color: Theme.componentBorder
+            }
+
+            Text {
+                anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+                text: ConfigStore.dirty ? "●  " + ConfigStore.status : ConfigStore.status
+                color: ConfigStore.dirty ? Theme.accent : Theme.text
+                opacity: ConfigStore.dirty ? 1 : 0.7
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize
+            }
+
+            Row {
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                spacing: Theme.spacing
+
+                TextButton {
+                    text: "Recharger"
+                    keycap: "Ctrl+R"
+                    paddingH: Theme.margin * 0.8
+                    paddingV: 4
+                    contentHeight: 30
+                    onClicked: win.requestReload()
+                }
+
+                TextButton {
+                    text: "Enregistrer"
+                    keycap: "Ctrl+Entrée"
+                    highlighted: true
+                    enabled: ConfigStore.dirty
+                    paddingH: Theme.margin * 0.8
+                    paddingV: 4
+                    contentHeight: 30
+                    onClicked: win.requestSave()
+                }
+            }
+        }
+
+        ConfirmDialog {
+            id: confirmDialog
+            opened: win.confirming
+            destructive: win.pendingAction !== "save"
+
+            title: win.pendingAction === "save"   ? "Enregistrer la configuration ?"
+                 : win.pendingAction === "close"  ? "Quitter sans enregistrer ?"
+                 :                                  "Recharger la configuration ?"
+
+            message: win.pendingAction === "save"
+                ? "Les modifications seront écrites dans le fichier et appliquées en direct."
+                : "Les modifications non enregistrées seront perdues."
+
+            cancelText: "Annuler"
+
+            confirmText: win.pendingAction === "save"   ? "Enregistrer"
+                       : win.pendingAction === "close"  ? "Quitter"
+                       :                                  "Recharger"
+
+            onConfirmed: {
+                const action = win.pendingAction
+                win.pendingAction = ""
+                if (action === "save") {
+                    ConfigStore.save()
+                } else if (action === "reload") {
+                    ConfigStore.reload()
+                } else if (action === "close") {
+                    ConfigStore.reload()
+                    win.visible = false
+                }
+            }
+            onCancelled: win.pendingAction = ""
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            z: 100
+            radius: card.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Theme.componentBorder
+        }
+    }
+}

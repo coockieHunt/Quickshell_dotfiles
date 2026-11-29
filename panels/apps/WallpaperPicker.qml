@@ -337,6 +337,13 @@ PanelWindow {
         }
     }
 
+    Shortcut {
+        sequence: "Escape"
+        enabled: root.visible
+        onActivated: root.visible = false
+    }
+
+
     ConfirmDialog {
         opened: root.wallpaperToDelete !== ""
         title: "Supprimer ce fond d’écran ?"

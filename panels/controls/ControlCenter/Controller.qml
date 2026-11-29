@@ -10,7 +10,7 @@ Scope {
     id: root
 
     property bool panelOpen: false
-    property string panelMode: "notifications"
+    property string panelMode: "control"
     property var macroControl: null
     property var performanceControl: null
     property bool caffeineEnabled: false
@@ -159,7 +159,7 @@ Scope {
                 else if (event.key === Qt.Key_Left)
                     root.showPanelMode("performance")
                 else if (event.key === Qt.Key_Right)
-                    root.showPanelMode("notifications")
+                    root.showPanelMode("control")
                 else
                     return
                 event.accepted = true
@@ -208,7 +208,7 @@ Scope {
                     model: [
                         { mode: "performance", label: "Perf.", icon: "keyboard_arrow_left" },
                         { mode: "both", label: "Les deux", icon: "keyboard_arrow_up" },
-                        { mode: "notifications", label: "Controlle", icon: "keyboard_arrow_right" }
+                        { mode: "control", label: "Contrôle", icon: "keyboard_arrow_right" }
                     ]
 
                     delegate: Rectangle {

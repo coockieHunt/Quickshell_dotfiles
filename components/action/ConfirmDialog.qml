@@ -1,6 +1,5 @@
 import QtQuick
 import "../../theme"
-import "../../components/action"
 
 Item {
     id: root
@@ -10,6 +9,7 @@ Item {
     property string message: ""
     property string cancelText: "Annuler"
     property string confirmText: "Confirmer"
+    property bool destructive: false
 
     signal confirmed()
     signal cancelled()
@@ -129,7 +129,9 @@ Item {
                     height: 44
                     stretched: true
                     paddingH: Theme.margin * 0.75
-                    highlighted: true
+                    highlighted: !root.destructive
+                    warning: root.destructive
+                    buttonColor: root.destructive ? "#e5484d" : Theme.accent
                     text: root.confirmText
                     keycap: "↵"
                     onClicked: root.confirm()

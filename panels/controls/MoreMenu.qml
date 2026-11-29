@@ -121,7 +121,7 @@ Item {
             macroLocal.openPanel()
             break
         case "openSetting":
-            openConfigWithDefaultApp.running = true
+            Quickshell.execDetached(["qs", "ipc", "call", "config", "toggle"])
             break
         case "reload_qs":
             confirmReload = true
@@ -258,7 +258,7 @@ Item {
                                     { label: "Centre de contrôle", action: "control" },
                                     { label: "Macro", action: "macro" },
                                     { label: "Configuration", action: "openSetting" },
-                                    { label: "Recharger quickshell", action: "reload_qs" }
+                                    { label: "Recharger quickshell", action: "reload_qs" },
                                 ]
                             }
                         ]

@@ -51,7 +51,7 @@ Singleton {
     })
 
     property bool reduceBrightnessInEco: true
-    property string controlPanelDefaultMode: "notifications"
+    property string controlPanelDefaultMode: "control"
     property string launcherSearchUrl: "https://duckduckgo.com/?q={query}"
 
     property var weather: ({
@@ -197,7 +197,8 @@ Singleton {
         root.tlpChargeModes = powerProfile.tlpChargeModes || root.tlpChargeModes
         root.reduceBrightnessInEco = powerProfile.reduceBrightnessInEco
 
-        root.controlPanelDefaultMode = controlPanel.defaultMode
+        root.controlPanelDefaultMode =
+            controlPanel.defaultMode === "notifications" ? "control" : controlPanel.defaultMode
 
         if (launcher)
             root.launcherSearchUrl = launcher.searchUrl

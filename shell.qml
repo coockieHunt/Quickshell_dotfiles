@@ -3,7 +3,6 @@ import Quickshell.Io
 import "panels/apps"
 import "panels/controls"
 import "panels/controls/ControlCenter"
-//import "panels/controls/Bar"
 import "panels/desktop"
 import "panels/notifications"
 import "services"
@@ -18,6 +17,7 @@ Scope {
     DriftBackdrop {}
     Launcher { id: launcher }
     WallpaperPicker { id: picker }
+    ConfigEditor {}
     PowerMenu { id: powerMenu }
     Macro { id: macro }
     Watchers {}

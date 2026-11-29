@@ -21,7 +21,7 @@ Item {
     }
 
     Rectangle {
-        visible: controller.panelMode !== "notifications"
+        visible: controller.panelMode !== "control"
         width: 320
         radius: Theme.cornerRadius
         color: Theme.componentBackground
