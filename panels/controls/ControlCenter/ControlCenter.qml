@@ -1,6 +1,9 @@
+
+
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import "../../../components"
 import "../../../components/action"
 import "../../../theme"
@@ -10,6 +13,41 @@ Item {
     id: root
 
     required property var controller
+
+    function pickScreen() {
+        const screens = Quickshell.screens
+        const wanted = Theme.settingsScreen
+
+        if (wanted !== "focused" && wanted !== "primary") {
+            const byName = screens.find(s => s.name === wanted)
+            if (byName)
+                return byName
+        }
+
+        if (wanted === "primary")
+            return screens[0]
+
+        const focusedName = Hyprland.focusedMonitor?.name
+        const focused = screens.find(s => s.name === focusedName)
+        return focused ?? screens[0]
+    }
+
+    function updatePanelScreen() {
+        const window = root.QsWindow.window
+        if (window)
+            window.screen = root.pickScreen()
+    }
+
+    Connections {
+        target: controller
+
+        function onPanelOpenChanged() {
+            if (controller.panelOpen) {
+                root.updatePanelScreen()
+                powerSlider.refresh()
+            }
+        }
+    }
 
     Process {
         id: openConfigWithDefaultApp
@@ -22,7 +60,7 @@ Item {
             }
         }
     }
- 
+
     Process {
         id: openConfigWithEditor
         command: [Theme.textEditorApplication, Theme.configFilePath]
@@ -73,7 +111,6 @@ Item {
                 }
             }
 
-
             Row {
                 width: parent.width
                 height: 72
@@ -114,8 +151,6 @@ Item {
                     onClicked: controller.toggleCaffeine()
                 }
 
-
-
                 QuickSetting {
                     width: (parent.width - parent.spacing) / 2
                     label: "Avion"
@@ -131,19 +166,12 @@ Item {
                 width: parent.width
 
                 Connections {
-                    target: controller
-                    function onPanelOpenChanged() {
-                        if (controller.panelOpen) {
-                            powerSlider.refresh()
-                        }
-                    }
-                }
-
-                Connections {
                     target: powerSlider
+
                     function onProfileRequested(profile) {
                         controller.panelOpen = false
                     }
+
                     function onProfileChanged(profile) {
                         controller.handlePowerProfileSelected(
                             ["power-saver", "balanced", "performance"][profile])
@@ -174,12 +202,11 @@ Item {
                 enabled: controller.audio !== null
                 unavailableText: "0%"
                 onIconClicked: controller.toggleSound()
-                onDragged: (value) => {
+                onDragged: value => {
                     if (controller.audio)
                         controller.audio.volume = value
                 }
             }
-
 
             LevelSlider {
                 width: parent.width
@@ -189,7 +216,7 @@ Item {
                 value: controller.brightness
                 enabled: controller.brightnessStateKnown
                 onIconClicked: controller.setBrightness(0.01)
-                onDragged: (value) => controller.setBrightness(value)
+                onDragged: value => controller.setBrightness(value)
             }
 
             LevelSlider {
@@ -202,12 +229,11 @@ Item {
                 enabled: controller.mic !== null
                 unavailableText: "0%"
                 onIconClicked: controller.toggleMic()
-                onDragged: (value) => {
+                onDragged: value => {
                     if (controller.mic)
                         controller.mic.volume = value
                 }
             }
-
         }
     }
 }

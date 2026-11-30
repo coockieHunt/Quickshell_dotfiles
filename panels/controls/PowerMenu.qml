@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import QtQuick
 
 import "../../components"
@@ -29,14 +30,34 @@ PanelWindow {
         right: true
     }
 
+    function pickScreen() {
+        const screens = Quickshell.screens
+        const wanted = Theme.settingsScreen
+
+        if (wanted !== "focused" && wanted !== "primary") {
+            const byName = screens.find(s => s.name === wanted)
+            if (byName)
+                return byName
+        }
+
+        if (wanted === "primary")
+            return screens[0]
+
+        const focusedName = Hyprland.focusedMonitor?.name
+        const focused = screens.find(s => s.name === focusedName)
+        return focused ?? screens[0]
+    }
+
     IpcHandler {
         target: "power"
 
         function toggle(): void {
-            if (root.visible)
+            if (root.visible) {
                 root.closeMenu()
-            else
-                root.openOn(root.targetScreen)
+            } else {
+                Hyprland.refreshMonitors()
+                root.openOn(root.pickScreen())
+            }
         }
     }
 
