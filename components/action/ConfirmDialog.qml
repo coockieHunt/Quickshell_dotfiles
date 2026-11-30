@@ -121,6 +121,8 @@ Item {
                     paddingH: Theme.margin * 0.75
                     text: root.cancelText
                     keycap: "Esc"
+                    highlighted: true
+                    buttonColor: "#ec0000"
                     onClicked: root.cancel()
                 }
 
@@ -129,11 +131,9 @@ Item {
                     height: 44
                     stretched: true
                     paddingH: Theme.margin * 0.75
-                    highlighted: !root.destructive
-                    warning: root.destructive
-                    buttonColor: root.destructive ? "#e5484d" : Theme.accent
                     text: root.confirmText
                     keycap: "↵"
+                    highlighted: true
                     onClicked: root.confirm()
                 }
             }

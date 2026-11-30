@@ -258,13 +258,6 @@ PanelWindow {
                         }
                     }
                 }
-
-                TextButton {
-                    width: parent.width
-                    height: 40
-                    text: "Annuler"
-                    onClicked: root.closeMenu()
-                }
             }
         }
 

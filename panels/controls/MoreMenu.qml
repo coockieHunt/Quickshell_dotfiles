@@ -16,6 +16,7 @@ Item {
 
     property string expandedMenu: ""
     property bool confirmReload: false
+    property string confirmAction: ""
 
     required property var hostBar
 
@@ -65,12 +66,12 @@ Item {
     PanelWindow {
         id: confirmWindow
 
-        visible: root.confirmReload
+        visible: root.confirmReload || root.confirmAction !== ""
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
 
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.keyboardFocus: root.confirmReload
+        WlrLayershell.keyboardFocus: visible
             ? WlrKeyboardFocus.Exclusive
             : WlrKeyboardFocus.None
 
@@ -84,16 +85,40 @@ Item {
         ConfirmDialog {
             anchors.fill: parent
 
-            opened: root.confirmReload
-            title: "Recharger Quickshell ?"
-            message: "L’interface va se recharger. Les panneaux ouverts seront fermés."
-            confirmText: "Recharger"
+            opened: confirmWindow.visible
+            destructive: root.confirmAction === "shutdown"
+            title: root.confirmReload
+                ? "Recharger Quickshell ?"
+                : root.confirmAction === "shutdown"
+                    ? "Éteindre l’ordinateur ?"
+                    : "Verrouiller la session ?"
+            message: root.confirmReload
+                ? "L’interface va se recharger. Les panneaux ouverts seront fermés."
+                : root.confirmAction === "shutdown"
+                    ? "Toutes les applications seront fermées."
+                    : "La session sera verrouillée."
+            confirmText: root.confirmReload
+                ? "Recharger"
+                : root.confirmAction === "shutdown"
+                    ? "Éteindre"
+                    : "Verrouiller"
 
             onConfirmed: {
-                root.confirmReload = false
-                Quickshell.reload(true)
+                if (root.confirmReload) {
+                    root.confirmReload = false
+                    Quickshell.reload(true)
+                } else if (root.confirmAction === "shutdown") {
+                    Quickshell.execDetached(["systemctl", "poweroff"])
+                } else if (root.confirmAction === "lock") {
+                    Quickshell.execDetached(["hyprlock"])
+                }
+                root.confirmAction = ""
+                menuWindow.visible = false
             }
-            onCancelled: root.confirmReload = false
+            onCancelled: {
+                root.confirmReload = false
+                root.confirmAction = ""
+            }
         }
     }
 
@@ -127,10 +152,10 @@ Item {
             confirmReload = true
             break
         case "lock":
-            Quickshell.execDetached(["hyprlock"])
+            confirmAction = "lock"
             break
         case "shutdown":
-            Quickshell.execDetached(["systemctl", "poweroff"])
+            confirmAction = "shutdown"
             break
         case "full_menu":
             Quickshell.execDetached(["qs", "ipc", "call", "power", "toggle"])
@@ -141,7 +166,8 @@ Item {
             break
         }
 
-        menuWindow.visible = false
+        if (action !== "lock" && action !== "shutdown")
+            menuWindow.visible = false
     }
 
     BarButton {
@@ -210,7 +236,7 @@ Item {
 
         visible: false
         grabFocus: true
-        implicitWidth: 250
+        implicitWidth: 300
         implicitHeight: menuContent.implicitHeight + 20
         color: "transparent"
 
@@ -257,8 +283,7 @@ Item {
                                     { label: "Audio", action: "audio" },
                                     { label: "Centre de contrôle", action: "control" },
                                     { label: "Macro", action: "macro" },
-                                    { label: "Configuration", action: "openSetting" },
-                                    { label: "Recharger quickshell", action: "reload_qs" },
+                                    { label: "Recharger quickshell", action: "reload_qs" }
                                 ]
                             }
                         ]
@@ -500,6 +525,11 @@ Item {
                     Repeater {
                         model: [
                             {
+                                icon: "settings",
+                                action: "openSetting",
+                                color: Theme.accent
+                            },
+                            {
                                 icon: "power_settings_new",
                                 action: "shutdown",
                                 color: "#fb4934"
@@ -510,7 +540,7 @@ Item {
                                 color: "#83a598"
                             },
                             {
-                                icon: "more_horiz",
+                                icon: "power",
                                 action: "full_menu",
                                 color: Theme.accent
                             }
@@ -523,7 +553,7 @@ Item {
                             readonly property color actionColor:
                                 Qt.color(modelData.color)
 
-                            width: (menuContent.width - 12) / 3
+                            width: (menuContent.width - 18) / 4
                             height: 40
                             radius: Theme.cornerRadius
                             color: Qt.rgba(
