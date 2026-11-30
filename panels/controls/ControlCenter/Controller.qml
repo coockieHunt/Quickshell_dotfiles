@@ -170,6 +170,7 @@ Scope {
             anchors.fill: parent
             onDismissed: root.panelOpen = false
             shown: root.panelOpen
+            showHint: false
         }
 
         ControlCenter {
