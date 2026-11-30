@@ -1,3 +1,5 @@
+
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -13,6 +15,7 @@ import "settings"
 
 PanelWindow {
     id: win
+
     visible: false
 
     readonly property real cardAlpha: 0.97
@@ -26,26 +29,16 @@ PanelWindow {
     property string pendingAction: ""
     readonly property bool confirming: pendingAction !== ""
 
-    function pickScreen() {
-        const mode = Theme.settingsScreen
-
-        if (mode === "focused") {
-            const name = Hyprland.focusedMonitor?.name
-            const found = Quickshell.screens.find(s => s.name === name)
-            if (found)
-                return found
-        } else if (mode !== "primary") {
-            const found = Quickshell.screens.find(s => s.name === mode)
-            if (found)
-                return found
-        }
-
-        return Quickshell.screens[0]
+    ScreenService {
+        id: screenService
     }
 
     function toggle() {
-        if (!visible)
-            screen = pickScreen()
+        if (!visible) {
+            Hyprland.refreshMonitors()
+            screen = screenService.pickScreen()
+        }
+
         visible = !visible
     }
 
@@ -71,6 +64,7 @@ PanelWindow {
     screen: Quickshell.screens[0]
     color: "transparent"
     exclusionMode: ExclusionMode.Ignore
+
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "quickshell-config"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -82,11 +76,16 @@ PanelWindow {
         right: true
     }
 
-    SettingsSchema { id: schema }
+    SettingsSchema {
+        id: schema
+    }
 
     IpcHandler {
         target: "config"
-        function toggle(): void { win.toggle() }
+
+        function toggle(): void {
+            win.toggle()
+        }
     }
 
     Shortcut {
@@ -129,6 +128,7 @@ PanelWindow {
 
     Rectangle {
         id: card
+
         anchors.fill: parent
         radius: 0
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
@@ -140,6 +140,7 @@ PanelWindow {
 
         Rectangle {
             id: sidebar
+
             x: win.navRight ? card.width - width : 0
             y: 0
             width: win.navCollapsed ? 48 : 180
@@ -162,11 +163,13 @@ PanelWindow {
 
                 Column {
                     id: topNav
+
                     anchors {
                         top: parent.top
                         left: parent.left
                         right: parent.right
                     }
+
                     spacing: 2
 
                     Item {
@@ -175,11 +178,13 @@ PanelWindow {
 
                         Text {
                             visible: !win.navCollapsed
+
                             anchors {
                                 left: parent.left
                                 leftMargin: 8
                                 verticalCenter: parent.verticalCenter
                             }
+
                             text: "Paramètres"
                             color: Theme.accent
                             font.family: Theme.fontFamily
@@ -189,12 +194,14 @@ PanelWindow {
 
                         Rectangle {
                             id: collapseBtn
+
                             width: 32
                             height: 32
                             radius: Math.min(Theme.cornerRadius, 6)
                             color: collapseMouse.containsMouse
                                    ? Theme.buttonHover
                                    : "transparent"
+
                             anchors {
                                 verticalCenter: parent.verticalCenter
                                 right: win.navCollapsed ? undefined : parent.right
@@ -220,6 +227,7 @@ PanelWindow {
                                 height: 8
                                 radius: 4
                                 color: Theme.accent
+
                                 anchors {
                                     top: parent.top
                                     right: parent.right
@@ -238,6 +246,7 @@ PanelWindow {
 
                             MouseArea {
                                 id: collapseMouse
+
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
@@ -251,7 +260,9 @@ PanelWindow {
 
                         delegate: Item {
                             id: navCell
+
                             required property int index
+
                             readonly property var pageData: schema.pages[index]
                             readonly property bool selected: win.page === index
 
@@ -260,14 +271,17 @@ PanelWindow {
 
                             Rectangle {
                                 id: navItem
+
                                 anchors {
                                     fill: parent
                                     leftMargin: win.navCollapsed ? 4 : 0
                                     rightMargin: win.navCollapsed ? 4 : 0
                                 }
+
                                 radius: win.navCollapsed
                                         ? Math.min(Theme.cornerRadius, 6)
                                         : 0
+
                                 color: navCell.selected
                                        ? Theme.accent
                                        : (navMouse.containsMouse
@@ -283,6 +297,7 @@ PanelWindow {
                                                           ? parent.horizontalCenter
                                                           : undefined
                                     }
+
                                     spacing: 8
 
                                     Text {
@@ -317,6 +332,7 @@ PanelWindow {
 
                                 MouseArea {
                                     id: navMouse
+
                                     anchors.fill: parent
                                     hoverEnabled: true
                                     cursorShape: Qt.PointingHandCursor
@@ -336,6 +352,7 @@ PanelWindow {
                         rightMargin: win.navCollapsed ? 8 : 0
                         bottomMargin: 2
                     }
+
                     height: 1
                     color: Theme.componentBorder
                     opacity: 0.3
@@ -343,24 +360,29 @@ PanelWindow {
 
                 Item {
                     id: aboutCell
+
                     anchors {
                         bottom: parent.bottom
                         left: parent.left
                         right: parent.right
                     }
+
                     height: win.navCollapsed ? 36 : 32
                     readonly property bool selected: win.page === win.aboutPageIndex
 
                     Rectangle {
                         id: aboutNav
+
                         anchors {
                             fill: parent
                             leftMargin: win.navCollapsed ? 4 : 0
                             rightMargin: win.navCollapsed ? 4 : 0
                         }
+
                         radius: win.navCollapsed
                                 ? Math.min(Theme.cornerRadius, 6)
                                 : 0
+
                         color: aboutCell.selected
                                ? Theme.accent
                                : (aboutMouse.containsMouse
@@ -376,6 +398,7 @@ PanelWindow {
                                                   ? parent.horizontalCenter
                                                   : undefined
                             }
+
                             spacing: 8
 
                             Text {
@@ -422,6 +445,7 @@ PanelWindow {
 
                         MouseArea {
                             id: aboutMouse
+
                             anchors.fill: parent
                             hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
@@ -434,6 +458,7 @@ PanelWindow {
 
         Flickable {
             id: flick
+
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
@@ -442,6 +467,7 @@ PanelWindow {
                 topMargin: 8
                 bottomMargin: 8
             }
+
             contentWidth: width
             contentHeight: content.height
             clip: true
@@ -453,6 +479,7 @@ PanelWindow {
 
             Column {
                 id: content
+
                 width: flick.width
                 spacing: 8
 
@@ -461,6 +488,7 @@ PanelWindow {
 
                     delegate: Rectangle {
                         id: sec
+
                         required property var modelData
 
                         width: content.width
@@ -470,6 +498,7 @@ PanelWindow {
 
                         Column {
                             id: secColumn
+
                             anchors {
                                 left: parent.left
                                 right: parent.right
@@ -478,6 +507,7 @@ PanelWindow {
                                 rightMargin: 20
                                 topMargin: 8
                             }
+
                             spacing: 6
 
                             Text {
@@ -505,6 +535,7 @@ PanelWindow {
 
                                 delegate: SettingsField {
                                     required property var modelData
+
                                     width: secColumn.width
                                     field: modelData
                                 }
@@ -524,18 +555,20 @@ PanelWindow {
 
         Rectangle {
             id: footer
+
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
                 bottom: parent.bottom
             }
+
             height: 55
             color: Qt.rgba(
-                       Theme.componentSurface.r,
-                       Theme.componentSurface.g,
-                       Theme.componentSurface.b,
-                       0.45
-                   )
+                Theme.componentSurface.r,
+                Theme.componentSurface.g,
+                Theme.componentSurface.b,
+                0.45
+            )
 
             Rectangle {
                 anchors {
@@ -543,6 +576,7 @@ PanelWindow {
                     right: parent.right
                     top: parent.top
                 }
+
                 height: 1
                 color: Theme.componentBorder
                 opacity: 0.15
@@ -554,6 +588,7 @@ PanelWindow {
                     leftMargin: 10
                     verticalCenter: parent.verticalCenter
                 }
+
                 text: "Échap · Fermer"
                 color: Theme.text
                 opacity: 0.5
@@ -567,6 +602,7 @@ PanelWindow {
                     leftMargin: 130
                     verticalCenter: parent.verticalCenter
                 }
+
                 text: ConfigStore.dirty
                       ? "●  " + ConfigStore.status
                       : ConfigStore.status
@@ -582,6 +618,7 @@ PanelWindow {
                     rightMargin: 10
                     verticalCenter: parent.verticalCenter
                 }
+
                 spacing: Theme.spacing
 
                 TextButton {
@@ -608,6 +645,7 @@ PanelWindow {
 
         ConfirmDialog {
             id: confirmDialog
+
             opened: win.confirming
             destructive: win.pendingAction !== "save"
 

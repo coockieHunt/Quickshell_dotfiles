@@ -1,11 +1,10 @@
-
-
 import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
 import "../../../components"
 import "../../../components/action"
+import "../../../services"
 import "../../../theme"
 import "../../shell"
 
@@ -14,28 +13,14 @@ Item {
 
     required property var controller
 
-    function pickScreen() {
-        const screens = Quickshell.screens
-        const wanted = Theme.settingsScreen
-
-        if (wanted !== "focused" && wanted !== "primary") {
-            const byName = screens.find(s => s.name === wanted)
-            if (byName)
-                return byName
-        }
-
-        if (wanted === "primary")
-            return screens[0]
-
-        const focusedName = Hyprland.focusedMonitor?.name
-        const focused = screens.find(s => s.name === focusedName)
-        return focused ?? screens[0]
+    ScreenService {
+        id: screenService
     }
 
     function updatePanelScreen() {
         const window = root.QsWindow.window
         if (window)
-            window.screen = root.pickScreen()
+            window.screen = screenService.pickScreen()
     }
 
     Connections {
@@ -43,6 +28,7 @@ Item {
 
         function onPanelOpenChanged() {
             if (controller.panelOpen) {
+                Hyprland.refreshMonitors()
                 root.updatePanelScreen()
                 powerSlider.refresh()
             }

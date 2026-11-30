@@ -1,3 +1,5 @@
+
+
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -6,6 +8,7 @@ import QtQuick
 
 import "../../components"
 import "../../components/action"
+import "../../services"
 import "../../theme"
 
 PanelWindow {
@@ -30,22 +33,8 @@ PanelWindow {
         right: true
     }
 
-    function pickScreen() {
-        const screens = Quickshell.screens
-        const wanted = Theme.settingsScreen
-
-        if (wanted !== "focused" && wanted !== "primary") {
-            const byName = screens.find(s => s.name === wanted)
-            if (byName)
-                return byName
-        }
-
-        if (wanted === "primary")
-            return screens[0]
-
-        const focusedName = Hyprland.focusedMonitor?.name
-        const focused = screens.find(s => s.name === focusedName)
-        return focused ?? screens[0]
+    ScreenService {
+        id: screenService
     }
 
     IpcHandler {
@@ -56,7 +45,7 @@ PanelWindow {
                 root.closeMenu()
             } else {
                 Hyprland.refreshMonitors()
-                root.openOn(root.pickScreen())
+                root.openOn(screenService.pickScreen())
             }
         }
     }
@@ -73,6 +62,9 @@ PanelWindow {
     }
 
     function openOn(screen) {
+        if (!screen)
+            return
+
         targetScreen = screen
         pendingAction = ""
         visible = true

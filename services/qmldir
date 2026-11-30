@@ -9,3 +9,5 @@ PowerService 1.0 PowerService.qml
 Watchers 1.0 Watchers.qml
 WeatherService 1.0 WeatherService.qml
 singleton ConfigStore 1.0 ConfigStore.qml
+ScreenService 1.0 ScreenService.qml
+
