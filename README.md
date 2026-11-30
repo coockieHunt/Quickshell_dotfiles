@@ -29,6 +29,7 @@
 - [Screenshots](#screenshots)
 - [Configuration](#configuration)
     - [Weather settings](#weather-settings)
+    - [Matugen setup](#matugen-setup)
     - [Custom More menu](#custom-more-menu)
 - [TLP profiles, charge limits and Polkit](#tlp-profiles-charge-limits-and-polkit)
 - [Hardware and portability](#hardware-and-portability)
@@ -407,6 +408,39 @@ without restarting Quickshell.
 Weather data is provided by [Open-Meteo](https://open-meteo.com). Their free
 service is meant for non-commercial use and asks for attribution, which is why
 the dropdown shows a small "Open-Meteo.com" credit.
+
+### Matugen setup
+
+Matugen extracts a color palette from your wallpaper. After installing Matugen
+and confirming that the `matugen` command is available in your `PATH`, create
+`~/.config/matugen/config.toml`:
+
+```toml
+[config]
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/colors.json'
+output_path = '~/.cache/quickshell-theme-colors.json'
+```
+
+Next, create `~/.config/matugen/templates/colors.json` with the colors expected
+by Quickshell:
+
+```json
+{
+    "bg": "{{colors.surface.default.hex}}",
+    "surface": "{{colors.surface_container.default.hex}}",
+    "text": "{{colors.on_surface.default.hex}}",
+    "accent": "{{colors.primary.default.hex}}",
+    "textOnAccent": "{{colors.on_primary.default.hex}}",
+    "buttonHover": "{{colors.surface_container_high.default.hex}}"
+}
+```
+
+Run Matugen to generate colors from a wallpaper, for example:
+`matugen image /path/to/wallpaper.jpg`. The theme is written to
+`~/.cache/quickshell-theme-colors.json`. The wallpaper tools in this
+configuration use Matugen to update the interface colors and Hyprland borders.
 
 ### Custom More menu
 
