@@ -313,6 +313,11 @@ Singleton {
                 }
 
                 root.applyConfig(config, c)
+
+                if (!root.useWallpaperColors && !root.themeReady) {
+                    root.themeReady = true
+                    settleTimer.start()
+                }
             } catch (error) {
                 console.warn("Failed to load config.jsonc:", error)
             }
@@ -379,7 +384,7 @@ Singleton {
     }
 
     Timer {
-        running: !root.themeReady
+        running: !root.themeReady && root.useWallpaperColors
         repeat: true
         interval: 250
 

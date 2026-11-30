@@ -1,3 +1,5 @@
+
+
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
@@ -29,7 +31,9 @@ PanelWindow {
     readonly property color dim: Theme.themeReady ? Qt.tint(Theme.text, Qt.rgba(0, 0, 0, 0.55)) : "#8a807b"
     readonly property color fill: Theme.themeReady ? Theme.accent : "#d9d2cf"
 
-    readonly property real target: Theme.themeReady ? 1.0 : 0.92
+    readonly property real target: Theme.splashDone
+        ? 1.0
+        : (Theme.themeReady ? 0.98 : 0.92)
 
     property real p: 0
     readonly property int cells: 24
@@ -75,7 +79,10 @@ PanelWindow {
                 font.family: Theme.monoFont
                 font.pixelSize: 14
                 text: "<font color='" + splash.dim + "'>palette</font>  <font color='" + splash.fill + "'>"
-                      + (Theme.themeReady ? "ok" : "..") + "</font>"
+                      + (Theme.themeReady
+                            ? (Theme.useWallpaperColors ? "ok" : "static")
+                            : "..")
+                      + "</font>"
             }
 
             Text {
