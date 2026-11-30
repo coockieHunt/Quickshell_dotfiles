@@ -73,8 +73,8 @@ Scope {
 
             ModalBackdrop {
                 anchors.fill: parent
-                tint: "#99000000"
                 onDismissed: root.panelOpen = false
+                shown: root.panelOpen
             }
 
             Rectangle {

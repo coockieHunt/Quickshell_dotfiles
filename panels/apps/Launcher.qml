@@ -72,6 +72,7 @@ PanelWindow {
     ModalBackdrop {
         anchors.fill: parent
         onDismissed: root.visible = false
+        shown: root.visible
     }
 
     Rectangle {

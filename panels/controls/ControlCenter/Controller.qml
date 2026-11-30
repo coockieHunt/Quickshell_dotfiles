@@ -169,6 +169,7 @@ Scope {
         ModalBackdrop {
             anchors.fill: parent
             onDismissed: root.panelOpen = false
+            shown: root.panelOpen
         }
 
         ControlCenter {

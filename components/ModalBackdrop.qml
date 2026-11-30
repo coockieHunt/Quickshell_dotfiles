@@ -1,73 +1,69 @@
 import QtQuick
 import QtQuick.Effects
+import Quickshell
 import "../theme"
 import "action"
 
 Item {
     id: root
 
-    signal dismissed()
+    property bool shown: false
+    property bool showHint: true
     property color tint: Qt.rgba(0, 0, 0, 0.55)
     property string hintPosition: "top"
-
     property int hintMinWidth: 900
     property int hintMinHeight: 600
 
-    Rectangle {
-        anchors.fill: parent
-        color: root.tint
+    signal dismissed()
+
+    visible: shown
+
+    Variants {
+        model: Quickshell.screens
+
+        ScreenDim {
+            required property var modelData
+
+            targetScreen: modelData
+            active: root.shown
+            tint: root.tint
+            onDismissed: root.dismissed()
+        }
     }
 
     MouseArea {
         anchors.fill: parent
+        enabled: root.shown
         onClicked: root.dismissed()
     }
 
     Row {
-        id: hintRow
-
-        visible: root.width >= root.hintMinWidth && root.height >= root.hintMinHeight
-
-        anchors {
-            left: parent.left
-            leftMargin: 10
-            top: root.hintPosition === "top" ? parent.top : undefined
-            topMargin: 6
-            bottom: root.hintPosition === "bottom" ? parent.bottom : undefined
-            bottomMargin: 6
-        }
-        spacing: 6
-
-        layer.enabled: visible
-        layer.effect: MultiEffect {
-            shadowEnabled: true
-            shadowColor: "#000000"
-            shadowOpacity: 0.9
-            shadowBlur: 0.9
-            shadowHorizontalOffset: 0
-            shadowVerticalOffset: 1
-            shadowScale: 1.05
-        }
+        visible: root.showHint
+        anchors.left: parent.left
+        anchors.top: parent.top
+        anchors.leftMargin: Theme.margin
+        anchors.topMargin: Theme.margin
+        spacing: 8
 
         Text {
-            text: "Appuyer sur"
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize - 1
             anchors.verticalCenter: parent.verticalCenter
+            text: "Appuyez sur"
+            color: Qt.rgba(1, 1, 1, 0.8)
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSize
         }
 
         KeyCap {
-            keyText: "ESC"
             anchors.verticalCenter: parent.verticalCenter
+            keyText: "Échap"
         }
 
         Text {
-            text: "pour quitter"
-            color: Theme.text
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize - 1
             anchors.verticalCenter: parent.verticalCenter
+            text: "pour fermer"
+            color: Qt.rgba(1, 1, 1, 0.8)
+            font.family: Theme.fontFamily
+            font.pixelSize: Theme.fontSize
         }
     }
 }

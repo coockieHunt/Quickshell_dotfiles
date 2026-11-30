@@ -180,9 +180,8 @@ PanelWindow {
 
         ModalBackdrop {
             anchors.fill: parent
-            tint: "#99000000"
-            visible: root.pendingAction === ""
             onDismissed: root.closeMenu()
+            shown: root.visible
         }
 
         Rectangle {
