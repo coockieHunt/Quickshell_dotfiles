@@ -15,7 +15,6 @@ PanelWindow {
     visible: false
 
     readonly property real cardAlpha: 0.97
-
     readonly property bool navRight: false
     property bool navCollapsed: false
 
@@ -106,21 +105,16 @@ PanelWindow {
 
     onPageChanged: flick.contentY = 0
 
-    ModalBackdrop {
-        anchors.fill: parent
-        onDismissed: if (!win.confirming) win.requestClose()
-    }
-
     Rectangle {
         id: card
-        anchors.centerIn: parent
-        width: Math.min(1000, win.screen.width * 0.88)
-        height: Math.min(720, win.screen.height * 0.88)
-        radius: Theme.cornerRadius
+        anchors.fill: parent
+        radius: 0
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
         clip: true
 
-        MouseArea { anchors.fill: parent }
+        MouseArea {
+            anchors.fill: parent
+        }
 
         Rectangle {
             id: sidebar
@@ -131,7 +125,10 @@ PanelWindow {
             color: Theme.componentSurface
 
             Behavior on width {
-                NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+                NumberAnimation {
+                    duration: 150
+                    easing.type: Easing.OutCubic
+                }
             }
 
             Item {
@@ -428,7 +425,9 @@ PanelWindow {
             clip: true
             boundsBehavior: Flickable.StopAtBounds
 
-            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
+            ScrollBar.vertical: ScrollBar {
+                policy: ScrollBar.AsNeeded
+            }
 
             Column {
                 id: content
@@ -443,7 +442,7 @@ PanelWindow {
                         required property var modelData
 
                         width: content.width
-                        height: secColumn.height + 16
+                        height: secColumn.height + 32
                         radius: 0
                         color: "transparent"
 
@@ -453,8 +452,8 @@ PanelWindow {
                                 left: parent.left
                                 right: parent.right
                                 top: parent.top
-                                leftMargin: 12
-                                rightMargin: 12
+                                leftMargin: 20
+                                rightMargin: 20
                                 topMargin: 8
                             }
                             spacing: 6
@@ -517,7 +516,11 @@ PanelWindow {
                    )
 
             Rectangle {
-                anchors { left: parent.left; right: parent.right; top: parent.top }
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                }
                 height: 1
                 color: Theme.componentBorder
                 opacity: 0.15
@@ -527,6 +530,19 @@ PanelWindow {
                 anchors {
                     left: parent.left
                     leftMargin: 10
+                    verticalCenter: parent.verticalCenter
+                }
+                text: "Échap · Fermer"
+                color: Theme.text
+                opacity: 0.5
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize - 1
+            }
+
+            Text {
+                anchors {
+                    left: parent.left
+                    leftMargin: 130
                     verticalCenter: parent.verticalCenter
                 }
                 text: ConfigStore.dirty
@@ -606,15 +622,6 @@ PanelWindow {
             }
 
             onCancelled: win.pendingAction = ""
-        }
-
-        Rectangle {
-            anchors.fill: parent
-            z: 100
-            radius: card.radius
-            color: "transparent"
-            border.width: 1
-            border.color: Theme.componentBorder
         }
     }
 }

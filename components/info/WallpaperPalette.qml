@@ -16,6 +16,7 @@ Item {
         Row {
             width: parent.width
             height: 16
+            spacing: 8
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -26,13 +27,7 @@ Item {
                 font.weight: Font.DemiBold
             }
 
-            Item {
-                width: parent.width - stateLabel.implicitWidth - 8
-                height: 1
-            }
-
             Text {
-                id: stateLabel
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.preview ? "APERÇU" : "THÈME ACTUEL"
                 color: root.preview ? Theme.accent : Theme.text
