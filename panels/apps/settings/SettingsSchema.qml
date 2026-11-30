@@ -24,6 +24,11 @@ QtObject {
                 { path: "ui.cornerRadius", label: "Rayon des coins", type: "int" },
                 { path: "ui.accentBorders", label: "Bordures d'accent", type: "bool" }
             ]},
+            { title: "Écran des fenêtres",
+              description: "Écran sur lequel s'ouvrent les fenêtres de paramètres et du sélecteur de fond d'écran :\n- focused : l'écran actuellement actif dans Hyprland.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1.\nPS : si le nom saisi est introuvable, le premier écran est utilisé.",
+              fields: [
+                { path: "display.settingsScreen", label: "Écran (focused, primary ou nom)", type: "string" }
+            ]},
             { title: "Surbrillance de la touche Super",
               description: "Met visuellement la barre en évidence tant que la touche Super reste maintenue.",
               fields: [

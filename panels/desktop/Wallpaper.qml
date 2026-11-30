@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import Quickshell.Hyprland
 import "../../theme"
 
 Variants {
@@ -11,7 +12,7 @@ Variants {
         required property var modelData
         property bool firstActive: true
 
-        screen: modelData
+         screen: Hyprland.focusedMonitor?.screen ?? Quickshell.screens[0]
 
         function loadWallpaper(path) {
             if (path === "") {

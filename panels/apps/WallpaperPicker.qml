@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import Qt.labs.folderlistmodel
 import QtQuick
 import "../../components"
@@ -25,7 +26,31 @@ PanelWindow {
         { key: "tertiary", color: Theme.text }
     ]
 
-    function toggle() { visible = !visible }
+    function pickScreen() {
+        const screens = Quickshell.screens
+        const wanted = Theme.settingsScreen
+
+        if (wanted !== "focused" && wanted !== "primary") {
+            const byName = screens.find(s => s.name === wanted)
+            if (byName)
+                return byName
+        }
+
+        if (wanted === "primary")
+            return screens[0]
+
+        const focusedName = Hyprland.focusedMonitor?.name
+        const focused = screens.find(s => s.name === focusedName)
+        return focused ?? screens[0]
+    }
+
+    function toggle() {
+        if (!visible) {
+            Hyprland.refreshMonitors()
+            screen = pickScreen()   
+        }
+        visible = !visible
+    }
 
     IpcHandler {
         target: "wallpaper"
@@ -342,7 +367,6 @@ PanelWindow {
         enabled: root.visible
         onActivated: root.visible = false
     }
-
 
     ConfirmDialog {
         opened: root.wallpaperToDelete !== ""

@@ -31,6 +31,8 @@ Singleton {
     property bool superHighlightEnabled: true
     property string superHighlightVar: "superHeld"
 
+    property string settingsScreen: "focused"
+
     readonly property color componentBackground: root.bg
     readonly property color componentSurface: root.surface
     readonly property color componentBorder: root.accentBorders
@@ -179,14 +181,18 @@ Singleton {
         const watchers = config.watchers
         const fonts = config.fonts
         const superCfg = config.superHighlight
+        const display = config.display
 
-        // CHANGED: choix de la source des couleurs
+        root.settingsScreen =
+            typeof display?.settingsScreen === "string"
+            ? display.settingsScreen
+            : "focused"
+
         const wasWallpaper = root.useWallpaperColors
         root.useWallpaperColors =
             typeof c.useWallpaperColors === "boolean" ? c.useWallpaperColors : true
 
         if (!root.useWallpaperColors) {
-            // Couleurs fixes : toujours appliquées depuis config.jsonc
             root.applyThemeColors(c)
 
             if (!root.themeReady) {
@@ -194,10 +200,8 @@ Singleton {
                 settleTimer.start()
             }
         } else if (!root.themeReady) {
-            // Mode fond d'écran : la config sert de repli tant que la palette n'est pas prête
             root.applyThemeColors(c)
         } else if (!wasWallpaper) {
-            // Retour au mode fond d'écran : recharger la palette générée
             colorsFile.reload()
         }
 
@@ -355,7 +359,6 @@ Singleton {
         onFileChanged: reload()
 
         onLoaded: {
-            // NEW: palette du fond d'écran ignorée si le mode est désactivé
             if (!root.useWallpaperColors)
                 return
 

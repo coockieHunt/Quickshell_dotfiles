@@ -27,6 +27,12 @@ QtObject {
             && typeof ui.accentBorders === "boolean"
     }
 
+    function validateDisplay(display) {
+        return !display
+            || display.settingsScreen === undefined
+            || isNonEmptyString(display.settingsScreen)
+    }
+
     function validateLauncher(launcher) {
         return !launcher
             || (isNonEmptyString(launcher.searchUrl)
@@ -151,6 +157,7 @@ QtObject {
 
     function validate(config, defaults) {
         return validateUi(config.ui)
+            && validateDisplay(config.display)
             && validateLauncher(config.launcher)
             && validateWeather(config.weather)
             && validateWatchers(config.watchers)

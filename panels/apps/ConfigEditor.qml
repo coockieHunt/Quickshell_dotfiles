@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Controls
 import "../../components"
@@ -25,7 +26,28 @@ PanelWindow {
     property string pendingAction: ""
     readonly property bool confirming: pendingAction !== ""
 
-    function toggle() { visible = !visible }
+    function pickScreen() {
+        const mode = Theme.settingsScreen
+
+        if (mode === "focused") {
+            const name = Hyprland.focusedMonitor?.name
+            const found = Quickshell.screens.find(s => s.name === name)
+            if (found)
+                return found
+        } else if (mode !== "primary") {
+            const found = Quickshell.screens.find(s => s.name === mode)
+            if (found)
+                return found
+        }
+
+        return Quickshell.screens[0]
+    }
+
+    function toggle() {
+        if (!visible)
+            screen = pickScreen()
+        visible = !visible
+    }
 
     function requestSave() {
         if (ConfigStore.dirty)

@@ -10,6 +10,15 @@
         "buttonHover": "#262b2e",
     },
 
+
+    // "focused" = screen where the cursor/active window is
+    // "primary" = main screen, if your compositor exposes it
+    // otherwise, enter an output name, e.g. "DP-1"
+    "display": {
+        "settingsScreen": "focused"
+    },
+
+
     // Highlights the central island border while the Super key is held.
     // "var" must match superHighlightVar in ~/.config/hypr/keybinding.lua.
     "superHighlight": {
