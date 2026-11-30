@@ -1,12 +1,16 @@
 import QtQuick
 
 QtObject {
+    readonly property string appVersion: "1.0.0"
+    readonly property string repoUrl: "https://github.com/coockieHunt/quickshell-config"
+    readonly property string authorName: "Jonathan Gleyze (coockieHunt)"
+
     readonly property var pages: [
         { name: "Thème", icon: "palette", sections: [
             { title: "Couleurs",
-              description: "Activé, la palette du fond d'écran remplace les couleurs ci-dessous (elles servent de repli). Désactivé, ces couleurs sont utilisées telles quelles.",
+              description: "Gestion des couleurs :\n- Automatique : les couleurs du thème suivent le fond d'écran.\n- Manuel : les couleurs choisies ci-dessous sont appliquées.\nPS : si le fond d'écran n'apporte pas de couleur ou si la configuration générée est invalide, les couleurs définies manuellement prennent le relais.",
               fields: [
-                { path: "theme.useWallpaperColors", label: "Couleurs du fond d'écran", type: "bool" },
+                { path: "theme.useWallpaperColors", label: "Couleurs automatiques (fond d'écran)", type: "bool" },
                 { path: "theme.bg", label: "Fond", type: "color", disabledWhen: "theme.useWallpaperColors" },
                 { path: "theme.surface", label: "Surface", type: "color", disabledWhen: "theme.useWallpaperColors" },
                 { path: "theme.text", label: "Texte", type: "color", disabledWhen: "theme.useWallpaperColors" },
@@ -15,13 +19,13 @@ QtObject {
                 { path: "theme.buttonHover", label: "Survol des boutons", type: "color", disabledWhen: "theme.useWallpaperColors" }
             ]},
             { title: "Style",
-              description: "Forme des éléments : arrondi des coins et bordures colorées avec l'accent.",
+              description: "Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent.",
               fields: [
                 { path: "ui.cornerRadius", label: "Rayon des coins", type: "int" },
                 { path: "ui.accentBorders", label: "Bordures d'accent", type: "bool" }
             ]},
             { title: "Surbrillance de la touche Super",
-              description: "Met la barre en évidence tant que la touche Super est maintenue enfoncée.",
+              description: "Met visuellement la barre en évidence tant que la touche Super reste maintenue.",
               fields: [
                 { path: "superHighlight.enabled", label: "Activée", type: "bool" },
                 { path: "superHighlight.var", label: "Variable", type: "string" }
@@ -29,7 +33,7 @@ QtObject {
         ]},
         { name: "Polices", icon: "text_fields", sections: [
             { title: "Polices et tailles",
-              description: "Polices utilisées dans toute l'interface, ainsi que la taille du texte et des icônes.",
+              description: "Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes).",
               fields: [
                 { path: "fonts.text", label: "Texte", type: "string" },
                 { path: "fonts.mono", label: "Monospace", type: "string" },
@@ -42,18 +46,18 @@ QtObject {
         ]},
         { name: "Barre & applis", icon: "apps", sections: [
             { title: "Panneau de contrôle",
-              description: "Vue affichée à l'ouverture du panneau : Performances, Contrôle, ou les deux côte à côte.",
+              description: "Disposition affichée à l'ouverture du panneau :\n- Performances : suivi matériel en direct.\n- Contrôle : réglages rapides.\n- Les deux : affichage côte à côte.",
               fields: [
                 { path: "controlPanel.defaultMode", label: "Vue par défaut", type: "choice",
                   options: ["performance", "both", "control"] }
             ]},
             { title: "Lanceur",
-              description: "Adresse de recherche web. {query} est remplacé par le texte saisi.",
+              description: "Moteur utilisé pour les recherches web depuis le lanceur (la balise {query} est remplacée par la saisie).",
               fields: [
                 { path: "launcher.searchUrl", label: "URL de recherche ({query})", type: "string" }
             ]},
             { title: "Applications",
-              description: "Programmes ouverts depuis la barre et les actions de fichiers.",
+              description: "Commandes ou applications lancées depuis les raccourcis de la barre et les actions sur les fichiers.",
               fields: [
                 { path: "apps.wifi", label: "Wi-Fi", type: "string" },
                 { path: "apps.bluetooth", label: "Bluetooth", type: "string" },
@@ -61,13 +65,13 @@ QtObject {
                 { path: "apps.textEditor", label: "Éditeur de texte", type: "string" }
             ]},
             { title: "Clic droit dans la barre",
-              description: "Action du clic droit sur les icônes de la barre : activer/désactiver, ou rien.",
+              description: "Comportement du clic droit sur les indicateurs de connexion (bascule rapide ou action désactivée).",
               fields: [
                 { path: "panel.wifi.rightClick", label: "Wi-Fi", type: "choice", options: ["toggle", "none"] },
                 { path: "panel.bluetooth.rightClick", label: "Bluetooth", type: "choice", options: ["toggle", "none"] }
             ]},
             { title: "Météo (Open-Meteo)",
-              description: "Météo affichée dans la barre. Aucune clé d'API n'est nécessaire, seulement tes coordonnées.",
+              description: "Relevés météo affichés dans la barre via Open-Meteo (sans clé API, uniquement à partir des coordonnées GPS).",
               fields: [
                 { path: "weather.enabled", label: "Activée", type: "bool" },
                 { path: "weather.latitude", label: "Latitude", type: "real" },
@@ -75,21 +79,21 @@ QtObject {
                 { path: "weather.refreshMinutes", label: "Rafraîchissement (min)", type: "int" }
             ]},
             { title: "Raccourcis clavier",
-              description: "Fichier de raccourcis Hyprland lu pour remplir le panneau des macros.",
+              description: "Chemin du fichier de configuration Hyprland analysé pour alimenter l'aide des raccourcis.",
               fields: [
                 { path: "keybindings.file", label: "Fichier Hyprland", type: "string" }
             ]}
         ]},
         { name: "Énergie & perf", icon: "bolt", sections: [
             { title: "Rafraîchissement des stats (secondes)",
-              description: "Fréquence de mise à jour du panneau Performances. Des valeurs plus basses sont plus précises mais consomment plus.",
+              description: "Intervalle de relevé des métriques système. Une fréquence élevée affine le suivi mais sollicite davantage le processeur.",
               fields: [
                 { path: "performance.statsRefreshSeconds", label: "Statistiques", type: "int" },
                 { path: "performance.processRefreshSeconds", label: "Processus", type: "int" },
                 { path: "performance.temperatureRefreshSeconds", label: "Températures", type: "int" }
             ]},
             { title: "Batterie faible",
-              description: "Bascule automatiquement vers un profil économe quand la batterie passe sous le seuil.",
+              description: "Bascule automatiquement vers un profil d'alimentation économe dès que la batterie franchit le seuil critique.",
               fields: [
                 { path: "powerProfile.batteryFallbackEnabled", label: "Profil de repli activé", type: "bool" },
                 { path: "powerProfile.batteryFallbackThresholdPercent", label: "Seuil (%)", type: "int" },
@@ -98,7 +102,7 @@ QtObject {
                 { path: "powerProfile.reduceBrightnessInEco", label: "Baisser la luminosité en éco", type: "bool" }
             ]},
             { title: "Limites de charge TLP (%)",
-              description: "Seuils de début et de fin de charge de la batterie pour les modes Déplacement et Safe.",
+              description: "Bornes de déclenchement et d'arrêt de la charge batterie selon le profil sélectionné (Déplacement ou Safe).",
               fields: [
                 { path: "powerProfile.tlpChargeModes.deplacement.start", label: "Déplacement : début", type: "int" },
                 { path: "powerProfile.tlpChargeModes.deplacement.stop", label: "Déplacement : fin", type: "int" },
@@ -106,7 +110,7 @@ QtObject {
                 { path: "powerProfile.tlpChargeModes.safe.stop", label: "Safe : fin", type: "int" }
             ]},
             { title: "Niveaux éco / normal (%)",
-              description: "Volume et luminosité appliqués à l'entrée et à la sortie du mode éco.",
+              description: "Paliers de volume et de luminosité appliqués automatiquement lors du passage entre les modes Éco et Normal.",
               fields: [
                 { path: "eco.ecoVolume", label: "Volume éco", type: "int" },
                 { path: "eco.ecoBrightness", label: "Luminosité éco", type: "int" },
@@ -116,13 +120,13 @@ QtObject {
         ]},
         { name: "Sons", icon: "volume_up", sections: [
             { title: "Dossier et format",
-              description: "Emplacement et extension des fichiers audio utilisés pour les notifications sonores.",
+              description: "Répertoire source et format des fichiers audio utilisés pour les alertes système.",
               fields: [
                 { path: "watchers.soundDir", label: "Dossier des sons", type: "string" },
                 { path: "watchers.soundExt", label: "Extension", type: "string" }
             ]},
             { title: "Sons par évènement",
-              description: "Nom du fichier joué pour chaque évènement (sans l'extension), ou un chemin complet. Si le fichier est absent, un bip de secours est joué.",
+              description: "Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais.",
               fields: [
                 { path: "watchers.sounds.plug", label: "Secteur branché", type: "string" },
                 { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string" },
@@ -133,12 +137,12 @@ QtObject {
         ]},
         { name: "Fond d'écran", icon: "wallpaper", sections: [
             { title: "Dossier",
-              description: "Dossier d'images proposé par le sélecteur de fond d'écran.",
+              description: "Répertoire exploré par le sélecteur pour lister les fonds d'écran disponibles.",
               fields: [
                 { path: "wallpaper.directory", label: "Dossier des fonds", type: "string" }
             ]},
             { title: "Noms des couleurs de la palette",
-              description: "Libellés affichés pour chaque couleur de la palette extraite du fond d'écran.",
+              description: "Intitulés affichés dans l'interface pour identifier chaque nuance extraite du fond d'écran.",
               fields: [
                 { path: "wallpaperPaletteLabels.background", label: "Fond", type: "string" },
                 { path: "wallpaperPaletteLabels.surface", label: "Surface", type: "string" },
@@ -146,6 +150,22 @@ QtObject {
                 { path: "wallpaperPaletteLabels.secondary", label: "Secondaire", type: "string" },
                 { path: "wallpaperPaletteLabels.tertiary", label: "Tertiaire", type: "string" }
             ]}
-        ]}
+        ]},
+        {
+            name: "À propos",
+            icon: "info",
+            sections: [
+                {
+                    title: "À propos de l'environnement",
+                    description: "J'ai construit cette configuration autour de mes propres besoins, avec une attention particulière portée aux petits écrans et à la modularité.\n\nC'est avant tout un projet personnel, né d'une envie d'apprendre, d'expérimenter et de construire exactement l'environnement que je souhaite utiliser. J'aime comprendre comment les choses fonctionnent, les démonter, les modifier et parfois repartir de zéro. Tout n'est pas parfait, loin de là, mais c'est aussi ce qui fait partie du plaisir.\n\nJe partage ce travail pour que chacun puisse en faire ce qu'il veut : l'utiliser tel quel, récupérer certains composants, le modifier ou simplement s'en inspirer. Il n'y a pas de bonne manière de l'utiliser, ni de configuration à reproduire.\n\nAprès tout, si je ne trouve pas exactement ce que je veux, autant le construire moi-même.",
+                    fields: []
+                },
+                {
+                    title: "Shell & configuration",
+                    description: "Environnement de bureau construit sur Quickshell (QML) et Hyprland, conçu pour les petits écrans, léger, modulaire et personnalisable.\n\nVersion : 1.0.0\nCréateur : Jonathan Gleyze (coockieHunt)\nDépôt Git : https://github.com/coockieHunt/Quickshell_dotfiles",
+                    fields: []
+                }
+            ]
+        }
     ]
 }
