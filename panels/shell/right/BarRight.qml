@@ -15,42 +15,56 @@ BarBlock {
     property bool historyOpen: false
     readonly property Item trayAnchor: trayButton
     readonly property Item historyAnchor: historyButton
+
+    readonly property bool hasBattery: {
+        const list = UPower.devices.values
+        for (let i = 0; i < list.length; i++) {
+            if (list[i].isLaptopBattery)
+                return true
+        }
+        return false
+    }
+
     signal trayClicked()
     signal historyClicked()
 
     contentWidth: rightContent.implicitWidth
+
+    onHasBatteryChanged: {
+        if (!hasBattery)
+            console.info("No battery found: hiding the battery indicator.")
+    }
 
     Row {
         id: rightContent
         anchors.centerIn: parent
         spacing: Theme.spacing / 2
 
-    ConnectivityButton {
-        icon: {
-            const c = root.hostBar.controller
-            if (!c.wifiEnabled) return "wifi_off"
-            if (c.wifiNetworkName === "") return "wifi"
-            if (c.wifiSignal >= 75) return "signal_wifi_4_bar"
-            if (c.wifiSignal >= 50) return "network_wifi_3_bar"
-            if (c.wifiSignal >= 25) return "network_wifi_2_bar"
-            return "network_wifi_1_bar"
+        ConnectivityButton {
+            icon: {
+                const c = root.hostBar.controller
+                if (!c.wifiEnabled) return "wifi_off"
+                if (c.wifiNetworkName === "") return "wifi"
+                if (c.wifiSignal >= 75) return "signal_wifi_4_bar"
+                if (c.wifiSignal >= 50) return "network_wifi_3_bar"
+                if (c.wifiSignal >= 25) return "network_wifi_2_bar"
+                return "network_wifi_1_bar"
+            }
+            title: "Wi-Fi"
+            stateKnown: root.hostBar.controller.wifiStateKnown
+            stateEnabled: root.hostBar.controller.wifiEnabled
+            detail: {
+                const c = root.hostBar.controller
+                if (c.wifiNetworkName === "") return ""
+                return c.wifiNetworkName + " · " + c.wifiSignal + " %"
+            }
+            emptyDetail: "Non connecté"
+            onClicked: root.hostBar.popup(Theme.wifiApplication)
+            onRightClicked: {
+                if (Theme.barWifiRightClick === "toggle")
+                    root.hostBar.controller.toggleWifi()
+            }
         }
-        title: "Wi-Fi"
-        stateKnown: root.hostBar.controller.wifiStateKnown
-        stateEnabled: root.hostBar.controller.wifiEnabled
-        detail: {
-            const c = root.hostBar.controller
-            if (c.wifiNetworkName === "") return ""
-            return c.wifiNetworkName + " · " + c.wifiSignal + " %"
-        }
-        emptyDetail: "Non connecté"
-        onClicked: root.hostBar.popup(Theme.wifiApplication)
-        onRightClicked: {
-            if (Theme.barWifiRightClick === "toggle")
-                root.hostBar.controller.toggleWifi()
-        }
-    }
-
 
         ConnectivityButton {
             icon: "bluetooth"
@@ -60,45 +74,19 @@ BarBlock {
             detail: root.hostBar.controller.bluetoothConnectedNames
             emptyDetail: "Aucun appareil"
             onClicked: root.hostBar.popup(Theme.bluetoothApplication)
-            onRightClicked: {
-                if (Theme.barBluetoothRightClick === "toggle")
-                    root.hostBar.controller.toggleBluetooth()
-            }
+            onRightClicked: root.hostBar.controller.toggleBluetooth()
         }
 
-        BarButton {
-            id: soundButton
-            label: {
-                const c = root.hostBar.controller
-                if (!c.soundStateKnown) return "volume_up"
-                if (c.soundMuted) return "volume_off"
-                if (c.soundVolume === 0) return "volume_mute"
-                if (c.soundVolume < 50) return "volume_down"
-                return "volume_up"
-            }
-
-            onClicked: root.hostBar.controller.changeSoundVolume(-10)
-            onRightClicked: root.hostBar.controller.changeSoundVolume(10)
-            onMiddleClicked: root.hostBar.controller.toggleSound()
-
-            MouseTooltip {
-                anchorItem: soundButton
-                shown: soundButton.hovered
-                rows: [
-                    { highlight: "left",   label: "Clic gauche",  value: "Volume -10 %" },
-                    { highlight: "right",  label: "Clic droit",   value: "Volume +10 %" },
-                    { highlight: "middle", label: "Clic molette", value: "Muet / son" }
-                ]
-            }
+        BarSeparator {
+            visible: root.hasBattery
         }
-
-        BarSeparator {}
 
         Repeater {
             model: UPower.devices
 
             BatteryIndicator {
                 required property var modelData
+                visible: modelData.isLaptopBattery
                 device: modelData
                 tlpChargeMode: root.hostBar.controller.tlpChargeMode
             }
