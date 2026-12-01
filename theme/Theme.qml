@@ -73,6 +73,8 @@ Singleton {
     property string textEditorApplication: "kate"
 
     property bool toggleFloating: true
+    property bool snapOnDrag: true
+    property bool snapCorners: true
 
     readonly property string configFilePath: Quickshell.env("HOME") + "/.config/quickshell/config/config.jsonc"
     readonly property string scriptsDir: Quickshell.env("HOME") + "/.config/quickshell/scripts"
@@ -294,6 +296,14 @@ Singleton {
             : (typeof config.toggleFloating === "boolean"
                 ? config.toggleFloating
                 : true)
+        root.snapOnDrag =
+            typeof floatingWindows?.snapOnDrag === "boolean"
+            ? floatingWindows.snapOnDrag
+            : true
+        root.snapCorners =
+            typeof floatingWindows?.snapCorners === "boolean"
+            ? floatingWindows.snapCorners
+            : true
 
         root.configRevision++
     }

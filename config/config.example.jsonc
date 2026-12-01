@@ -147,6 +147,8 @@
 
     // Toggles the floating/tiled button in the bar.
     "floatingWindows": {
-        "toggleFloating": true
+        "toggleFloating": true,
+        "snapOnDrag": true,
+        "snapCorners": false
     }
 }

@@ -10,4 +10,4 @@ Watchers 1.0 Watchers.qml
 WeatherService 1.0 WeatherService.qml
 singleton ConfigStore 1.0 ConfigStore.qml
 ScreenService 1.0 ScreenService.qml
-FloatingWindowsService 1.0 FloatingWindowsService.qml
+singleton FloatingWindowsService 1.0 FloatingWindowsService.qml

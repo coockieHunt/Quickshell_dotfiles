@@ -42,6 +42,10 @@ Scope {
         onHideRequested: root.barVisible = false
     }
 
+    FloatingSnapOverlay {
+        id: floatingSnapOverlay
+    }
+
     IpcHandler {
         target: "bar"
         function toggle(): void { root.barVisible = !root.barVisible }

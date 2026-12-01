@@ -160,7 +160,9 @@ QtObject {
             { title: "Fenêtres flottantes",
               description: "Affiche ou masque le bouton permettant de basculer toutes les fenêtres entre les modes flottant et mosaïque.",
               fields: [
-                { path: "floatingWindows.toggleFloating", label: "Bouton bascule flottant / mosaïque", type: "bool" }
+                { path: "floatingWindows.toggleFloating", label: "Bouton bascule flottant / mosaïque", type: "bool" },
+                { path: "floatingWindows.snapOnDrag", label: "Accrochage lors du déplacement", type: "bool" },
+                { path: "floatingWindows.snapCorners", label: "Accrochage aux coins", type: "bool" }
             ]}
 
         ]},

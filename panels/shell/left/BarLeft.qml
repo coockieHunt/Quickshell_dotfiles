@@ -21,10 +21,6 @@ BarBlock {
         screenName: root.screenName
     }
 
-    FloatingWindowsService {
-        id: floatingWindowsService
-    }
-
     Row {
         id: leftContent
         anchors.centerIn: parent
@@ -72,12 +68,12 @@ BarBlock {
             ]
         }
 
-        BarButton {
+BarButton {
             id: floatToggleButton
             visible: Theme.toggleFloating
-            label: floatingWindowsService.allFloating ? "grid_view" : "picture_in_picture_alt"
-            highlighted: floatingWindowsService.allFloating
-            onClicked: floatingWindowsService.toggleAllFloating()
+            label: FloatingWindowsService.allFloating ? "grid_view" : "picture_in_picture_alt"
+            highlighted: FloatingWindowsService.allFloating
+            onClicked: FloatingWindowsService.toggleAllFloating()
         }
 
         MouseTooltip {
@@ -86,7 +82,7 @@ BarBlock {
             rows: [
                 {
                     label: "Clic gauche",
-                    value: floatingWindowsService.allFloating
+                    value: FloatingWindowsService.allFloating
                         ? "Remettre en mosaïque"
                         : "Tout passer en flottant",
                     button: "left"

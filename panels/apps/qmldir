@@ -4,3 +4,5 @@ MediaWidget 1.0 MediaWidget.qml
 Weather 1.0 Weather.qml
 WallpaperPicker 1.0 WallpaperPicker.qml
 ConfigEditor 1.0 ConfigEditor.qml
+FloatingSnapOverlay 1.0 FloatingSnapOverlay.qml
+
