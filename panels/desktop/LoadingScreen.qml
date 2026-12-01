@@ -62,7 +62,6 @@ Variants {
         WlrLayershell.namespace: "qs-splash"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
-        // L’opacité s’applique à toute la fenêtre, fond noir compris.
         Item {
             anchors.fill: parent
             opacity: splash.fade

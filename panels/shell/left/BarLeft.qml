@@ -5,6 +5,7 @@ import "../../../components/action"
 import "../../../theme"
 import "../../../components/info"
 import "../../../components/tooltip"
+import "../../../services"
 import "services"
 
 BarBlock {
@@ -18,6 +19,10 @@ BarBlock {
     WorkspaceService {
         id: workspaceService
         screenName: root.screenName
+    }
+
+    FloatingWindowsService {
+        id: floatingWindowsService
     }
 
     Row {
@@ -41,7 +46,9 @@ BarBlock {
             iconSize: Theme.iconSize - 2
             onClicked: root.hostBar.launcherControl.toggle()
         }
-        
+
+        BarSeparator {}
+
         BarButton {
             id: wallpaperButton
             label: "wallpaper"
@@ -62,6 +69,27 @@ BarBlock {
                 { label: "Clic gauche", value: "Ouvrir le sélecteur", button: "left" },
                 { label: "Clic droit", value: "Fond aléatoire", button: "right" },
                 { label: "Clic molette", value: "Supprimer le fond actuel", button: "middle" }
+            ]
+        }
+
+        BarButton {
+            id: floatToggleButton
+            label: floatingWindowsService.allFloating ? "grid_view" : "picture_in_picture_alt"
+            highlighted: floatingWindowsService.allFloating
+            onClicked: floatingWindowsService.toggleAllFloating()
+        }
+
+        MouseTooltip {
+            anchorItem: floatToggleButton
+            shown: floatToggleButton.hovered
+            rows: [
+                {
+                    label: "Clic gauche",
+                    value: floatingWindowsService.allFloating
+                        ? "Remettre en mosaïque"
+                        : "Tout passer en flottant",
+                    button: "left"
+                }
             ]
         }
 
