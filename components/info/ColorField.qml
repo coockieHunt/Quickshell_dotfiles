@@ -20,8 +20,8 @@ Row {
     spacing: 8
 
     Rectangle {
-        width: 28
-        height: 28
+        width: box.height
+        height: box.height
         radius: Theme.cornerRadius
         color: root.typed !== "" ? root.typed
              : root.normalize(root.current) !== "" ? root.current
@@ -32,11 +32,11 @@ Row {
 
     InputBox {
         id: box
-        width: 110
+        width: 120
         maxLength: 7
         value: root.current
 
-        onTextChanged: invalid = editing && !/^#?[0-9a-fA-F]*$/.test(text)
+        onEdited: entry => invalid = !/^#?[0-9a-fA-F]*$/.test(entry)
 
         onEntered: entry => {
             const hex = root.normalize(entry)

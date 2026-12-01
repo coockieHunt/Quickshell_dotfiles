@@ -8,9 +8,11 @@ Row {
     required property string path
     property var options: []
 
-    spacing: 6
+    spacing: 8
 
     InputBox {
+        id: box
+
         width: 160
         value: String(ConfigStore.val(root.path, ""))
         onEntered: entry => ConfigStore.setVal(root.path, entry)
@@ -21,18 +23,26 @@ Row {
 
         delegate: Rectangle {
             id: chip
+
             required property string modelData
             readonly property bool selected: ConfigStore.val(root.path, "") === modelData
 
-            width: chipText.implicitWidth + 16
-            height: 28
+            width: chipText.implicitWidth + 24
+            height: box.height
             radius: Theme.cornerRadius
-            color: selected ? Theme.accent : "transparent"
+
+            color: selected
+                   ? Theme.accent
+                   : (chipMouse.containsMouse ? Theme.buttonHover : "transparent")
+
             border.width: 1
             border.color: selected ? Theme.accent : Theme.componentBorder
 
+            Behavior on color { ColorAnimation { duration: 100 } }
+
             Text {
                 id: chipText
+
                 anchors.centerIn: parent
                 text: chip.modelData
                 color: chip.selected ? Theme.textOnAccent : Theme.text
@@ -41,7 +51,10 @@ Row {
             }
 
             MouseArea {
+                id: chipMouse
+
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: ConfigStore.setVal(root.path, chip.modelData)
             }

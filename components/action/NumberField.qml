@@ -5,12 +5,17 @@ InputBox {
     required property string path
     property bool integer: true
 
-    width: 120
+    width: 140
     value: String(ConfigStore.val(path, 0))
 
     onEntered: entry => {
-        const n = Number(entry.replace(",", "."))
-        if (entry.trim() !== "" && !isNaN(n))
+        const trimmed = entry.trim()
+        const n = Number(trimmed.replace(",", "."))
+        const ok = trimmed !== "" && isFinite(n)
+
+        invalid = !ok
+
+        if (ok)
             ConfigStore.setVal(path, integer ? Math.round(n) : n)
     }
 }

@@ -1,5 +1,3 @@
-
-
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -18,9 +16,20 @@ PanelWindow {
 
     visible: false
 
-    readonly property real cardAlpha: 0.97
+    readonly property real cardAlpha: 1.0
     readonly property bool navRight: false
     property bool navCollapsed: false
+
+    readonly property int s1: 4
+    readonly property int s2: 8
+    readonly property int s3: 12
+    readonly property int s4: 16
+    readonly property int s5: 24
+
+    readonly property int maxContentWidth: 760
+
+    readonly property int floatWidth: 980
+    readonly property int floatHeight: 680
 
     property int page: 0
     readonly property var sections: schema.pages[page].sections
@@ -126,11 +135,21 @@ PanelWindow {
 
     onPageChanged: flick.contentY = 0
 
+    ModalBackdrop {
+        anchors.fill: parent
+        shown: win.visible
+        showHint: false
+        onDismissed: if (!win.confirming) win.requestClose()
+    }
+
     Rectangle {
         id: card
 
-        anchors.fill: parent
-        radius: 0
+        anchors.centerIn: parent
+        width: Math.min(win.floatWidth, win.width - win.s5 * 2)
+        height: Math.min(win.floatHeight, win.height - win.s5 * 2)
+
+        radius: Theme.cornerRadius
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
         clip: true
 
@@ -143,7 +162,7 @@ PanelWindow {
 
             x: win.navRight ? card.width - width : 0
             y: 0
-            width: win.navCollapsed ? 48 : 180
+            width: win.navCollapsed ? 56 : 200
             height: card.height
             color: Theme.componentSurface
 
@@ -154,192 +173,105 @@ PanelWindow {
                 }
             }
 
-            Item {
+            Rectangle {
                 anchors {
-                    fill: parent
-                    topMargin: win.navCollapsed ? 6 : 0
-                    bottomMargin: win.navCollapsed ? 6 : 0
+                    top: parent.top
+                    bottom: parent.bottom
+                    right: win.navRight ? undefined : parent.right
+                    left: win.navRight ? parent.left : undefined
                 }
 
-                Column {
-                    id: topNav
+                width: 1
+                color: Theme.componentBorder
+                opacity: 0.15
+            }
+
+            Item {
+                id: navHeader
+
+                anchors {
+                    top: parent.top
+                    left: parent.left
+                    right: parent.right
+                }
+
+                height: 56
+
+                Text {
+                    visible: !win.navCollapsed
 
                     anchors {
-                        top: parent.top
                         left: parent.left
-                        right: parent.right
+                        leftMargin: win.s4
+                        verticalCenter: parent.verticalCenter
                     }
 
-                    spacing: 2
+                    text: "Paramètres"
+                    color: Theme.accent
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSize + 4
+                    font.bold: true
+                }
 
-                    Item {
-                        width: parent.width
-                        height: 36
+                Rectangle {
+                    id: collapseBtn
 
-                        Text {
-                            visible: !win.navCollapsed
+                    width: 32
+                    height: 32
+                    radius: Math.min(Theme.cornerRadius, 6)
+                    color: collapseMouse.containsMouse
+                           ? Theme.buttonHover
+                           : "transparent"
 
-                            anchors {
-                                left: parent.left
-                                leftMargin: 8
-                                verticalCenter: parent.verticalCenter
-                            }
+                    anchors {
+                        verticalCenter: parent.verticalCenter
+                        right: win.navCollapsed ? undefined : parent.right
+                        rightMargin: win.navCollapsed ? 0 : win.s2
+                        horizontalCenter: win.navCollapsed
+                                          ? parent.horizontalCenter
+                                          : undefined
+                    }
 
-                            text: "Paramètres"
-                            color: Theme.accent
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize + 4
-                            font.bold: true
-                        }
+                    Text {
+                        anchors.centerIn: parent
+                        text: win.navCollapsed
+                              ? (win.navRight ? "chevron_left" : "chevron_right")
+                              : (win.navRight ? "chevron_right" : "chevron_left")
+                        color: Theme.text
+                        font.family: Theme.iconFont
+                        font.pixelSize: Theme.iconSize
+                    }
 
-                        Rectangle {
-                            id: collapseBtn
+                    Rectangle {
+                        visible: ConfigStore.dirty && win.navCollapsed
+                        width: 8
+                        height: 8
+                        radius: 4
+                        color: Theme.accent
 
-                            width: 32
-                            height: 32
-                            radius: Math.min(Theme.cornerRadius, 6)
-                            color: collapseMouse.containsMouse
-                                   ? Theme.buttonHover
-                                   : "transparent"
-
-                            anchors {
-                                verticalCenter: parent.verticalCenter
-                                right: win.navCollapsed ? undefined : parent.right
-                                rightMargin: win.navCollapsed ? 0 : 4
-                                horizontalCenter: win.navCollapsed
-                                                  ? parent.horizontalCenter
-                                                  : undefined
-                            }
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: win.navCollapsed
-                                      ? (win.navRight ? "chevron_left" : "chevron_right")
-                                      : (win.navRight ? "chevron_right" : "chevron_left")
-                                color: Theme.text
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.iconSize
-                            }
-
-                            Rectangle {
-                                visible: ConfigStore.dirty && win.navCollapsed
-                                width: 8
-                                height: 8
-                                radius: 4
-                                color: Theme.accent
-
-                                anchors {
-                                    top: parent.top
-                                    right: parent.right
-                                    topMargin: 2
-                                    rightMargin: 2
-                                }
-                            }
-
-                            PopupTooltip {
-                                anchorItem: collapseBtn
-                                text: win.navCollapsed
-                                      ? "Déplier (Ctrl+B)"
-                                      : "Replier (Ctrl+B)"
-                                shown: collapseMouse.containsMouse
-                            }
-
-                            MouseArea {
-                                id: collapseMouse
-
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: win.navCollapsed = !win.navCollapsed
-                            }
+                        anchors {
+                            top: parent.top
+                            right: parent.right
+                            topMargin: 2
+                            rightMargin: 2
                         }
                     }
 
-                    Repeater {
-                        model: win.aboutPageIndex
+                    PopupTooltip {
+                        anchorItem: collapseBtn
+                        text: win.navCollapsed
+                              ? "Déplier (Ctrl+B)"
+                              : "Replier (Ctrl+B)"
+                        shown: collapseMouse.containsMouse
+                    }
 
-                        delegate: Item {
-                            id: navCell
+                    MouseArea {
+                        id: collapseMouse
 
-                            required property int index
-
-                            readonly property var pageData: schema.pages[index]
-                            readonly property bool selected: win.page === index
-
-                            width: topNav.width
-                            height: win.navCollapsed ? 36 : 32
-
-                            Rectangle {
-                                id: navItem
-
-                                anchors {
-                                    fill: parent
-                                    leftMargin: win.navCollapsed ? 4 : 0
-                                    rightMargin: win.navCollapsed ? 4 : 0
-                                }
-
-                                radius: win.navCollapsed
-                                        ? Math.min(Theme.cornerRadius, 6)
-                                        : 0
-
-                                color: navCell.selected
-                                       ? Theme.accent
-                                       : (navMouse.containsMouse
-                                          ? Theme.buttonHover
-                                          : "transparent")
-
-                                Row {
-                                    anchors {
-                                        verticalCenter: parent.verticalCenter
-                                        left: win.navCollapsed ? undefined : parent.left
-                                        leftMargin: win.navCollapsed ? 0 : 8
-                                        horizontalCenter: win.navCollapsed
-                                                          ? parent.horizontalCenter
-                                                          : undefined
-                                    }
-
-                                    spacing: 8
-
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: navCell.pageData.icon || "tune"
-                                        color: navCell.selected
-                                               ? Theme.textOnAccent
-                                               : Theme.text
-                                        font.family: Theme.iconFont
-                                        font.pixelSize: Theme.iconSize
-                                    }
-
-                                    Text {
-                                        visible: !win.navCollapsed
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: navCell.pageData.name
-                                        color: navCell.selected
-                                               ? Theme.textOnAccent
-                                               : Theme.text
-                                        font.family: Theme.fontFamily
-                                        font.pixelSize: Theme.fontSize
-                                        font.bold: navCell.selected
-                                    }
-                                }
-
-                                PopupTooltip {
-                                    anchorItem: navItem
-                                    title: navCell.pageData.name
-                                    icon: navCell.pageData.icon || "tune"
-                                    shown: win.navCollapsed && navMouse.containsMouse
-                                }
-
-                                MouseArea {
-                                    id: navMouse
-
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: win.page = navCell.index
-                                }
-                            }
-                        }
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.navCollapsed = !win.navCollapsed
                     }
                 }
 
@@ -347,112 +279,252 @@ PanelWindow {
                     anchors {
                         left: parent.left
                         right: parent.right
-                        bottom: aboutCell.top
-                        leftMargin: win.navCollapsed ? 8 : 0
-                        rightMargin: win.navCollapsed ? 8 : 0
-                        bottomMargin: 2
+                        bottom: parent.bottom
                     }
 
                     height: 1
                     color: Theme.componentBorder
-                    opacity: 0.3
+                    opacity: 0.15
+                }
+            }
+
+            Column {
+                id: topNav
+
+                anchors {
+                    top: navHeader.bottom
+                    left: parent.left
+                    right: parent.right
+                    topMargin: win.s2
+                    leftMargin: win.s2
+                    rightMargin: win.s2
                 }
 
-                Item {
-                    id: aboutCell
+                spacing: win.s1
 
-                    anchors {
-                        bottom: parent.bottom
-                        left: parent.left
-                        right: parent.right
-                    }
+                Repeater {
+                    model: win.aboutPageIndex
 
-                    height: win.navCollapsed ? 36 : 32
-                    readonly property bool selected: win.page === win.aboutPageIndex
+                    delegate: Item {
+                        id: navCell
 
-                    Rectangle {
-                        id: aboutNav
+                        required property int index
 
-                        anchors {
-                            fill: parent
-                            leftMargin: win.navCollapsed ? 4 : 0
-                            rightMargin: win.navCollapsed ? 4 : 0
-                        }
+                        readonly property var pageData: schema.pages[index]
+                        readonly property bool selected: win.page === index
 
-                        radius: win.navCollapsed
-                                ? Math.min(Theme.cornerRadius, 6)
-                                : 0
+                        width: topNav.width
+                        height: 36
 
-                        color: aboutCell.selected
-                               ? Theme.accent
-                               : (aboutMouse.containsMouse
-                                  ? Theme.buttonHover
-                                  : "transparent")
-
-                        Row {
-                            anchors {
-                                verticalCenter: parent.verticalCenter
-                                left: win.navCollapsed ? undefined : parent.left
-                                leftMargin: win.navCollapsed ? 0 : 8
-                                horizontalCenter: win.navCollapsed
-                                                  ? parent.horizontalCenter
-                                                  : undefined
-                            }
-
-                            spacing: 8
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: schema.pages[win.aboutPageIndex].icon || "info"
-                                color: aboutCell.selected
-                                       ? Theme.textOnAccent
-                                       : Theme.text
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.iconSize
-                            }
-
-                            Text {
-                                visible: !win.navCollapsed
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: schema.pages[win.aboutPageIndex].name
-                                color: aboutCell.selected
-                                       ? Theme.textOnAccent
-                                       : Theme.text
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize
-                                font.bold: aboutCell.selected
-                            }
-
-                            Text {
-                                visible: !win.navCollapsed
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: "v" + (schema.appVersion || "")
-                                color: aboutCell.selected
-                                       ? Theme.textOnAccent
-                                       : Theme.text
-                                opacity: 0.5
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize - 2
-                            }
-                        }
-
-                        PopupTooltip {
-                            anchorItem: aboutNav
-                            title: schema.pages[win.aboutPageIndex].name
-                            icon: schema.pages[win.aboutPageIndex].icon || "info"
-                            shown: win.navCollapsed && aboutMouse.containsMouse
-                        }
-
-                        MouseArea {
-                            id: aboutMouse
+                        Rectangle {
+                            id: navItem
 
                             anchors.fill: parent
-                            hoverEnabled: true
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: win.page = win.aboutPageIndex
+                            radius: Math.min(Theme.cornerRadius, 6)
+
+                            color: navCell.selected
+                                   ? Theme.accent
+                                   : (navMouse.containsMouse
+                                      ? Theme.buttonHover
+                                      : "transparent")
+
+                            Row {
+                                anchors {
+                                    verticalCenter: parent.verticalCenter
+                                    left: win.navCollapsed ? undefined : parent.left
+                                    leftMargin: win.navCollapsed ? 0 : win.s3
+                                    horizontalCenter: win.navCollapsed
+                                                      ? parent.horizontalCenter
+                                                      : undefined
+                                }
+
+                                spacing: win.s3
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: navCell.pageData.icon || "tune"
+                                    color: navCell.selected
+                                           ? Theme.textOnAccent
+                                           : Theme.text
+                                    font.family: Theme.iconFont
+                                    font.pixelSize: Theme.iconSize
+                                }
+
+                                Text {
+                                    visible: !win.navCollapsed
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: navCell.pageData.name
+                                    color: navCell.selected
+                                           ? Theme.textOnAccent
+                                           : Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize
+                                    font.bold: navCell.selected
+                                }
+                            }
+
+                            PopupTooltip {
+                                anchorItem: navItem
+                                title: navCell.pageData.name
+                                icon: navCell.pageData.icon || "tune"
+                                shown: win.navCollapsed && navMouse.containsMouse
+                            }
+
+                            MouseArea {
+                                id: navMouse
+
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: win.page = navCell.index
+                            }
                         }
                     }
                 }
+            }
+
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: aboutCell.top
+                    leftMargin: win.s4
+                    rightMargin: win.s4
+                    bottomMargin: win.s2
+                }
+
+                height: 1
+                color: Theme.componentBorder
+                opacity: 0.3
+            }
+
+            Item {
+                id: aboutCell
+
+                anchors {
+                    bottom: parent.bottom
+                    left: parent.left
+                    right: parent.right
+                    bottomMargin: win.s2
+                    leftMargin: win.s2
+                    rightMargin: win.s2
+                }
+
+                height: 36
+                readonly property bool selected: win.page === win.aboutPageIndex
+
+                Rectangle {
+                    id: aboutNav
+
+                    anchors.fill: parent
+                    radius: Math.min(Theme.cornerRadius, 6)
+
+                    color: aboutCell.selected
+                           ? Theme.accent
+                           : (aboutMouse.containsMouse
+                              ? Theme.buttonHover
+                              : "transparent")
+
+                    Row {
+                        anchors {
+                            verticalCenter: parent.verticalCenter
+                            left: win.navCollapsed ? undefined : parent.left
+                            leftMargin: win.navCollapsed ? 0 : win.s3
+                            horizontalCenter: win.navCollapsed
+                                              ? parent.horizontalCenter
+                                              : undefined
+                        }
+
+                        spacing: win.s3
+
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: schema.pages[win.aboutPageIndex].icon || "info"
+                            color: aboutCell.selected
+                                   ? Theme.textOnAccent
+                                   : Theme.text
+                            font.family: Theme.iconFont
+                            font.pixelSize: Theme.iconSize
+                        }
+
+                        Text {
+                            visible: !win.navCollapsed
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: schema.pages[win.aboutPageIndex].name
+                            color: aboutCell.selected
+                                   ? Theme.textOnAccent
+                                   : Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize
+                            font.bold: aboutCell.selected
+                        }
+
+                        Text {
+                            visible: !win.navCollapsed
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: "v" + (schema.appVersion || "")
+                            color: aboutCell.selected
+                                   ? Theme.textOnAccent
+                                   : Theme.text
+                            opacity: 0.5
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                    }
+
+                    PopupTooltip {
+                        anchorItem: aboutNav
+                        title: schema.pages[win.aboutPageIndex].name
+                        icon: schema.pages[win.aboutPageIndex].icon || "info"
+                        shown: win.navCollapsed && aboutMouse.containsMouse
+                    }
+
+                    MouseArea {
+                        id: aboutMouse
+
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.page = win.aboutPageIndex
+                    }
+                }
+            }
+        }
+
+        Item {
+            id: header
+
+            anchors {
+                left: win.navRight ? parent.left : sidebar.right
+                right: win.navRight ? sidebar.left : parent.right
+                top: parent.top
+            }
+
+            height: 56
+
+            readonly property real colWidth: Math.min(width - win.s5 * 2, win.maxContentWidth)
+
+            Text {
+                x: (header.width - header.colWidth) / 2
+                anchors.verticalCenter: parent.verticalCenter
+
+                text: schema.pages[win.page].name
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize + 6
+                font.bold: true
+            }
+
+            Rectangle {
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    bottom: parent.bottom
+                }
+
+                height: 1
+                color: Theme.componentBorder
+                opacity: 0.15
             }
         }
 
@@ -462,10 +534,8 @@ PanelWindow {
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
-                top: parent.top
+                top: header.bottom
                 bottom: footer.top
-                topMargin: 8
-                bottomMargin: 8
             }
 
             contentWidth: width
@@ -480,8 +550,12 @@ PanelWindow {
             Column {
                 id: content
 
-                width: flick.width
-                spacing: 8
+                width: Math.min(flick.width - win.s5 * 2, win.maxContentWidth)
+                x: (flick.width - width) / 2
+
+                topPadding: win.s4
+                bottomPadding: win.s5
+                spacing: win.s4
 
                 Repeater {
                     model: win.sections
@@ -492,9 +566,23 @@ PanelWindow {
                         required property var modelData
 
                         width: content.width
-                        height: secColumn.height + 32
-                        radius: 0
-                        color: "transparent"
+                        height: secColumn.height + win.s4 * 2
+                        radius: Math.min(Theme.cornerRadius, 8)
+
+                        color: Qt.rgba(
+                            Theme.componentSurface.r,
+                            Theme.componentSurface.g,
+                            Theme.componentSurface.b,
+                            0.5
+                        )
+
+                        border.width: 1
+                        border.color: Qt.rgba(
+                            Theme.componentBorder.r,
+                            Theme.componentBorder.g,
+                            Theme.componentBorder.b,
+                            0.25
+                        )
 
                         Column {
                             id: secColumn
@@ -503,31 +591,34 @@ PanelWindow {
                                 left: parent.left
                                 right: parent.right
                                 top: parent.top
-                                leftMargin: 20
-                                rightMargin: 20
-                                topMargin: 8
+                                margins: win.s4
                             }
 
-                            spacing: 6
+                            spacing: win.s3
 
-                            Text {
-                                text: sec.modelData.title
-                                color: Theme.accent
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize + 1
-                                font.bold: true
-                            }
-
-                            Text {
-                                visible: !!sec.modelData.description
+                            Column {
                                 width: parent.width
-                                text: sec.modelData.description || ""
-                                wrapMode: Text.WordWrap
-                                color: Theme.text
-                                opacity: 0.6
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize - 1
-                                bottomPadding: 2
+                                spacing: win.s1
+
+                                Text {
+                                    text: sec.modelData.title
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize + 1
+                                    font.bold: true
+                                }
+
+                                Text {
+                                    visible: !!sec.modelData.description
+                                    width: parent.width
+                                    text: sec.modelData.description || ""
+                                    wrapMode: Text.WordWrap
+                                    lineHeight: 1.3
+                                    color: Theme.text
+                                    opacity: 0.6
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 1
+                                }
                             }
 
                             Repeater {
@@ -539,13 +630,6 @@ PanelWindow {
                                     width: secColumn.width
                                     field: modelData
                                 }
-                            }
-
-                            Rectangle {
-                                width: parent.width
-                                height: 1
-                                color: Theme.componentBorder
-                                opacity: 0.15
                             }
                         }
                     }
@@ -562,7 +646,7 @@ PanelWindow {
                 bottom: parent.bottom
             }
 
-            height: 55
+            height: 56
             color: Qt.rgba(
                 Theme.componentSurface.r,
                 Theme.componentSurface.g,
@@ -583,9 +667,11 @@ PanelWindow {
             }
 
             Text {
+                id: closeHint
+
                 anchors {
                     left: parent.left
-                    leftMargin: 10
+                    leftMargin: win.s4
                     verticalCenter: parent.verticalCenter
                 }
 
@@ -598,14 +684,17 @@ PanelWindow {
 
             Text {
                 anchors {
-                    left: parent.left
-                    leftMargin: 130
+                    left: closeHint.right
+                    leftMargin: win.s5
+                    right: buttonsRow.left
+                    rightMargin: win.s4
                     verticalCenter: parent.verticalCenter
                 }
 
                 text: ConfigStore.dirty
                       ? "●  " + ConfigStore.status
                       : ConfigStore.status
+                elide: Text.ElideRight
                 color: ConfigStore.dirty ? Theme.accent : Theme.text
                 opacity: ConfigStore.dirty ? 1 : 0.7
                 font.family: Theme.fontFamily
@@ -613,9 +702,11 @@ PanelWindow {
             }
 
             Row {
+                id: buttonsRow
+
                 anchors {
                     right: parent.right
-                    rightMargin: 10
+                    rightMargin: win.s4
                     verticalCenter: parent.verticalCenter
                 }
 
@@ -641,6 +732,20 @@ PanelWindow {
                     onClicked: win.requestSave()
                 }
             }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            z: 10
+            radius: card.radius
+            color: "transparent"
+            border.width: 1
+            border.color: Qt.rgba(
+                Theme.componentBorder.r,
+                Theme.componentBorder.g,
+                Theme.componentBorder.b,
+                0.6
+            )
         }
 
         ConfirmDialog {

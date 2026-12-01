@@ -8,23 +8,33 @@ Item {
     id: root
 
     required property var field
+
     property real labelWidth: 240
+    property real controlGap: 16
+    property real minRowHeight: 40
 
     readonly property bool locked:
         !!root.field.disabledWhen
         && ConfigStore.val(root.field.disabledWhen, false) === true
 
-    height: 38
+    height: Math.max(minRowHeight, labelText.implicitHeight + 12)
     opacity: locked ? 0.4 : 1
     enabled: !locked
 
     Behavior on opacity { NumberAnimation { duration: 120 } }
 
     Text {
+        id: labelText
+
         anchors.verticalCenter: parent.verticalCenter
         width: root.labelWidth
-        elide: Text.ElideRight
+
         text: root.field.label
+        wrapMode: Text.WordWrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        lineHeight: 1.15
+
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
@@ -33,9 +43,10 @@ Item {
     Loader {
         anchors {
             left: parent.left
-            leftMargin: root.labelWidth + 10
+            leftMargin: root.labelWidth + root.controlGap
             verticalCenter: parent.verticalCenter
         }
+
         sourceComponent: {
             switch (root.field.type) {
             case "bool": return toggleField
