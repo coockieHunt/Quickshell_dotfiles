@@ -53,6 +53,9 @@ Scope {
     readonly property string tlpChargeMode: power.tlpChargeMode
     readonly property bool tlpChargeCommandRunning: power.tlpChargeCommandRunning
 
+    readonly property bool hasBattery: power.hasBattery
+    readonly property bool batteryProbeDone: power.batteryProbeDone
+
     readonly property bool micMuted: audioService.micMuted
     readonly property bool micStateKnown: audioService.micStateKnown
     readonly property var mic: audioService.mic
@@ -106,6 +109,7 @@ Scope {
     function handlePowerProfileSelected(profile) { power.handlePowerProfileSelected(profile) }
     function returnToBalancedProfile() { power.returnToBalancedProfile() }
     function setTlpChargeMode(mode) {
+        if (!hasBattery) return
         panelOpen = false
         power.setTlpChargeMode(mode)
     }

@@ -30,7 +30,8 @@ Item {
             if (controller.panelOpen) {
                 Hyprland.refreshMonitors()
                 root.updatePanelScreen()
-                powerSlider.refresh()
+                if (controller.hasBattery)
+                    powerSlider.refresh()
             }
         }
     }
@@ -150,6 +151,7 @@ Item {
             PowerSlider {
                 id: powerSlider
                 width: parent.width
+                visible: controller.hasBattery
 
                 Connections {
                     target: powerSlider
@@ -167,6 +169,7 @@ Item {
 
             SegmentedControl {
                 width: parent.width
+                visible: controller.hasBattery
                 options: [
                     { label: "Déplacement" },
                     { label: "Safe" }

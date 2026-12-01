@@ -16,24 +16,12 @@ BarBlock {
     readonly property Item trayAnchor: trayButton
     readonly property Item historyAnchor: historyButton
 
-    readonly property bool hasBattery: {
-        const list = UPower.devices.values
-        for (let i = 0; i < list.length; i++) {
-            if (list[i].isLaptopBattery)
-                return true
-        }
-        return false
-    }
+    readonly property bool hasBattery: root.hostBar.controller.hasBattery
 
     signal trayClicked()
     signal historyClicked()
 
     contentWidth: rightContent.implicitWidth
-
-    onHasBatteryChanged: {
-        if (!hasBattery)
-            console.info("No battery found: hiding the battery indicator.")
-    }
 
     Row {
         id: rightContent

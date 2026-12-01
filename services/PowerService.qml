@@ -9,6 +9,9 @@ Item {
 
     required property var brightnessService
 
+    property bool hasBattery: false
+    property bool batteryProbeDone: false
+
     property string powerProfile: ""
     property bool ecoModeActive: false
     property string tlpChargeMode: ""
@@ -24,6 +27,7 @@ Item {
     property real batteryEcoBrightnessRestoreValue: 0
 
     function toggleEcoMode() {
+        if (!hasBattery) return
         ecoModeActive = !ecoModeActive
         powerProfileScript.command = [
             "bash", Theme.powerProfileScript, ecoModeActive ? "on" : "off"
@@ -52,6 +56,7 @@ Item {
     }
 
     function returnToBalancedProfile() {
+        if (!hasBattery) return
         if (!powerProfileCommand.running) {
             powerProfileCommand.command = ["bash", Theme.powerProfileScript, "balanced"]
             powerProfileCommand.running = true
@@ -59,6 +64,7 @@ Item {
     }
 
     function setTlpChargeMode(mode) {
+        if (!hasBattery) return
         const limits = Theme.tlpChargeModes[mode]
         if (!limits || tlpChargeCommandRunning)
             return
@@ -72,16 +78,19 @@ Item {
     }
 
     function refreshTlpChargeMode() {
+        if (!hasBattery) return
         if (!tlpChargeStatus.running)
             tlpChargeStatus.running = true
     }
 
     function shouldReduceEcoBrightness() {
-        return Theme.reduceBrightnessInEco
+        return hasBattery
+            && Theme.reduceBrightnessInEco
             && (ecoModeActive || powerProfile === "power-saver")
     }
 
     function checkEcoBrightness() {
+        if (!hasBattery) return
         if (!shouldReduceEcoBrightness()) {
             batteryEcoBrightnessHandled = false
             restoreBatteryEcoBrightness()
@@ -101,6 +110,7 @@ Item {
     }
 
     function batteryPerformanceFallbackNeeded() {
+        if (!hasBattery) return false
         const battery = UPower.displayDevice
         return Theme.batteryPerformanceFallbackEnabled
             && UPower.onBattery
@@ -110,6 +120,7 @@ Item {
     }
 
     function checkBatteryPerformanceFallback() {
+        if (!hasBattery) return
         checkEcoBrightness()
         if (!batteryPerformanceFallbackNeeded()) {
             batteryPerformanceFallbackTriggered = false
@@ -123,6 +134,7 @@ Item {
     }
 
     function refresh() {
+        if (!hasBattery) return
         if (!activePowerProfileStatus.running)
             activePowerProfileStatus.running = true
         refreshTlpChargeMode()
@@ -134,6 +146,7 @@ Item {
     Connections {
         target: UPower
         function onOnBatteryChanged() {
+            if (!root.hasBattery) return
             root.checkBatteryPerformanceFallback()
             if (!UPower.onBattery && root.ecoModeActive)
                 root.toggleEcoMode()
@@ -148,10 +161,12 @@ Item {
     Connections {
         target: Theme
         function onEcoSettingsChanged() {
+            if (!root.hasBattery) return
             if (root.ecoModeActive) root.applyEcoSettings()
             else root.checkEcoBrightness()
         }
         function onConfigRevisionChanged() {
+            if (!root.hasBattery) return
             root.batteryPerformanceFallbackTriggered = false
             root.batteryEcoBrightnessHandled = false
             root.checkEcoBrightness()
@@ -162,14 +177,14 @@ Item {
     Timer {
         interval: 30000
         repeat: true
-        running: true
+        running: root.hasBattery
         onTriggered: root.refresh()
     }
 
     Timer {
         interval: 30000
         repeat: true
-        running: true
+        running: root.hasBattery
         onTriggered: root.checkBatteryPerformanceFallback()
     }
 
@@ -180,10 +195,27 @@ Item {
         onTriggered: tlpChargeCommand.running = true
     }
 
-    Component.onCompleted: {
-        checkBatteryPerformanceFallback()
-        refresh()
+    Process {
+        id: batteryProbe
+        command: [
+            "sh", "-c",
+            "for d in /sys/class/power_supply/*; do " +
+            "[ -r \"$d/type\" ] || continue; " +
+            "[ \"$(cat \"$d/type\")\" = Battery ] || continue; " +
+            "case \"$(basename \"$d\")\" in hidpp_*) continue ;; esac; " +
+            "exit 0; done; exit 1"
+        ]
+        running: true
+        onExited: (exitCode, exitStatus) => {
+            root.hasBattery = (exitCode === 0)
+            root.batteryProbeDone = true
+            if (root.hasBattery) {
+                root.checkBatteryPerformanceFallback()
+                root.refresh()
+            }
+        }
     }
+
 
     Process {
         id: activePowerProfileStatus
