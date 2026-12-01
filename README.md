@@ -276,10 +276,12 @@ It takes two parts, and the name used in both must be identical.
 local superHighlightVar = "superHeld"
 
 -- Press: highlight on
+-- @ignore
 hl.bind("SUPER + code:133", hl.dsp.global("quickshell:" .. superHighlightVar),
     { transparent = true })
 
 -- Release: highlight off
+-- @ignore
 hl.bind("SUPER + code:133", hl.dsp.global("quickshell:" .. superHighlightVar),
     { transparent = true, release = true })
 ```
