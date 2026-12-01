@@ -8,7 +8,7 @@ InputBox {
     width: 140
     value: String(ConfigStore.val(path, 0))
 
-    onEntered: entry => {
+    onEdited: entry => {
         const trimmed = entry.trim()
         const n = Number(trimmed.replace(",", "."))
         const ok = trimmed !== "" && isFinite(n)

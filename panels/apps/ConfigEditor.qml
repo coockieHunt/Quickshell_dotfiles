@@ -28,8 +28,10 @@ PanelWindow {
 
     readonly property int maxContentWidth: 760
 
-    readonly property int floatWidth: 980
-    readonly property int floatHeight: 680
+    readonly property real screenWidthRatio: 0.78
+    readonly property real screenHeightRatio: 0.82
+    readonly property int minCardWidth: 600
+    readonly property int minCardHeight: 420
 
     property int page: 0
     readonly property var sections: schema.pages[page].sections
@@ -146,8 +148,15 @@ PanelWindow {
         id: card
 
         anchors.centerIn: parent
-        width: Math.min(win.floatWidth, win.width - win.s5 * 2)
-        height: Math.min(win.floatHeight, win.height - win.s5 * 2)
+        width: Math.min(
+            win.width - win.s5 * 2,
+            Math.max(win.minCardWidth, win.width * win.screenWidthRatio)
+        )
+        height: Math.min(
+            win.height - win.s5 * 2,
+            Math.max(win.minCardHeight, win.height * win.screenHeightRatio)
+        )
+
 
         radius: Theme.cornerRadius
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
@@ -550,7 +559,11 @@ PanelWindow {
             Column {
                 id: content
 
-                width: Math.min(flick.width - win.s5 * 2, win.maxContentWidth)
+                width: Math.min(
+                    flick.width - win.s5 * 2,
+                    win.width * 0.6
+                )
+
                 x: (flick.width - width) / 2
 
                 topPadding: win.s4

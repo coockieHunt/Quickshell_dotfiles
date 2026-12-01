@@ -13,7 +13,10 @@ Rectangle {
     signal entered(string entry)
     signal edited(string entry)
 
-    function setText(t) { input.text = t }
+    function setText(t) {
+        root.value = t
+        input.text = t
+    }
 
     implicitWidth: 160
     implicitHeight: 36
@@ -25,11 +28,18 @@ Rectangle {
                 : hover.hovered ? Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.4)
                 : Theme.componentBorder
 
-    Behavior on border.color { ColorAnimation { duration: 100 } }
+    Behavior on border.color {
+        ColorAnimation { duration: 100 }
+    }
 
     HoverHandler {
         id: hover
         cursorShape: Qt.IBeamCursor
+    }
+
+    onValueChanged: {
+        if (!input.activeFocus && input.text !== value)
+            input.text = value
     }
 
     TextInput {
@@ -49,18 +59,22 @@ Rectangle {
         font.family: Theme.monoFont
         font.pixelSize: Theme.fontSize
 
+        Component.onCompleted: input.text = root.value
+
         onEditingFinished: root.entered(text)
 
         onTextEdited: {
             root.invalid = false
+            root.value = text
             root.edited(text)
         }
 
-        onActiveFocusChanged: if (!activeFocus) root.invalid = false
-
-        Binding on text {
-            when: !input.activeFocus
-            value: root.value
+        onActiveFocusChanged: {
+            if (!activeFocus) {
+                root.invalid = false
+                if (input.text !== root.value)
+                    input.text = root.value
+            }
         }
     }
 }
