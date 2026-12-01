@@ -34,9 +34,7 @@ QtObject {
               fields: [
                 { path: "superHighlight.enabled", label: "Activée", type: "bool" },
                 { path: "superHighlight.var", label: "Variable", type: "string" }
-            ]}
-        ]},
-        { name: "Polices", icon: "text_fields", sections: [
+            ]},
             { title: "Polices et tailles",
               description: "Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes).",
               fields: [
@@ -56,24 +54,26 @@ QtObject {
                 { path: "controlPanel.defaultMode", label: "Vue par défaut", type: "choice",
                   options: ["performance", "both", "control"] }
             ]},
+            
             { title: "Lanceur",
               description: "Moteur utilisé pour les recherches web depuis le lanceur (la balise {query} est remplacée par la saisie).",
               fields: [
                 { path: "launcher.searchUrl", label: "URL de recherche ({query})", type: "string" }
             ]},
-            { title: "Applications",
-              description: "Commandes ou applications lancées depuis les raccourcis de la barre et les actions sur les fichiers.",
-              fields: [
-                { path: "apps.wifi", label: "Wi-Fi", type: "string" },
-                { path: "apps.bluetooth", label: "Bluetooth", type: "string" },
-                { path: "apps.fileManager", label: "Gestionnaire de fichiers", type: "string" },
-                { path: "apps.textEditor", label: "Éditeur de texte", type: "string" }
-            ]},
+           
             { title: "Clic droit dans la barre",
               description: "Comportement du clic droit sur les indicateurs de connexion (bascule rapide ou action désactivée).",
               fields: [
                 { path: "panel.wifi.rightClick", label: "Wi-Fi", type: "choice", options: ["toggle", "none"] },
-                { path: "panel.bluetooth.rightClick", label: "Bluetooth", type: "choice", options: ["toggle", "none"] }
+                { path: "panel.bluetooth.rightClick", label: "Bluetooth", type: "choice", options: ["toggle", "none"] },
+                { path: "apps.wifi", label: "Wi-Fi", type: "string" },
+                { path: "apps.bluetooth", label: "Bluetooth", type: "string" }
+            ]},
+            { title: "Applications",
+              description: "Commandes ou applications lancées depuis les raccourcis de la barre et les actions sur les fichiers.",
+              fields: [
+                { path: "apps.fileManager", label: "Gestionnaire de fichiers", type: "string" },
+                { path: "apps.textEditor", label: "Éditeur de texte", type: "string" }
             ]},
             { title: "Météo (Open-Meteo)",
               description: "Relevés météo affichés dans la barre via Open-Meteo (sans clé API, uniquement à partir des coordonnées GPS).",
@@ -155,6 +155,14 @@ QtObject {
                 { path: "wallpaperPaletteLabels.secondary", label: "Secondaire", type: "string" },
                 { path: "wallpaperPaletteLabels.tertiary", label: "Tertiaire", type: "string" }
             ]}
+        ]},
+        { name: "Fenêtres flottantes", icon: "wallpaper", sections: [
+            { title: "Fenêtres flottantes",
+              description: "Affiche ou masque le bouton permettant de basculer toutes les fenêtres entre les modes flottant et mosaïque.",
+              fields: [
+                { path: "floatingWindows.toggleFloating", label: "Bouton bascule flottant / mosaïque", type: "bool" }
+            ]}
+
         ]},
         {
             name: "À propos",

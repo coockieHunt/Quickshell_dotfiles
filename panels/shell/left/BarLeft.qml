@@ -74,6 +74,7 @@ BarBlock {
 
         BarButton {
             id: floatToggleButton
+            visible: Theme.toggleFloating
             label: floatingWindowsService.allFloating ? "grid_view" : "picture_in_picture_alt"
             highlighted: floatingWindowsService.allFloating
             onClicked: floatingWindowsService.toggleAllFloating()
@@ -81,7 +82,7 @@ BarBlock {
 
         MouseTooltip {
             anchorItem: floatToggleButton
-            shown: floatToggleButton.hovered
+            shown: floatToggleButton.visible && floatToggleButton.hovered
             rows: [
                 {
                     label: "Clic gauche",

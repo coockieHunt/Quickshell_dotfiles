@@ -72,6 +72,8 @@ Singleton {
     property string fileManagerApplication: "dolphin"
     property string textEditorApplication: "kate"
 
+    property bool toggleFloating: true
+
     readonly property string configFilePath: Quickshell.env("HOME") + "/.config/quickshell/config/config.jsonc"
     readonly property string scriptsDir: Quickshell.env("HOME") + "/.config/quickshell/scripts"
     readonly property string powerProfileScript: scriptsDir + "/tlp-power-profile.sh"
@@ -284,6 +286,14 @@ Singleton {
                 && /^[A-Za-z0-9_]+$/.test(superCfg.var))
                 ? superCfg.var
                 : "superHeld"
+
+        const floatingWindows = config.floatingWindows
+        root.toggleFloating =
+            typeof floatingWindows?.toggleFloating === "boolean"
+            ? floatingWindows.toggleFloating
+            : (typeof config.toggleFloating === "boolean"
+                ? config.toggleFloating
+                : true)
 
         root.configRevision++
     }

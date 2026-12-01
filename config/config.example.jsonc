@@ -143,4 +143,10 @@
         "secondary": "Secondaire",
         "tertiary": "Tertiaire",
     },
+
+
+    // Toggles the floating/tiled button in the bar.
+    "floatingWindows": {
+        "toggleFloating": true
+    }
 }

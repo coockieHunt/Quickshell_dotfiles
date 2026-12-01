@@ -157,7 +157,6 @@ PanelWindow {
             Math.max(win.minCardHeight, win.height * win.screenHeightRatio)
         )
 
-
         radius: Theme.cornerRadius
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
         clip: true
@@ -169,9 +168,25 @@ PanelWindow {
         Rectangle {
             id: sidebar
 
+            readonly property int expandedContentWidth: {
+                let maxRowWidth = 140
+                for (let i = 0; i < topNavRepeater.count; i++) {
+                    const item = topNavRepeater.itemAt(i)
+                    if (item && item.preferredWidth > maxRowWidth)
+                        maxRowWidth = item.preferredWidth
+                }
+                const headerWidth = !win.navCollapsed
+                    ? win.s4 + navTitleText.implicitWidth + win.s3 + collapseBtn.width + win.s2
+                    : 0
+                const aboutWidth = !win.navCollapsed
+                    ? win.s3 + Theme.iconSize + win.s3 + aboutTitleText.implicitWidth + win.s2 + aboutVersionText.implicitWidth + win.s3
+                    : 0
+                return Math.max(200, maxRowWidth + win.s2 * 2, headerWidth, aboutWidth + win.s2 * 2)
+            }
+
             x: win.navRight ? card.width - width : 0
             y: 0
-            width: win.navCollapsed ? 56 : 200
+            width: win.navCollapsed ? 56 : expandedContentWidth
             height: card.height
             color: Theme.componentSurface
 
@@ -207,6 +222,7 @@ PanelWindow {
                 height: 56
 
                 Text {
+                    id: navTitleText
                     visible: !win.navCollapsed
 
                     anchors {
@@ -312,6 +328,7 @@ PanelWindow {
                 spacing: win.s1
 
                 Repeater {
+                    id: topNavRepeater
                     model: win.aboutPageIndex
 
                     delegate: Item {
@@ -321,6 +338,7 @@ PanelWindow {
 
                         readonly property var pageData: schema.pages[index]
                         readonly property bool selected: win.page === index
+                        readonly property real preferredWidth: win.s3 + Theme.iconSize + win.s3 + navLabelText.implicitWidth + win.s3
 
                         width: topNav.width
                         height: 36
@@ -360,6 +378,7 @@ PanelWindow {
                                 }
 
                                 Text {
+                                    id: navLabelText
                                     visible: !win.navCollapsed
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: navCell.pageData.name
@@ -457,6 +476,7 @@ PanelWindow {
                         }
 
                         Text {
+                            id: aboutTitleText
                             visible: !win.navCollapsed
                             anchors.verticalCenter: parent.verticalCenter
                             text: schema.pages[win.aboutPageIndex].name
@@ -469,6 +489,7 @@ PanelWindow {
                         }
 
                         Text {
+                            id: aboutVersionText
                             visible: !win.navCollapsed
                             anchors.verticalCenter: parent.verticalCenter
                             text: "v" + (schema.appVersion || "")
