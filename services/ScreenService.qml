@@ -17,8 +17,10 @@ QtObject {
                 return byName
         }
 
-        if (wanted === "primary")
-            return screens[0]
+        if (wanted === "primary") {
+            const primary = screens.find(screen => screen.x === 0 && screen.y === 0)
+            return primary ?? screens[0]
+        }
 
         const focusedName = Hyprland.focusedMonitor?.name
         const focused = screens.find(screen => screen.name === focusedName)
