@@ -9,7 +9,7 @@ Item {
         anchors.centerIn: parent
         width: 1
         height: Theme.buttonSize * 0.65
-        color: Theme.buttonHover
-        rotation: 15
+        color: Theme.textColor
+        opacity: 0.2
     }
 }
