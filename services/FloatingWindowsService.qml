@@ -1,8 +1,11 @@
+
+
 pragma Singleton
 
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import "../theme"
 
 Singleton {
@@ -10,15 +13,16 @@ Singleton {
 
     property bool allFloating: false
     property bool stateKnown: false
+    property bool modeEnabled: false
 
     property bool snapTriggerEnabled: Theme.snapOnDrag
 
     property bool dragging: false
-    property real cursorX: 0     
+    property real cursorX: 0
     property real cursorY: 0
-    property int dragThreshold: 6 
+    property int dragThreshold: 6
 
-    signal snapRequested()  
+    signal snapRequested()
     signal dragStarted()
     signal dragEnded()
 
@@ -31,19 +35,57 @@ Singleton {
     readonly property string tileLuaCmd:
         "function() for _, w in ipairs(hl.get_windows()) do if w.floating then hl.dispatch(hl.dsp.window.float({ action = 'unset', window = w })) end end end"
 
+    readonly property var _excludedClasses: ["rofi", "wofi", "quickshell"]
+
+    property string floatNewLuaCmd: ""
+
+    Connections {
+        target: Hyprland
+
+        function onRawEvent(event) {
+            if (event.name !== "openwindow" || !root.modeEnabled)
+                return
+            const parts = (event.data || "").split(",")
+            const addr = parts[0] || ""
+            const wclass = (parts[2] || "").toLowerCase()
+            if (!addr || root._excludedClasses.some(c => wclass.includes(c)))
+                return
+            const luaAddr = addr.startsWith("0x") ? addr : "0x" + addr
+            root.floatNewLuaCmd =
+                "function() for _, w in ipairs(hl.get_windows()) do " +
+                "if tostring(w.address) == '" + luaAddr + "' and not w.floating then " +
+                "hl.dispatch(hl.dsp.window.float({ action = 'set', window = w })) end end end"
+            floatDelay.restart()
+        }
+    }
+
+    Timer {
+        id: floatDelay
+        interval: 100
+        onTriggered: floatNewProc.exec(["hyprctl", "dispatch", root.floatNewLuaCmd])
+    }
+
+    Process {
+        id: floatNewProc
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0)
+                console.warn("Float new window failed:", exitCode, exitStatus)
+        }
+    }
+
     function setAllFloating() {
-        root.allFloating = true
+        root.modeEnabled = true
         floatDispatchProc.exec(["hyprctl", "dispatch", root.floatLuaCmd])
     }
 
     function unsetAllFloating() {
-        root.allFloating = false
+        root.modeEnabled = false
         endDrag()
         floatDispatchProc.exec(["hyprctl", "dispatch", root.tileLuaCmd])
     }
 
     function toggleAllFloating() {
-        if (root.allFloating)
+        if (root.modeEnabled)
             unsetAllFloating()
         else
             setAllFloating()
@@ -64,7 +106,7 @@ Singleton {
             return
         root.dragging = false
         root._prev = null
-        cooldownTimer.restart()  
+        cooldownTimer.restart()
         root.dragEnded()
     }
 
