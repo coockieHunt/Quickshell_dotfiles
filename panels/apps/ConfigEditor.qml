@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 import "../../components"
 import "../../components/action"
 import "../../components/tooltip"
@@ -176,7 +177,7 @@ PanelWindow {
                         maxRowWidth = item.preferredWidth
                 }
                 const headerWidth = !win.navCollapsed
-                    ? win.s4 + navTitleText.implicitWidth + win.s3 + collapseBtn.width + win.s2
+                    ? win.s4 + navLogo.width + win.s2 + navTitleText.implicitWidth + win.s3
                     : 0
                 const aboutWidth = !win.navCollapsed
                     ? win.s3 + Theme.iconSize + win.s3 + aboutTitleText.implicitWidth + win.s2 + aboutVersionText.implicitWidth + win.s3
@@ -221,13 +222,44 @@ PanelWindow {
 
                 height: 56
 
+                Image {
+                    id: navLogo
+                    visible: false
+
+                    anchors {
+                        left: win.navCollapsed ? undefined : parent.left
+                        leftMargin: win.navCollapsed ? 0 : win.s4
+                        horizontalCenter: win.navCollapsed ? parent.horizontalCenter : undefined
+                        verticalCenter: parent.verticalCenter
+                    }
+
+                    width: 32
+                    height: 32
+                    source: "../../src/svg/logo.svg"
+                    fillMode: Image.PreserveAspectFit
+                }
+
+                Rectangle {
+                    id: navLogoColor
+                    anchors.fill: navLogo
+                    color: Theme.accent
+                    visible: false
+                }
+
+                MultiEffect {
+                    anchors.fill: navLogo
+                    source: navLogoColor
+                    maskEnabled: true
+                    maskSource: navLogo
+                }
+
                 Text {
                     id: navTitleText
                     visible: !win.navCollapsed
 
                     anchors {
-                        left: parent.left
-                        leftMargin: win.s4
+                        left: navLogo.right
+                        leftMargin: win.s2
                         verticalCenter: parent.verticalCenter
                     }
 
@@ -236,68 +268,6 @@ PanelWindow {
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize + 4
                     font.bold: true
-                }
-
-                Rectangle {
-                    id: collapseBtn
-
-                    width: 32
-                    height: 32
-                    radius: Theme.cornerRadius
-                    color: collapseMouse.containsMouse
-                           ? Theme.buttonHover
-                           : "transparent"
-
-                    anchors {
-                        verticalCenter: parent.verticalCenter
-                        right: win.navCollapsed ? undefined : parent.right
-                        rightMargin: win.navCollapsed ? 0 : win.s2
-                        horizontalCenter: win.navCollapsed
-                                          ? parent.horizontalCenter
-                                          : undefined
-                    }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: win.navCollapsed
-                              ? (win.navRight ? "chevron_left" : "chevron_right")
-                              : (win.navRight ? "chevron_right" : "chevron_left")
-                        color: Theme.text
-                        font.family: Theme.iconFont
-                        font.pixelSize: Theme.iconSize
-                    }
-
-                    Rectangle {
-                        visible: ConfigStore.dirty && win.navCollapsed
-                        width: 8
-                        height: 8
-                        radius: 4
-                        color: Theme.accent
-
-                        anchors {
-                            top: parent.top
-                            right: parent.right
-                            topMargin: 2
-                            rightMargin: 2
-                        }
-                    }
-
-                    PopupTooltip {
-                        anchorItem: collapseBtn
-                        text: win.navCollapsed
-                              ? "Déplier (Ctrl+B)"
-                              : "Replier (Ctrl+B)"
-                        shown: collapseMouse.containsMouse
-                    }
-
-                    MouseArea {
-                        id: collapseMouse
-
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: win.navCollapsed = !win.navCollapsed
-                    }
                 }
 
                 Rectangle {
@@ -535,7 +505,10 @@ PanelWindow {
             readonly property real colWidth: Math.min(width - win.s5 * 2, win.maxContentWidth)
 
             Text {
-                x: (header.width - header.colWidth) / 2
+                x: Math.max(
+                    (header.width - header.colWidth) / 2,
+                    collapseBtn.x + collapseBtn.width + win.s2
+                )
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: schema.pages[win.page].name
@@ -543,6 +516,65 @@ PanelWindow {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize + 6
                 font.bold: true
+            }
+
+            Rectangle {
+                id: collapseBtn
+
+                width: 32
+                height: 32
+                radius: Theme.cornerRadius
+                color: collapseMouse.containsMouse
+                       ? Theme.buttonHover
+                       : "transparent"
+
+                anchors {
+                    left: parent.left
+                    leftMargin: win.s2
+                    verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    anchors.centerIn: parent
+                    text: win.navCollapsed
+                          ? (win.navRight ? "chevron_left" : "chevron_right")
+                          : (win.navRight ? "chevron_right" : "chevron_left")
+                    color: Theme.text
+                    font.family: Theme.iconFont
+                    font.pixelSize: Theme.iconSize
+                }
+
+                Rectangle {
+                    visible: ConfigStore.dirty && win.navCollapsed
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: Theme.accent
+
+                    anchors {
+                        top: parent.top
+                        right: parent.right
+                        topMargin: 2
+                        rightMargin: 2
+                    }
+                }
+
+                PopupTooltip {
+                    anchorItem: collapseBtn
+                    text: win.navCollapsed
+                          ? "Déplier (Ctrl+B)"
+                          : "Replier (Ctrl+B)"
+                    shown: collapseMouse.containsMouse
+                }
+
+                MouseArea {
+                    id: collapseMouse
+
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.navCollapsed = !win.navCollapsed
+                }
             }
 
             Rectangle {

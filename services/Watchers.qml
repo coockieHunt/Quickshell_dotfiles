@@ -10,7 +10,7 @@ Scope {
     property bool ready: false
     property bool lowWarned: false
 
-    readonly property string fallbackPath: Quickshell.shellPath("sond/fallback.wav")
+    readonly property string fallbackPath: Quickshell.shellPath("src/sond/fallback.wav")
 
     Timer {
         interval: 2000
