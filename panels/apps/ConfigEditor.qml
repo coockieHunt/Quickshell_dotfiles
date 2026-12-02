@@ -27,8 +27,6 @@ PanelWindow {
     readonly property int s4: 16
     readonly property int s5: 24
 
-    readonly property int maxContentWidth: 760
-
     readonly property real screenWidthRatio: 0.78
     readonly property real screenHeightRatio: 0.82
     readonly property int minCardWidth: 600
@@ -258,7 +256,7 @@ PanelWindow {
                 Rectangle {
                     id: navLogoColor
                     anchors.fill: navLogo
-                    color: Theme.accent
+                    color: red
                     visible: false
                 }
 

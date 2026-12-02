@@ -14,18 +14,35 @@ Item {
     property real minRowHeight: 40
 
     readonly property bool locked:
-        !!root.field.disabledWhen
-        && ConfigStore.val(root.field.disabledWhen, false) === true
+        (!!root.field.disabledWhen
+         && ConfigStore.val(root.field.disabledWhen, false) === true)
+        || (!!root.field.enabledWhen
+            && ConfigStore.val(root.field.enabledWhen, false) !== true)
 
-    height: Math.max(minRowHeight, labelText.implicitHeight + 12)
+    height: root.field.type === "separator"
+        ? 13
+        : Math.max(minRowHeight, labelText.implicitHeight + 12)
     opacity: locked ? 0.4 : 1
     enabled: !locked
 
     Behavior on opacity { NumberAnimation { duration: 120 } }
 
+    Rectangle {
+        visible: root.field.type === "separator"
+        anchors {
+            left: parent.left
+            right: parent.right
+            verticalCenter: parent.verticalCenter
+        }
+        height: 1
+        color: Theme.componentBorder
+        opacity: 0.5
+    }
+
     Text {
         id: labelText
 
+        visible: root.field.type !== "separator"
         anchors.verticalCenter: parent.verticalCenter
         width: root.labelWidth
 
@@ -41,6 +58,7 @@ Item {
     }
 
     Loader {
+        visible: root.field.type !== "separator"
         anchors {
             left: parent.left
             leftMargin: root.labelWidth + root.controlGap
@@ -49,6 +67,7 @@ Item {
 
         sourceComponent: {
             switch (root.field.type) {
+            case "separator": return null
             case "bool": return toggleField
             case "int":
             case "real": return numberField

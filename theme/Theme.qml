@@ -15,6 +15,7 @@ Singleton {
     property bool minTimeElapsed: false
 
     property bool useWallpaperColors: true
+    property bool reduceBackGroundAccent: false
 
     property color bg: Qt.rgba(0.157, 0.157, 0.157, 0.88)
     readonly property real backgroundOpacity: 0.88
@@ -76,8 +77,10 @@ Singleton {
     property bool snapOnDrag: true
     property bool snapCorners: true
 
-    readonly property string configFilePath: Quickshell.env("HOME") + "/.config/quickshell/config/config.jsonc"
-    readonly property string scriptsDir: Quickshell.env("HOME") + "/.config/quickshell/scripts"
+    readonly property string configFilePath: Quickshell.env("HOME")
+        + "/.config/quickshell/config/config.jsonc"
+    readonly property string scriptsDir: Quickshell.env("HOME")
+        + "/.config/quickshell/scripts"
     readonly property string powerProfileScript: scriptsDir + "/tlp-power-profile.sh"
     readonly property string wallpaperScript: scriptsDir + "/wallpaper-apply.sh"
     readonly property string openUserAppsScript: scriptsDir + "/open-apps-folder.sh"
@@ -155,8 +158,35 @@ Singleton {
         }
 
         const bgColor = Qt.color(theme.bg)
-        root.bg = Qt.rgba(bgColor.r, bgColor.g, bgColor.b, root.backgroundOpacity)
-        root.surface = theme.surface
+        const surfaceColor = Qt.color(theme.surface)
+
+        if (root.reduceBackGroundAccent && root.useWallpaperColors) {
+            // Assombrit les couleurs tout en gardant une légère teinte du thème.
+            const tint = 0.12
+
+            root.bg = Qt.rgba(
+                bgColor.r * tint,
+                bgColor.g * tint,
+                bgColor.b * tint,
+                root.backgroundOpacity
+            )
+
+            root.surface = Qt.rgba(
+                Math.min(1.0, surfaceColor.r * 0.2 + 0.04),
+                Math.min(1.0, surfaceColor.g * 0.2 + 0.04),
+                Math.min(1.0, surfaceColor.b * 0.2 + 0.04),
+                1.0
+            )
+        } else {
+            root.bg = Qt.rgba(
+                bgColor.r,
+                bgColor.g,
+                bgColor.b,
+                root.backgroundOpacity
+            )
+            root.surface = theme.surface
+        }
+
         root.text = theme.text
         root.accent = theme.accent
         root.textOnAccent = theme.textOnAccent
@@ -170,6 +200,27 @@ Singleton {
             "eval",
             `hl.config({ general = { col = { active_border = "rgb(${activeBorder})", inactive_border = "rgb(${inactiveBorder})" } } })`
         ])
+
+        return true
+    }
+
+    function previewThemeOptions(theme) {
+        if (!isValidTheme(theme))
+            return false
+
+        root.useWallpaperColors =
+            typeof theme.useWallpaperColors === "boolean"
+                ? theme.useWallpaperColors
+                : true
+        root.reduceBackGroundAccent =
+            typeof theme.reduceBackGroundAccent === "boolean"
+                ? theme.reduceBackGroundAccent
+                : false
+
+        if (root.useWallpaperColors)
+            colorsFile.reload()
+        else
+            root.applyThemeColors(theme)
 
         return true
     }
@@ -191,12 +242,18 @@ Singleton {
 
         root.settingsScreen =
             typeof display?.settingsScreen === "string"
-            ? display.settingsScreen
-            : "focused"
+                ? display.settingsScreen
+                : "focused"
 
         const wasWallpaper = root.useWallpaperColors
+        const wasReducedBackgroundAccent = root.reduceBackGroundAccent
         root.useWallpaperColors =
             typeof c.useWallpaperColors === "boolean" ? c.useWallpaperColors : true
+
+        root.reduceBackGroundAccent =
+            typeof c.reduceBackGroundAccent === "boolean"
+                ? c.reduceBackGroundAccent
+                : false
 
         if (!root.useWallpaperColors) {
             root.applyThemeColors(c)
@@ -207,7 +264,10 @@ Singleton {
             }
         } else if (!root.themeReady) {
             root.applyThemeColors(c)
-        } else if (!wasWallpaper) {
+        } else if (
+            !wasWallpaper
+            || wasReducedBackgroundAccent !== root.reduceBackGroundAccent
+        ) {
             colorsFile.reload()
         }
 
@@ -228,7 +288,9 @@ Singleton {
         root.reduceBrightnessInEco = powerProfile.reduceBrightnessInEco
 
         root.controlPanelDefaultMode =
-            controlPanel.defaultMode === "notifications" ? "control" : controlPanel.defaultMode
+            controlPanel.defaultMode === "notifications"
+                ? "control"
+                : controlPanel.defaultMode
 
         if (launcher)
             root.launcherSearchUrl = launcher.searchUrl
@@ -294,23 +356,23 @@ Singleton {
         const floatingWindows = config.floatingWindows
         root.toggleFloating =
             typeof floatingWindows?.toggleFloating === "boolean"
-            ? floatingWindows.toggleFloating
-            : (typeof config.toggleFloating === "boolean"
-                ? config.toggleFloating
-                : true)
+                ? floatingWindows.toggleFloating
+                : (typeof config.toggleFloating === "boolean"
+                    ? config.toggleFloating
+                    : true)
         root.snapOnDrag =
             typeof floatingWindows?.snapOnDrag === "boolean"
-            ? floatingWindows.snapOnDrag
-            : true
+                ? floatingWindows.snapOnDrag
+                : true
         root.snapCorners =
             typeof floatingWindows?.snapCorners === "boolean"
-            ? floatingWindows.snapCorners
-            : true
+                ? floatingWindows.snapCorners
+                : true
 
         root.workspaceShowInactive =
             typeof config.workspaceIndicator?.showInactive === "boolean"
-            ? config.workspaceIndicator.showInactive
-            : false
+                ? config.workspaceIndicator.showInactive
+                : false
 
         root.configRevision++
     }

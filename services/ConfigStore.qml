@@ -61,9 +61,20 @@ Singleton {
         }
         o[parts[parts.length - 1]] = v
 
+        if (path === "theme.useWallpaperColors"
+                && v === false
+                && val("theme.reduceBackGroundAccent", false) === true) {
+            root.cfg.theme.reduceBackGroundAccent = false
+        }
+
         dirty = true
         status = "Modifications non enregistrées"
         rev++
+
+        if (path === "theme.useWallpaperColors"
+                || path === "theme.reduceBackGroundAccent") {
+            Theme.previewThemeOptions(root.cfg.theme)
+        }
     }
 
     function serialize() {

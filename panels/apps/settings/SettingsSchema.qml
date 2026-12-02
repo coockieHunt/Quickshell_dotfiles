@@ -16,7 +16,9 @@ QtObject {
                 { path: "theme.text", label: "Texte", type: "color", disabledWhen: "theme.useWallpaperColors" },
                 { path: "theme.accent", label: "Accent", type: "color", disabledWhen: "theme.useWallpaperColors" },
                 { path: "theme.textOnAccent", label: "Texte sur accent", type: "color", disabledWhen: "theme.useWallpaperColors" },
-                { path: "theme.buttonHover", label: "Survol des boutons", type: "color", disabledWhen: "theme.useWallpaperColors" }
+                { path: "theme.buttonHover", label: "Survol des boutons", type: "color", disabledWhen: "theme.useWallpaperColors" },
+                { type: "separator" },
+                { path: "theme.reduceBackGroundAccent", label: "Réduire l'accent du fond", type: "bool", enabledWhen: "theme.useWallpaperColors" }
             ]},
             { title: "Style",
               description: "Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent.",
@@ -71,6 +73,7 @@ QtObject {
               fields: [
                 { path: "panel.wifi.rightClick", label: "Wi-Fi", type: "choice", options: ["toggle", "none"] },
                 { path: "panel.bluetooth.rightClick", label: "Bluetooth", type: "choice", options: ["toggle", "none"] },
+                { type: "separator" },
                 { path: "apps.wifi", label: "Wi-Fi", type: "string" },
                 { path: "apps.bluetooth", label: "Bluetooth", type: "string" }
             ]},
@@ -84,6 +87,7 @@ QtObject {
               description: "Relevés météo affichés dans la barre via Open-Meteo (sans clé API, uniquement à partir des coordonnées GPS).",
               fields: [
                 { path: "weather.enabled", label: "Activée", type: "bool" },
+                { type: "separator" },
                 { path: "weather.latitude", label: "Latitude", type: "real" },
                 { path: "weather.longitude", label: "Longitude", type: "real" },
                 { path: "weather.refreshMinutes", label: "Rafraîchissement (min)", type: "int" }
