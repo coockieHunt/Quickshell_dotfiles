@@ -150,5 +150,10 @@
         "toggleFloating": true,
         "snapOnDrag": true,
         "snapCorners": false
+    },
+
+    // Workspace settings.
+    "workspaceIndicator": {
+        "showInactive": true
     }
 }

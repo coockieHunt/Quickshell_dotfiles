@@ -1,3 +1,5 @@
+
+
 import QtQuick
 import "../../../theme"
 
@@ -9,6 +11,12 @@ Item {
     readonly property bool active: root.workspace.focused
     readonly property bool occupied: root.workspace.occupied !== undefined
         ? root.workspace.occupied : false
+
+    readonly property bool showNumber: root.active
+        || mouse.containsMouse
+        || Theme.workspaceShowInactive
+
+    readonly property bool showDot: !root.showNumber
 
     implicitWidth: active ? Theme.workspaceSize * 1.4 : 14
     implicitHeight: Theme.workspaceSize
@@ -32,7 +40,7 @@ Item {
         width: root.occupied ? 6 : 4
         height: width
         radius: width / 2
-        visible: !root.active && !mouse.containsMouse
+        visible: root.showDot
         color: Theme.text
         opacity: root.occupied ? 0.85 : 0.4
     }
@@ -40,11 +48,12 @@ Item {
     Text {
         anchors.centerIn: parent
         text: root.workspace.id
-        visible: root.active || mouse.containsMouse
+        visible: root.showNumber
         color: root.active ? Theme.textOnAccent : Theme.accent
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize - 1
         font.weight: root.active ? Font.DemiBold : Font.Normal
+        opacity: (root.active || mouse.containsMouse) ? 1.0 : 0.9
     }
 
     MouseArea {

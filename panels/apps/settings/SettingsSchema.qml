@@ -92,6 +92,11 @@ QtObject {
               description: "Chemin du fichier de configuration Hyprland analysé pour alimenter l'aide des raccourcis.",
               fields: [
                 { path: "keybindings.file", label: "Fichier Hyprland", type: "string" }
+            ]},
+            { title: "Workspaces",
+              description: "Affichage des numéros des workspaces inactifs dans la barre.",
+              fields: [
+                { path: "workspaceIndicator.showInactive", label: "Afficher les numéros inactifs", type: "bool" }
             ]}
         ]},
         { name: "Énergie & perf", icon: "bolt", sections: [

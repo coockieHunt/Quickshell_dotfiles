@@ -129,6 +129,8 @@ Singleton {
     property string archLogo: "\uf303"
     property int iconSize: 16
 
+    property bool workspaceShowInactive: false
+
     function soundPath(event) {
         const name = root.sounds[event]
         if (!name)
@@ -304,6 +306,11 @@ Singleton {
             typeof floatingWindows?.snapCorners === "boolean"
             ? floatingWindows.snapCorners
             : true
+
+        root.workspaceShowInactive =
+            typeof config.workspaceIndicator?.showInactive === "boolean"
+            ? config.workspaceIndicator.showInactive
+            : false
 
         root.configRevision++
     }
