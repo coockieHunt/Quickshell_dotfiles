@@ -24,6 +24,10 @@ Item {
     property int activeCoreCount: 0
     property var topProcesses: []
 
+    property string gpuVendor: ""
+    property real gpuTemperature: 0
+    property bool gpuTemperatureKnown: false
+
     property real previousCpuTotal: 0
     property real previousCpuIdle: 0
     property real previousNetworkReceiveBytes: -1
@@ -178,7 +182,8 @@ Item {
     Process {
         id: temperatureProcess
         command: ["sh", "-c",
-            "for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r \"$f\" ]; then cat \"$f\"; exit 0; fi; done"]
+            "for f in /sys/class/thermal/thermal_zone*/temp; do if [ -r \"$f\" ]; then cat \"$f\"; exit 0; fi; done;" +
+            "for d in /sys/class/hwmon/hwmon*; do if grep -qiE 'amdgpu|nouveau|i915' \"$d/name\" 2>/dev/null; then cat \"$d/temp1_input\"; exit 0; fi; done"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const raw = Number(text.trim())
@@ -202,15 +207,51 @@ Item {
     }
 
     Process {
+        id: gpuDetectProcess
+        command: ["sh", "-c", "lspci -nn 2>/dev/null | grep -iE 'vga|3d|display'"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = text.toLowerCase()
+                if (out.indexOf("nvidia") !== -1)
+                    root.gpuVendor = "nvidia"
+                else
+                    root.gpuVendor = "amd"   
+            }
+        }
+    }
+
+    Process {
+        id: gpuNvidiaProcess
+        command: ["sh", "-c",
+            "nvidia-smi --query-gpu=utilization.gpu,temperature.gpu " +
+            "--format=csv,noheader,nounits 2>/dev/null"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parts = text.trim().split(",").map(Number)
+                if (parts.length === 2 && parts.every(Number.isFinite)) {
+                    root.gpuUsage = parts[0]
+                    root.hasGpuSample = true
+                    root.gpuTemperature = parts[1]
+                    root.gpuTemperatureKnown = true
+                }
+            }
+        }
+    }
+
+    // ---------- GPU AMD / Intel (sysfs : usage) ----------
+    Process {
         id: gpuProcess
-        command: ["sh", "-c", "cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null"]
+        command: ["sh", "-c",
+            "cat /sys/class/drm/card*/device/gpu_busy_percent 2>/dev/null"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const values = text.trim().split("\n")
                     .map(s => parseInt(s))
                     .filter(n => Number.isFinite(n))
-                root.hasGpuSample = values.length > 0
-                root.gpuUsage = values.length > 0 ? Math.max.apply(null, values) : 0
+                if (values.length > 0) {
+                    root.gpuUsage = Math.max.apply(null, values)
+                    root.hasGpuSample = true
+                }
             }
         }
     }
@@ -219,6 +260,8 @@ Item {
         statsProcess.running = true
         temperatureProcess.running = true
         processListProcess.running = true
+        gpuDetectProcess.running = true
+        gpuNvidiaProcess.running = true
         gpuProcess.running = true
     }
 
@@ -228,6 +271,7 @@ Item {
         running: true
         onTriggered: {
             if (!statsProcess.running) statsProcess.running = true
+            if (!gpuNvidiaProcess.running) gpuNvidiaProcess.running = true
             if (!gpuProcess.running) gpuProcess.running = true
         }
     }

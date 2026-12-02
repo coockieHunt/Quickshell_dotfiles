@@ -60,7 +60,7 @@ Item {
 
     Rectangle {
         visible: controller.panelMode !== "performance"
-        width: 360
+        width: parent.width * 0.25     
         radius: Theme.cornerRadius
         color: Theme.componentBackground
         border.width: 1

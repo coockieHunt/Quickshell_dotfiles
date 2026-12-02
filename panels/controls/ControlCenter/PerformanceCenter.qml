@@ -9,7 +9,7 @@ Item {
     required property var controller
     readonly property var perf: controller.performanceControl
 
-    property string processSort: "cpu"
+    property string processSort: "cpu" 
 
     readonly property var sortedProcesses: {
         if (!perf || !perf.topProcesses)
@@ -22,7 +22,7 @@ Item {
 
     Rectangle {
         visible: controller.panelMode !== "control"
-        width: 320
+        width: parent.width * 0.25
         radius: Theme.cornerRadius
         color: Theme.componentBackground
         border.width: 1
@@ -40,22 +40,8 @@ Item {
             anchors.margins: Theme.spacing
             spacing: Theme.spacing
 
-            Rectangle {
-                width: parent.width
-                height: 32
-                color: "transparent"
-
-                Text {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spacing
-                    anchors.rightMargin: Theme.spacing
-                    text: "Performances"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSize + 2
-                    font.weight: Font.DemiBold
-                    verticalAlignment: Text.AlignVCenter
-                }
+            SectionHeader {
+                title: "Performances"
             }
 
             Row {
@@ -173,22 +159,9 @@ Item {
                 }
             }
 
-            Rectangle {
-                width: parent.width
-                height: 32
-                color: "transparent"
-
-                Text {
-                    anchors.fill: parent
-                    anchors.leftMargin: Theme.spacing
-                    anchors.rightMargin: Theme.spacing
-                    text: "Processus les plus actifs"
-                    color: Theme.text
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSize
-                    font.weight: Font.DemiBold
-                    verticalAlignment: Text.AlignVCenter
-                }
+            SectionHeader {
+                title: "Processus les plus actifs"
+                titleSize: Theme.fontSize
             }
 
             Column {
