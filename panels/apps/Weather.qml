@@ -84,6 +84,17 @@ PopupWindow {
                     spacing: 2
 
                     Text {
+                        visible: root.service.cityName !== ""
+                        width: content.width - 48 - 14
+                        elide: Text.ElideRight
+                        text: root.service.cityName
+                        color: Theme.text
+                        opacity: 0.55
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+
+                    Text {
                         text: root.service.temperatureText
                         color: Theme.text
                         font.family: Theme.fontFamily
@@ -235,9 +246,12 @@ PopupWindow {
             Text {
                 width: parent.width
                 horizontalAlignment: Text.AlignHCenter
-                text: "Données : Open-Meteo.com"
+                text: root.service.cityName !== ""
+                    ? root.service.cityName + " — Données : Open-Meteo.com"
+                    : "Données : Open-Meteo.com"
                 color: Theme.text
                 opacity: 0.4
+                elide: Text.ElideRight
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize - 3
             }

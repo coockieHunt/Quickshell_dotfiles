@@ -18,6 +18,7 @@ Scope {
     property real windSpeed: 0
     property int weatherCode: 0
     property bool isDay: true
+    property string cityName: ""
 
     property var daily: []
 
@@ -26,7 +27,7 @@ Scope {
     readonly property string humidityText: Math.round(humidity) + " %"
     readonly property string windText: Math.round(windSpeed) + " km/h"
     readonly property string icon: iconFor(weatherCode, isDay)
-    readonly property string description: descriptionFor(weatherCode)
+    readonly property string description: descriptionFor(weatherCode, isDay)
 
     function iconFor(code, day) {
         if (code === 0)
@@ -46,36 +47,36 @@ Scope {
         return "cloud"
     }
 
-    function descriptionFor(code) {
+    function descriptionFor(code, day) {
         switch (code) {
-        case 0: return "Ciel dégagé"
-        case 1: return "Plutôt dégagé"
+        case 0: return day ? "Ciel dégagé" : "Nuit dégagée"
+        case 1: return day ? "Plutôt dégagé" : "Nuit plutôt dégagée"
         case 2: return "Partiellement nuageux"
-        case 3: return "Couvert"
-        case 45:
-        case 48: return "Brouillard"
-        case 51:
-        case 53:
-        case 55: return "Bruine"
-        case 56:
-        case 57: return "Bruine verglaçante"
+        case 3: return "Ciel couvert"
+        case 45: return "Brouillard"
+        case 48: return "Brouillard givrant"
+        case 51: return "Bruine légère"
+        case 53: return "Bruine modérée"
+        case 55: return "Bruine dense"
+        case 56: return "Bruine verglaçante légère"
+        case 57: return "Bruine verglaçante dense"
         case 61: return "Pluie faible"
-        case 63: return "Pluie"
+        case 63: return "Pluie modérée"
         case 65: return "Forte pluie"
-        case 66:
-        case 67: return "Pluie verglaçante"
+        case 66: return "Pluie verglaçante faible"
+        case 67: return "Pluie verglaçante forte"
         case 71: return "Neige faible"
-        case 73: return "Neige"
+        case 73: return "Neige modérée"
         case 75: return "Forte neige"
         case 77: return "Grains de neige"
         case 80: return "Averses faibles"
-        case 81: return "Averses"
+        case 81: return "Averses modérées"
         case 82: return "Fortes averses"
-        case 85:
-        case 86: return "Averses de neige"
+        case 85: return "Averses de neige faibles"
+        case 86: return "Fortes averses de neige"
         case 95: return "Orage"
-        case 96:
-        case 99: return "Orage avec grêle"
+        case 96: return "Orage avec grêle légère"
+        case 99: return "Orage avec forte grêle"
         default: return "Conditions inconnues"
         }
     }
@@ -116,6 +117,12 @@ Scope {
                 root.weatherCode = current.weather_code
                 root.isDay = current.is_day === 1
 
+                // Nom de ville dérivé du fuseau horaire (timezone=auto)
+                if (json.timezone) {
+                    const parts = json.timezone.split("/")
+                    root.cityName = parts[parts.length - 1].replace(/_/g, " ")
+                }
+
                 const d = json.daily
                 const days = []
                 if (d && d.time) {
@@ -154,7 +161,7 @@ Scope {
     Timer {
         id: fetchSoon
         interval: 500
-        repeat: false
+        repeat: false 
         onTriggered: root.refresh()
     }
 
