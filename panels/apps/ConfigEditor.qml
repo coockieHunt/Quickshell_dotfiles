@@ -34,6 +34,8 @@ PanelWindow {
     readonly property int minCardWidth: 600
     readonly property int minCardHeight: 420
 
+    property var controller: null
+
     property int page: 0
     readonly property var sections: schema.pages[page].sections
     readonly property int aboutPageIndex: schema.pages.length - 1
@@ -71,6 +73,20 @@ PanelWindow {
             pendingAction = "close"
         else
             visible = false
+    }
+
+    function isVisible(item) {
+        const cond = item ? item.visibleWhen : undefined
+        if (!cond)
+            return true
+
+        if (cond.startsWith("@power.")) {
+            if (!controller)
+                return true
+            return controller.batteryProbeDone && !!controller[cond.slice(7)]
+        }
+
+        return true
     }
 
     screen: Quickshell.screens[0]
@@ -502,11 +518,9 @@ PanelWindow {
 
             height: 56
 
-            readonly property real colWidth: Math.min(width - win.s5 * 2, win.maxContentWidth)
-
             Text {
                 x: Math.max(
-                    (header.width - header.colWidth) / 2,
+                    (header.width - implicitWidth) / 2,
                     collapseBtn.x + collapseBtn.width + win.s2
                 )
                 anchors.verticalCenter: parent.verticalCenter
@@ -631,6 +645,8 @@ PanelWindow {
 
                         required property var modelData
 
+                        visible: win.isVisible(sec.modelData)
+
                         width: content.width
                         height: secColumn.height + win.s4 * 2
                         radius: Theme.cornerRadius
@@ -692,6 +708,8 @@ PanelWindow {
 
                                 delegate: SettingsField {
                                     required property var modelData
+
+                                    visible: win.isVisible(modelData)
 
                                     width: secColumn.width
                                     field: modelData

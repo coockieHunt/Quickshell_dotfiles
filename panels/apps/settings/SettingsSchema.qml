@@ -59,13 +59,13 @@ QtObject {
                 { path: "controlPanel.defaultMode", label: "Vue par défaut", type: "choice",
                   options: ["performance", "both", "control"] }
             ]},
-            
+
             { title: "Lanceur",
               description: "Moteur utilisé pour les recherches web depuis le lanceur (la balise {query} est remplacée par la saisie).",
               fields: [
                 { path: "launcher.searchUrl", label: "URL de recherche ({query})", type: "string" }
             ]},
-           
+
             { title: "Clic droit dans la barre",
               description: "Comportement du clic droit sur les indicateurs de connexion (bascule rapide ou action désactivée).",
               fields: [
@@ -108,6 +108,7 @@ QtObject {
                 { path: "performance.temperatureRefreshSeconds", label: "Températures", type: "int" }
             ]},
             { title: "Batterie faible",
+              visibleWhen: "@power.hasBattery",
               description: "Bascule automatiquement vers un profil d'alimentation économe dès que la batterie franchit le seuil critique.",
               fields: [
                 { path: "powerProfile.batteryFallbackEnabled", label: "Profil de repli activé", type: "bool" },
@@ -117,6 +118,7 @@ QtObject {
                 { path: "powerProfile.reduceBrightnessInEco", label: "Baisser la luminosité en éco", type: "bool" }
             ]},
             { title: "Limites de charge TLP (%)",
+              visibleWhen: "@power.hasBattery",
               description: "Bornes de déclenchement et d'arrêt de la charge batterie selon le profil sélectionné (Déplacement ou Safe).",
               fields: [
                 { path: "powerProfile.tlpChargeModes.deplacement.start", label: "Déplacement : début", type: "int" },
@@ -125,6 +127,7 @@ QtObject {
                 { path: "powerProfile.tlpChargeModes.safe.stop", label: "Safe : fin", type: "int" }
             ]},
             { title: "Niveaux éco / normal (%)",
+              visibleWhen: "@power.hasBattery",
               description: "Paliers de volume et de luminosité appliqués automatiquement lors du passage entre les modes Éco et Normal.",
               fields: [
                 { path: "eco.ecoVolume", label: "Volume éco", type: "int" },
@@ -143,9 +146,9 @@ QtObject {
             { title: "Sons par évènement",
               description: "Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais.",
               fields: [
-                { path: "watchers.sounds.plug", label: "Secteur branché", type: "string" },
-                { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string" },
-                { path: "watchers.sounds.batteryLow", label: "Batterie faible", type: "string" },
+                { path: "watchers.sounds.plug", label: "Secteur branché", type: "string", visibleWhen: "@power.hasBattery" },
+                { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string", visibleWhen: "@power.hasBattery" },
+                { path: "watchers.sounds.batteryLow", label: "Batterie faible", type: "string", visibleWhen: "@power.hasBattery" },
                 { path: "watchers.sounds.usbAdd", label: "USB branché", type: "string" },
                 { path: "watchers.sounds.usbRemove", label: "USB retiré", type: "string" }
             ]}

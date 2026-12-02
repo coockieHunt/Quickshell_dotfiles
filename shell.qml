@@ -17,7 +17,9 @@ Scope {
     DriftBackdrop {}
     Launcher { id: launcher }
     WallpaperPicker { id: picker }
-    ConfigEditor {}
+    ConfigEditor {
+        controller: mainController
+    }
     PowerMenu { id: powerMenu }
     Macro { id: macro }
     Watchers {}
