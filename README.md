@@ -26,9 +26,11 @@
     - [Super key highlight](#super-key-highlight)
     - [Power management](#power-management)
     - [Battery charge modes](#battery-charge-modes)
+    - [Workspace indicators and floating windows](#workspace-indicators-and-floating-windows)
 - [Screenshots](#screenshots)
 - [Configuration](#configuration)
     - [Weather settings](#weather-settings)
+    - [Appearance and window settings](#appearance-and-window-settings)
     - [Matugen setup](#matugen-setup)
     - [Custom More menu](#custom-more-menu)
 - [TLP profiles, charge limits and Polkit](#tlp-profiles-charge-limits-and-polkit)
@@ -142,6 +144,10 @@ available.
 - Power menu
 - Central island border highlighted while the Super key is held (optional)
 
+Inactive workspace numbers can be shown permanently or only while hovering.
+This behavior is controlled by `workspaceIndicator.showInactive` in the
+configuration.
+
 ### Calendar
 
 Click the date in the bar to open the calendar dropdown:
@@ -211,6 +217,29 @@ the desktop.
 - Power/session menu
 - Volume OSD
 - Brightness OSD
+- Floating/tiled window toggle with optional drag snapping and corner targets
+
+### Workspace indicators and floating windows
+
+The workspace indicator shows a dot for inactive workspaces by default. Set
+`workspaceIndicator.showInactive` to `true` to show their numbers without
+hovering, or `false` to show a number only for the active or hovered workspace.
+
+The floating-window button in the bar can toggle all windows between floating
+and tiled layouts. When enabled, dragging a window can show snap targets;
+corner targets can be enabled separately. Configure these options under
+`floatingWindows`:
+
+```jsonc
+"floatingWindows": {
+    "toggleFloating": true,
+    "snapOnDrag": true,
+    "snapCorners": false
+},
+"workspaceIndicator": {
+    "showInactive": true
+},
+```
 
 ### Application launcher
 
@@ -339,6 +368,11 @@ The main configuration is stored in `config/config.jsonc`, created from
 [`config/config.example.jsonc`](./config/config.example.jsonc). It can be used to change:
 
 - Colors
+- Shared corner radius and accent borders (`ui`)
+- Workspace number visibility (`workspaceIndicator.showInactive`)
+- Floating/tiled toggle and drag/corner snapping (`floatingWindows`)
+- Settings window display (`display.settingsScreen`)
+- Font families, logo and sizes (`fonts`)
 - Super key highlight (`superHighlight.enabled` and `superHighlight.var`)
 - Refresh intervals
 - Weather location, refresh interval and on/off switch
@@ -349,6 +383,7 @@ The main configuration is stored in `config/config.jsonc`, created from
 - Power fallback settings
 - Eco levels
 - Wallpaper palette labels
+- Watcher sound directory, extension and event sounds
 - Keybindings file location (`keybindings.file`)
 
 `config/config.jsonc` is your personal file and is ignored by Git, so your changes
@@ -383,6 +418,17 @@ Selected wallpapers and generated theme colors are stored under:
 ```text
 ~/.cache
 ```
+
+### Appearance and window settings
+
+The **Style** section of the settings panel offers three shared corner-radius
+sizes: **Petit** (`2`), **Moyen** (`4`) and **Grand** (`8`). The selected
+number is stored in `ui.cornerRadius` and applied across the interface.
+`ui.accentBorders` controls whether component borders use the theme accent.
+
+The settings panel also exposes `display.settingsScreen`, which chooses the
+screen for the settings and wallpaper-picker windows. Use `focused`, `primary`,
+or a specific output name such as `DP-1`.
 
 ### Weather settings
 
