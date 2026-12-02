@@ -58,7 +58,7 @@ Item {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: 30
                             height: 18
-                            radius: 5
+                            radius: Theme.cornerRadius
                             color: modelData.color
                             border.width: 1
                             border.color: Qt.rgba(

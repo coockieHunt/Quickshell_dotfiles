@@ -243,7 +243,7 @@ PanelWindow {
 
                     width: 32
                     height: 32
-                    radius: Math.min(Theme.cornerRadius, 6)
+                    radius: Theme.cornerRadius
                     color: collapseMouse.containsMouse
                            ? Theme.buttonHover
                            : "transparent"
@@ -347,7 +347,7 @@ PanelWindow {
                             id: navItem
 
                             anchors.fill: parent
-                            radius: Math.min(Theme.cornerRadius, 6)
+                            radius: Theme.cornerRadius
 
                             color: navCell.selected
                                    ? Theme.accent
@@ -445,7 +445,7 @@ PanelWindow {
                     id: aboutNav
 
                     anchors.fill: parent
-                    radius: Math.min(Theme.cornerRadius, 6)
+                    radius: Theme.cornerRadius
 
                     color: aboutCell.selected
                            ? Theme.accent
@@ -601,7 +601,7 @@ PanelWindow {
 
                         width: content.width
                         height: secColumn.height + win.s4 * 2
-                        radius: Math.min(Theme.cornerRadius, 8)
+                        radius: Theme.cornerRadius
 
                         color: Qt.rgba(
                             Theme.componentSurface.r,

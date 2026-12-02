@@ -10,7 +10,7 @@ Rectangle {
     implicitWidth: Math.max(26, label.implicitWidth + 14)
     width: implicitWidth
     height: 26
-    radius: 6
+    radius: Theme.cornerRadius
     color: Theme.componentSurface
     border.width: 1
     border.color: Theme.componentBorder

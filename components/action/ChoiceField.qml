@@ -24,8 +24,13 @@ Row {
         delegate: Rectangle {
             id: chip
 
-            required property string modelData
-            readonly property bool selected: ConfigStore.val(root.path, "") === modelData
+            required property var modelData
+            readonly property var optionValue:
+                modelData && typeof modelData === "object" ? modelData.value : modelData
+            readonly property string optionLabel:
+                modelData && typeof modelData === "object" ? modelData.label : String(modelData)
+            readonly property bool selected:
+                ConfigStore.val(root.path, "") === optionValue
 
             width: chipText.implicitWidth + 24
             height: box.height
@@ -44,7 +49,7 @@ Row {
                 id: chipText
 
                 anchors.centerIn: parent
-                text: chip.modelData
+                text: chip.optionLabel
                 color: chip.selected ? Theme.textOnAccent : Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize - 1
@@ -56,7 +61,7 @@ Row {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: ConfigStore.setVal(root.path, chip.modelData)
+                onClicked: ConfigStore.setVal(root.path, chip.optionValue)
             }
         }
     }

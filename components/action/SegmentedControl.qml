@@ -35,7 +35,7 @@ Rectangle {
         Rectangle {
             width: track.width / root.options.length
             height: track.height
-            radius: Theme.cornerRadius - 2
+            radius: Theme.cornerRadius
             color: Theme.accent
             visible: root.currentIndex >= 0 && root.currentIndex < root.options.length
             x: track.width / root.options.length * root.currentIndex

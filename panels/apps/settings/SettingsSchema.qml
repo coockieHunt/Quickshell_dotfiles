@@ -21,7 +21,12 @@ QtObject {
             { title: "Style",
               description: "Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent.",
               fields: [
-                { path: "ui.cornerRadius", label: "Rayon des coins", type: "int" },
+                { path: "ui.cornerRadius", label: "Rayon des coins", type: "choice",
+                  options: [
+                    { label: "Petit", value: 2 },
+                    { label: "Moyen", value: 4 },
+                    { label: "Grand", value: 8 }
+                  ] },
                 { path: "ui.accentBorders", label: "Bordures d'accent", type: "bool" }
             ]},
             { title: "Écran des fenêtres",

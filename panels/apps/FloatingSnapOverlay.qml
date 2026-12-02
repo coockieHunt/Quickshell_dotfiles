@@ -239,7 +239,7 @@ PanelWindow {
                 Rectangle {
                     width: 56
                     height: 34
-                    radius: 4
+                    radius: Theme.cornerRadius
                     color: "transparent"
                     border.width: 1
                     border.color: corner.hovered ? Theme.accent : Theme.componentBorder
@@ -250,7 +250,7 @@ PanelWindow {
                         y: corner.isTop ? 1 : parent.height / 2
                         width: parent.width / 2 - 1
                         height: parent.height / 2 - 1
-                        radius: 2
+                        radius: 1
                         color: Theme.accent
                         opacity: corner.hovered ? 1.0 : 0.6
                     }
@@ -299,7 +299,7 @@ PanelWindow {
                     Rectangle {
                         width: 56
                         height: 34
-                        radius: 4
+                        radius: Theme.cornerRadius
                         color: "transparent"
                         border.width: 1
                         border.color: card.hovered ? Theme.accent : Theme.componentBorder
@@ -310,7 +310,7 @@ PanelWindow {
                             y: 1
                             width: card.modelData === "full" ? parent.width - 2 : parent.width / 2 - 1
                             height: parent.height - 2
-                            radius: 3
+                            radius: Theme.cornerRadius
                             color: Theme.accent
                             opacity: card.hovered ? 1.0 : 0.6
                         }
