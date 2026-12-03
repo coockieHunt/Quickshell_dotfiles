@@ -46,7 +46,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: root.labelWidth
 
-        text: root.field.label
+        text: root.field.label || ""
         wrapMode: Text.WordWrap
         maximumLineCount: 2
         elide: Text.ElideRight

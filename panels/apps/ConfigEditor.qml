@@ -256,7 +256,7 @@ PanelWindow {
                 Rectangle {
                     id: navLogoColor
                     anchors.fill: navLogo
-                    color: red
+                    color: Theme.accent
                     visible: false
                 }
 

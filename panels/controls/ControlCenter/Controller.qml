@@ -66,7 +66,6 @@ Scope {
 
     function togglePanel() {
         panelOpen = !panelOpen
-        console.info("Control panel", panelOpen ? "opened" : "closed")
         if (panelOpen) {
             panelMode = Theme.controlPanelDefaultMode
             refreshQuickSettings()
@@ -145,7 +144,6 @@ Scope {
         WlrLayershell.keyboardFocus: root.panelOpen
             ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
         onVisibleChanged: {
-            console.info("Control panel window visible:", visible)
             if (visible)
                 keyHandler.forceActiveFocus()
         }
