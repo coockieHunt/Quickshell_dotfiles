@@ -390,7 +390,7 @@ Singleton {
                 const c = config.theme
 
                 if (!themeValidator.isValidTheme(c)) {
-                    console.warn("config.jsonc: thème absent ou invalide")
+                    console.warn("config.jsonc: Theme colors are invalid or missing")
                     return
                 }
 

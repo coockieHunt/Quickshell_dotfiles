@@ -83,7 +83,7 @@ PanelWindow {
             } else {
                 root.deletionError = "La suppression du fond d’écran a échoué."
                 console.warn(
-                    "Impossible de supprimer le fond d’écran:",
+                    "Error during walpaper change",
                     root.wallpaperToDelete
                 )
             }
@@ -222,7 +222,7 @@ PanelWindow {
                                         root.previewPalette = palette
                                 } catch (error) {
                                     console.warn(
-                                        "Impossible de générer l’aperçu de palette pour",
+                                        "Error parsing palette for wallpaper",
                                         filePath,
                                         ":",
                                         error

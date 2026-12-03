@@ -58,7 +58,7 @@ Variants {
                     wallpaperWindow.firstActive = !wallpaperWindow.firstActive
                 } else if (status === Image.Error) {
                     pendingFade = false
-                    console.warn("Impossible de charger le fond d’écran:", source)
+                    console.warn("Error loading wallpaper:", source)
                 }
             }
         }
@@ -83,7 +83,7 @@ Variants {
                     wallpaperWindow.firstActive = !wallpaperWindow.firstActive
                 } else if (status === Image.Error) {
                     pendingFade = false
-                    console.warn("Impossible de charger le fond d’écran:", source)
+                    console.warn("Error loading wallpaper:", source)
                 }
             }
         }

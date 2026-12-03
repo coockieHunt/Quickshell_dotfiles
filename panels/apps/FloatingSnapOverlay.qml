@@ -137,7 +137,7 @@ PanelWindow {
 
     Component.onCompleted: {
         if (!service)
-            console.warn("[FloatingSnapOverlay] 'service' non défini : l'overlay ne s'ouvrira jamais")
+            console.warn("[FloatingSnapOverlay] 'service' not defined, overlay will not work ")
     }
 
     onVisibleChanged: {
