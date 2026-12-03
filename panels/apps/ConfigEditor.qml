@@ -81,7 +81,10 @@ PanelWindow {
         if (cond.startsWith("@power.")) {
             if (!controller)
                 return true
-            return controller.batteryProbeDone && !!controller[cond.slice(7)]
+            const propertyName = cond.slice(7)
+            const isNegated = propertyName.startsWith("!")
+            const value = !!controller[isNegated ? propertyName.slice(1) : propertyName]
+            return isNegated ? !value : value
         }
 
         return true

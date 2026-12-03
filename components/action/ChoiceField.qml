@@ -7,12 +7,14 @@ Row {
 
     required property string path
     property var options: []
+    property bool showInput: true
 
     spacing: 8
 
     InputBox {
         id: box
 
+        visible: root.showInput
         width: 160
         value: String(ConfigStore.val(root.path, ""))
         onEntered: entry => ConfigStore.setVal(root.path, entry)

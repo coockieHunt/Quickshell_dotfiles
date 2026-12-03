@@ -5,25 +5,41 @@ import "../theme"
 Item {
     id: root
 
+    required property var deviceInfo
+
     property real brightness: 0
     property bool brightnessStateKnown: false
     readonly property bool shouldReduceEcoBrightness: Theme.ecoSettings
         && Theme.ecoSettings.reduceBrightness === true
 
     function setBrightness(value) {
+        if (!canControlBrightness()) return
         brightnessDebounce.restart()
         pendingBrightness = Math.max(0, Math.min(1, value))
     }
 
     function applyBrightness(value) {
+        if (!canControlBrightness()) return
         brightness = Math.max(0, Math.min(1, value))
         brightnessCommand.running = true
     }
 
     property real pendingBrightness: 0
 
+    function canControlBrightness() {
+        return !deviceInfo.hasDesktop
+    }
+
     function refresh() {
-        if (!brightnessStatus.running) brightnessStatus.running = true
+        if (canControlBrightness() && !brightnessStatus.running)
+            brightnessStatus.running = true
+    }
+
+    Connections {
+        target: root.deviceInfo
+        function onHasDesktopChanged() {
+            root.refresh()
+        }
     }
 
     Timer {

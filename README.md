@@ -90,7 +90,7 @@ Common utilities:
 - `nmcli`
 - `bluetoothctl`
 - `wpctl`
-- `brightnessctl`
+- `brightnessctl` (for mobile brightness controls)
 - `notify-send`
 - `systemctl`
 - `hyprctl`
@@ -381,6 +381,7 @@ The main configuration is stored in `config/config.jsonc`, created from
 - Wi-Fi and Bluetooth bar right-click actions
 - Update manager command
 - Power fallback settings
+- Device mode (`device.mode`: `auto`, `desktop`, or `mobile`)
 - Eco levels
 - Wallpaper palette labels
 - Watcher sound directory, extension and event sounds
@@ -400,6 +401,11 @@ Set bar right-click actions in `panel.wifi.rightClick` and
 `panel.bluetooth.rightClick` to `"toggle"` to enable/disable the connection, or
 `"none"` to disable the action. Older configurations using `bar` with
 `application` values are still supported.
+
+The device mode is available in the settings panel under **Énergie & perf**.
+`auto` detects the chassis and system batteries; choose `mobile` to force mobile
+power and brightness controls if automatic detection is incorrect, or `desktop`
+to hide them. The selected mode is saved as `device.mode`.
 
 Dolphin is used by default to open the wallpaper folder and the launcher's
 custom applications folder. Set `apps.fileManager` to change it. Configure the
@@ -569,6 +575,10 @@ This may therefore be unavailable on other GPUs or kernels.
 
 Temperature, battery, brightness, and power information depend on what the
 hardware and kernel expose.
+In automatic mode, known desktop chassis are detected through SMBIOS; other
+machines fall back to battery detection. Desktop mode hides mobile controls.
+Forcing mobile mode displays those controls and requires supported hardware and
+`brightnessctl`.
 
 ### Adapting the configuration
 

@@ -16,7 +16,7 @@ BarBlock {
     readonly property Item trayAnchor: trayButton
     readonly property Item historyAnchor: historyButton
 
-    readonly property bool hasBattery: root.hostBar.controller.hasBattery
+    readonly property bool hasDesktop: root.hostBar.controller.hasDesktop
 
     signal trayClicked()
     signal historyClicked()
@@ -66,7 +66,7 @@ BarBlock {
         }
 
         BarSeparator {
-            visible: root.hasBattery
+            visible: !root.hasDesktop
         }
 
         Repeater {
@@ -74,7 +74,7 @@ BarBlock {
 
             BatteryIndicator {
                 required property var modelData
-                visible: modelData.isLaptopBattery
+                visible: !root.hasDesktop && modelData.isLaptopBattery
                 device: modelData
                 tlpChargeMode: root.hostBar.controller.tlpChargeMode
             }

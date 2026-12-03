@@ -83,7 +83,7 @@ PanelWindow {
             } else {
                 root.deletionError = "La suppression du fond d’écran a échoué."
                 console.warn(
-                    "Error during walpaper change",
+                    "Error during wallpaper change :",
                     root.wallpaperToDelete
                 )
             }

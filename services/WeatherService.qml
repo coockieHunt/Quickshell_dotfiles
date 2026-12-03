@@ -101,7 +101,7 @@ Scope {
                 return
 
             if (xhr.status !== 200) {
-                console.warn("Weather data unavailable (HTTP " + xhr.status + ")")
+                console.warn("Météo indisponible (HTTP " + xhr.status + ")")
                 retryTimer.restart()
                 return
             }
@@ -140,7 +140,7 @@ Scope {
 
                 root.available = true
             } catch (error) {
-                console.warn("Unreadable weather response:", error)
+                console.warn("Réponse météo illisible:", error)
                 retryTimer.restart()
             }
         }

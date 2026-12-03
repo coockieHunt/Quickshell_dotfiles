@@ -26,11 +26,16 @@ Item {
     Connections {
         target: controller
 
+        function onHasDesktopChanged() {
+            if (!controller.hasDesktop && controller.panelOpen)
+                powerSlider.refresh()
+        }
+
         function onPanelOpenChanged() {
             if (controller.panelOpen) {
                 Hyprland.refreshMonitors()
                 root.updatePanelScreen()
-                if (controller.hasBattery)
+                if (!controller.hasDesktop)
                     powerSlider.refresh()
             }
         }
@@ -151,7 +156,8 @@ Item {
             PowerSlider {
                 id: powerSlider
                 width: parent.width
-                visible: controller.hasBattery
+                hasDesktop: controller.hasDesktop
+                visible: !controller.hasDesktop
 
                 Connections {
                     target: powerSlider
@@ -169,7 +175,7 @@ Item {
 
             SegmentedControl {
                 width: parent.width
-                visible: controller.hasBattery
+                visible: !controller.hasDesktop
                 options: [
                     { label: "Déplacement" },
                     { label: "Safe" }
@@ -199,6 +205,7 @@ Item {
 
             LevelSlider {
                 width: parent.width
+                visible: !controller.hasDesktop
                 icon: controller.brightness <= 0.05 ? "brightness_low" : "brightness_6"
                 iconClickable: controller.brightnessStateKnown
                 iconDimmed: controller.brightness <= 0.05

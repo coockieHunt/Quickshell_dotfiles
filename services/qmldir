@@ -1,4 +1,5 @@
 AudioService 1.0 AudioService.qml
+DeviceService 1.0 DeviceService.qml
 BrightnessService 1.0 BrightnessService.qml
 DesktopEntryParser 1.0 DesktopEntryParser.qml
 KeybindingParser 1.0 KeybindingParser.qml

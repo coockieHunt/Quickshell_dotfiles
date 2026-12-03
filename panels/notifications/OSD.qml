@@ -7,6 +7,7 @@ import "../../theme"
 
 Scope {
     id: root
+    required property var deviceInfo
     property bool ready: false
     property string icon: "volume_up"
     property real value: 0
@@ -43,6 +44,7 @@ Scope {
     Process {
         id: brightnessProc
         command: ["brightnessctl", "-m"]
+        running: false
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.trim().split(",")
@@ -54,7 +56,10 @@ Scope {
 
     IpcHandler {
         target: "osd"
-        function brightness(): void { brightnessProc.running = true }
+        function brightness(): void {
+            if (!root.deviceInfo.hasDesktop)
+                brightnessProc.running = true
+        }
     }
 
     PanelWindow {

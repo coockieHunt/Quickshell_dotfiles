@@ -123,6 +123,11 @@
         },
     },
 
+    // Selects automatic or forced desktop/mobile device mode.
+    "device": {
+        "mode": "auto",
+    },
+
     // Sets the folder used by the wallpaper picker and wallpaper actions.
     "wallpaper": {
         "directory": "~/Pictures/wallpapers",

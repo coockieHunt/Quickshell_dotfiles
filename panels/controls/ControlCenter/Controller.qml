@@ -23,11 +23,19 @@ Scope {
 
     NetworkService { id: network }
     AudioService { id: audioService }
-    BrightnessService { id: brightnessService }
+    DeviceService {
+        id: deviceStatusService
+        mode: Theme.deviceMode
+    }
+    BrightnessService {
+        id: brightnessService
+        deviceInfo: root.deviceInfo
+    }
 
     PowerService {
         id: power
         brightnessService: brightnessService
+        deviceInfo: root.deviceInfo
     }
 
     readonly property bool wifiEnabled: network.wifiEnabled
@@ -53,8 +61,8 @@ Scope {
     readonly property string tlpChargeMode: power.tlpChargeMode
     readonly property bool tlpChargeCommandRunning: power.tlpChargeCommandRunning
 
-    readonly property bool hasBattery: power.hasBattery
-    readonly property bool batteryProbeDone: power.batteryProbeDone
+    readonly property var deviceInfo: deviceStatusService
+    readonly property bool hasDesktop: deviceInfo.hasDesktop
 
     readonly property bool micMuted: audioService.micMuted
     readonly property bool micStateKnown: audioService.micStateKnown
@@ -108,7 +116,7 @@ Scope {
     function handlePowerProfileSelected(profile) { power.handlePowerProfileSelected(profile) }
     function returnToBalancedProfile() { power.returnToBalancedProfile() }
     function setTlpChargeMode(mode) {
-        if (!hasBattery) return
+        if (hasDesktop) return
         panelOpen = false
         power.setTlpChargeMode(mode)
     }

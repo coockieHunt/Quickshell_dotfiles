@@ -8,9 +8,9 @@ Item {
     id: root
 
     required property var brightnessService
+    required property var deviceInfo
 
-    property bool hasBattery: false
-    property bool batteryProbeDone: false
+    readonly property bool hasDesktop: deviceInfo.hasDesktop
 
     property string powerProfile: ""
     property bool ecoModeActive: false
@@ -27,7 +27,7 @@ Item {
     property real batteryEcoBrightnessRestoreValue: 0
 
     function toggleEcoMode() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         ecoModeActive = !ecoModeActive
         powerProfileScript.command = [
             "bash", Theme.powerProfileScript, ecoModeActive ? "on" : "off"
@@ -41,6 +41,7 @@ Item {
     }
 
     function handlePowerProfileSelected(profile) {
+        if (hasDesktop) return
         const wasEco = powerProfile === "power-saver" || ecoModeActive
         powerProfile = profile
         if (profile === "power-saver") {
@@ -56,7 +57,7 @@ Item {
     }
 
     function returnToBalancedProfile() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         if (!powerProfileCommand.running) {
             powerProfileCommand.command = ["bash", Theme.powerProfileScript, "balanced"]
             powerProfileCommand.running = true
@@ -64,7 +65,7 @@ Item {
     }
 
     function setTlpChargeMode(mode) {
-        if (!hasBattery) return
+        if (hasDesktop) return
         const limits = Theme.tlpChargeModes[mode]
         if (!limits || tlpChargeCommandRunning)
             return
@@ -78,19 +79,19 @@ Item {
     }
 
     function refreshTlpChargeMode() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         if (!tlpChargeStatus.running)
             tlpChargeStatus.running = true
     }
 
     function shouldReduceEcoBrightness() {
-        return hasBattery
+        return !hasDesktop
             && Theme.reduceBrightnessInEco
             && (ecoModeActive || powerProfile === "power-saver")
     }
 
     function checkEcoBrightness() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         if (!shouldReduceEcoBrightness()) {
             batteryEcoBrightnessHandled = false
             restoreBatteryEcoBrightness()
@@ -110,7 +111,7 @@ Item {
     }
 
     function batteryPerformanceFallbackNeeded() {
-        if (!hasBattery) return false
+        if (hasDesktop) return false
         const battery = UPower.displayDevice
         return Theme.batteryPerformanceFallbackEnabled
             && UPower.onBattery
@@ -120,7 +121,7 @@ Item {
     }
 
     function checkBatteryPerformanceFallback() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         checkEcoBrightness()
         if (!batteryPerformanceFallbackNeeded()) {
             batteryPerformanceFallbackTriggered = false
@@ -134,7 +135,7 @@ Item {
     }
 
     function refresh() {
-        if (!hasBattery) return
+        if (hasDesktop) return
         if (!activePowerProfileStatus.running)
             activePowerProfileStatus.running = true
         refreshTlpChargeMode()
@@ -146,7 +147,7 @@ Item {
     Connections {
         target: UPower
         function onOnBatteryChanged() {
-            if (!root.hasBattery) return
+            if (root.hasDesktop) return
             root.checkBatteryPerformanceFallback()
             if (!UPower.onBattery && root.ecoModeActive)
                 root.toggleEcoMode()
@@ -161,12 +162,12 @@ Item {
     Connections {
         target: Theme
         function onEcoSettingsChanged() {
-            if (!root.hasBattery) return
+            if (root.hasDesktop) return
             if (root.ecoModeActive) root.applyEcoSettings()
             else root.checkEcoBrightness()
         }
         function onConfigRevisionChanged() {
-            if (!root.hasBattery) return
+            if (root.hasDesktop) return
             root.batteryPerformanceFallbackTriggered = false
             root.batteryEcoBrightnessHandled = false
             root.checkEcoBrightness()
@@ -177,14 +178,14 @@ Item {
     Timer {
         interval: 30000
         repeat: true
-        running: root.hasBattery
+        running: !root.hasDesktop
         onTriggered: root.refresh()
     }
 
     Timer {
         interval: 30000
         repeat: true
-        running: root.hasBattery
+        running: !root.hasDesktop
         onTriggered: root.checkBatteryPerformanceFallback()
     }
 
@@ -195,27 +196,15 @@ Item {
         onTriggered: tlpChargeCommand.running = true
     }
 
-    Process {
-        id: batteryProbe
-        command: [
-            "sh", "-c",
-            "for d in /sys/class/power_supply/*; do " +
-            "[ -r \"$d/type\" ] || continue; " +
-            "[ \"$(cat \"$d/type\")\" = Battery ] || continue; " +
-            "case \"$(basename \"$d\")\" in hidpp_*) continue ;; esac; " +
-            "exit 0; done; exit 1"
-        ]
-        running: true
-        onExited: (exitCode, exitStatus) => {
-            root.hasBattery = (exitCode === 0)
-            root.batteryProbeDone = true
-            if (root.hasBattery) {
-                root.checkBatteryPerformanceFallback()
-                root.refresh()
-            }
+    Connections {
+        target: root.deviceInfo
+        function onHasDesktopChanged() {
+            if (root.hasDesktop)
+                return
+            root.checkBatteryPerformanceFallback()
+            root.refresh()
         }
     }
-
 
     Process {
         id: activePowerProfileStatus

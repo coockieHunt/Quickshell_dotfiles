@@ -87,6 +87,10 @@ Item {
     }
     Component {
         id: choiceField
-        ChoiceField { path: root.field.path; options: root.field.options || [] }
+        ChoiceField {
+            path: root.field.path
+            options: root.field.options || []
+            showInput: root.field.showInput !== false
+        }
     }
 }

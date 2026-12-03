@@ -26,6 +26,7 @@ Singleton {
         keybindings: "Sets the Hyprland keybinding file shown in the macros panel.",
         performance: "Sets system statistics refresh intervals, in seconds.",
         powerProfile: "Configures low-battery power behavior and TLP charge limits.",
+        device: "Selects automatic or forced desktop/mobile device mode.",
         wallpaper: "Sets the folder used by the wallpaper picker and wallpaper actions.",
         eco: "Defines eco and normal sound and brightness levels.",
         wallpaperPaletteLabels: "Provides labels for wallpaper palette colors."
@@ -34,7 +35,7 @@ Singleton {
     readonly property var sectionOrder: [
         "theme", "superHighlight", "watchers", "fonts", "ui", "controlPanel", "launcher",
         "weather", "apps", "panel", "keybindings", "performance", "powerProfile",
-        "wallpaper", "eco", "wallpaperPaletteLabels"
+        "device", "wallpaper", "eco", "wallpaperPaletteLabels"
     ]
 
     function val(path, def) {

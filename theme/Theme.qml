@@ -49,6 +49,7 @@ Singleton {
     property bool batteryPerformanceFallbackEnabled: true
     property int batteryPerformanceFallbackThresholdPercent: 20
     property string batteryFallbackProfile: "balanced"
+    property string deviceMode: "auto"
 
     property var tlpChargeModes: ({
         deplacement: { start: 0, stop: 95 },
@@ -230,6 +231,7 @@ Singleton {
         const controlPanel = config.controlPanel
         const performance = config.performance
         const powerProfile = config.powerProfile
+        const device = config.device
         const panel = config.panel || config.bar
         const wifiPanel = panel?.wifi
         const bluetoothPanel = panel?.bluetooth
@@ -286,6 +288,7 @@ Singleton {
         root.batteryFallbackProfile = powerProfile.batteryFallbackProfile
         root.tlpChargeModes = powerProfile.tlpChargeModes || root.tlpChargeModes
         root.reduceBrightnessInEco = powerProfile.reduceBrightnessInEco
+        root.deviceMode = device?.mode || "auto"
 
         root.controlPanelDefaultMode =
             controlPanel.defaultMode === "notifications"
@@ -390,7 +393,7 @@ Singleton {
                 const c = config.theme
 
                 if (!themeValidator.isValidTheme(c)) {
-                    console.warn("config.jsonc: Theme colors are invalid or missing")
+                    console.warn("config.jsonc: theme absent or invalid")
                     return
                 }
 

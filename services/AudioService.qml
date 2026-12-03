@@ -58,7 +58,6 @@ Item {
                 root.soundStateKnown = text.trim().length > 0
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("Sound status:", line) }
     }
 
     Process {
@@ -83,7 +82,6 @@ Item {
                 root.micStateKnown = text.trim().length > 0
             }
         }
-        stderr: SplitParser { onRead: line => console.warn("Mic status:", line) }
     }
 
     Process {

@@ -32,7 +32,7 @@ Scope {
         id: notificationBackend
         panelOpen: mainController.panelOpen
     }
-    OSD {}
+    OSD { deviceInfo: mainController.deviceInfo }
 
     Bar {
         id: bar

@@ -6,6 +6,8 @@ import "../../theme"
 Item {
     id: root
 
+    required property bool hasDesktop
+
     property int value: 1
     property bool profileCommandPending: false
     readonly property string scriptPath: Theme.powerProfileScript
@@ -23,11 +25,12 @@ Item {
     height: 40
 
     function refresh() {
+        if (hasDesktop) return
         readProc.running = true
     }
 
     function apply(idx) {
-        if (idx < 0 || idx > 2 || profileCommandPending)
+        if (hasDesktop || idx < 0 || idx > 2 || profileCommandPending)
             return
         value = idx
         profileRequested(profileNames[idx])
@@ -49,9 +52,6 @@ Item {
                 else if (t.includes("balanced"))
                     root.value = 1
             }
-        }
-        stderr: SplitParser {
-            onRead: line => console.warn("Power profile read:", line)
         }
     }
 
@@ -78,7 +78,10 @@ Item {
         onTriggered: setProc.running = true
     }
 
-    Component.onCompleted: refresh()
+    Component.onCompleted: {
+        if (!hasDesktop)
+            refresh()
+    }
 
     SegmentedControl {
         anchors.fill: parent

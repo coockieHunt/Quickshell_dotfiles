@@ -33,6 +33,13 @@ QtObject {
             || isNonEmptyString(display.settingsScreen)
     }
 
+    function validateDevice(device) {
+        return !device
+            || (typeof device === "object"
+                && (device.mode === undefined
+                    || ["auto", "desktop", "mobile"].includes(device.mode)))
+    }
+
     function validateLauncher(launcher) {
         return !launcher
             || (isNonEmptyString(launcher.searchUrl)
@@ -158,6 +165,7 @@ QtObject {
     function validate(config, defaults) {
         return validateUi(config.ui)
             && validateDisplay(config.display)
+            && validateDevice(config.device)
             && validateLauncher(config.launcher)
             && validateWeather(config.weather)
             && validateWatchers(config.watchers)

@@ -104,6 +104,16 @@ QtObject {
             ]}
         ]},
         { name: "Énergie & perf", icon: "bolt", sections: [
+            { title: "Mode de l’appareil",
+              description: "Automatique détecte le châssis et les batteries système. Desktop masque les contrôles mobiles ; Mobile les force si la détection automatique est incorrecte.",
+              fields: [
+                { path: "device.mode", label: "Détection", type: "choice", showInput: false,
+                  options: [
+                    { label: "Automatique", value: "auto" },
+                    { label: "Desktop", value: "desktop" },
+                    { label: "Mobile", value: "mobile" }
+                  ] }
+            ]},
             { title: "Rafraîchissement des stats (secondes)",
               description: "Intervalle de relevé des métriques système. Une fréquence élevée affine le suivi mais sollicite davantage le processeur.",
               fields: [
@@ -112,7 +122,7 @@ QtObject {
                 { path: "performance.temperatureRefreshSeconds", label: "Températures", type: "int" }
             ]},
             { title: "Batterie faible",
-              visibleWhen: "@power.hasBattery",
+              visibleWhen: "@power.!hasDesktop",
               description: "Bascule automatiquement vers un profil d'alimentation économe dès que la batterie franchit le seuil critique.",
               fields: [
                 { path: "powerProfile.batteryFallbackEnabled", label: "Profil de repli activé", type: "bool" },
@@ -122,7 +132,7 @@ QtObject {
                 { path: "powerProfile.reduceBrightnessInEco", label: "Baisser la luminosité en éco", type: "bool" }
             ]},
             { title: "Limites de charge TLP (%)",
-              visibleWhen: "@power.hasBattery",
+              visibleWhen: "@power.!hasDesktop",
               description: "Bornes de déclenchement et d'arrêt de la charge batterie selon le profil sélectionné (Déplacement ou Safe).",
               fields: [
                 { path: "powerProfile.tlpChargeModes.deplacement.start", label: "Déplacement : début", type: "int" },
@@ -131,7 +141,7 @@ QtObject {
                 { path: "powerProfile.tlpChargeModes.safe.stop", label: "Safe : fin", type: "int" }
             ]},
             { title: "Niveaux éco / normal (%)",
-              visibleWhen: "@power.hasBattery",
+              visibleWhen: "@power.!hasDesktop",
               description: "Paliers de volume et de luminosité appliqués automatiquement lors du passage entre les modes Éco et Normal.",
               fields: [
                 { path: "eco.ecoVolume", label: "Volume éco", type: "int" },
@@ -150,9 +160,9 @@ QtObject {
             { title: "Sons par évènement",
               description: "Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais.",
               fields: [
-                { path: "watchers.sounds.plug", label: "Secteur branché", type: "string", visibleWhen: "@power.hasBattery" },
-                { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string", visibleWhen: "@power.hasBattery" },
-                { path: "watchers.sounds.batteryLow", label: "Batterie faible", type: "string", visibleWhen: "@power.hasBattery" },
+                { path: "watchers.sounds.plug", label: "Secteur branché", type: "string", visibleWhen: "@power.!hasDesktop" },
+                { path: "watchers.sounds.unplug", label: "Secteur débranché", type: "string", visibleWhen: "@power.!hasDesktop" },
+                { path: "watchers.sounds.batteryLow", label: "Batterie faible", type: "string", visibleWhen: "@power.!hasDesktop" },
                 { path: "watchers.sounds.usbAdd", label: "USB branché", type: "string" },
                 { path: "watchers.sounds.usbRemove", label: "USB retiré", type: "string" }
             ]}
