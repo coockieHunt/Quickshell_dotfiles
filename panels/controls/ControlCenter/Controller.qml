@@ -42,6 +42,7 @@ Scope {
     readonly property bool bluetoothEnabled: network.bluetoothEnabled
     readonly property string wifiNetworkName: network.wifiNetworkName
     readonly property int wifiSignal: network.wifiSignal
+    readonly property int wifiSignalDbm: network.wifiSignalDbm  
     readonly property string bluetoothConnectedNames: network.bluetoothConnectedNames
     readonly property bool wifiStateKnown: network.wifiStateKnown
     readonly property bool bluetoothStateKnown: network.bluetoothStateKnown

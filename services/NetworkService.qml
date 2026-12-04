@@ -9,6 +9,7 @@ Item {
     property string wifiNetworkName: ""
     property string bluetoothConnectedNames: ""
     property int wifiSignal: 0
+    property int wifiSignalDbm: 0  
     property bool wifiStateKnown: false
     property bool bluetoothStateKnown: false
     readonly property bool airplaneEnabled: wifiStateKnown && bluetoothStateKnown
@@ -17,6 +18,7 @@ Item {
     function refresh() {
         if (!wifiStatus.running) wifiStatus.running = true
         if (!wifiConnectionStatus.running) wifiConnectionStatus.running = true
+        if (!wifiDbmStatus.running) wifiDbmStatus.running = true 
         if (!bluetoothStatus.running) bluetoothStatus.running = true
         if (!bluetoothConnectionStatus.running) bluetoothConnectionStatus.running = true
     }
@@ -76,6 +78,29 @@ Item {
             }
         }
         stderr: SplitParser { onRead: line => console.warn("Wi-Fi connection status:", line) }
+    }
+
+    Process {
+        id: wifiDbmStatus
+        command: ["cat", "/proc/net/wireless"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+               
+                const line = text.split("\n")[2]
+                if (!line) {
+                    root.wifiSignalDbm = 0
+                    return
+                }
+                let level = parseFloat(line.trim().split(/\s+/)[3])
+                if (isNaN(level) || level === 0) {
+                    root.wifiSignalDbm = 0
+                    return
+                }
+                if (level > 0) level -= 256  
+                root.wifiSignalDbm = Math.round(level)
+            }
+        }
+        stderr: SplitParser { onRead: line => console.warn("Wi-Fi dBm:", line) }
     }
 
     Process {

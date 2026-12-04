@@ -41,11 +41,10 @@ BarBlock {
             title: "Wi-Fi"
             stateKnown: root.hostBar.controller.wifiStateKnown
             stateEnabled: root.hostBar.controller.wifiEnabled
-            detail: {
-                const c = root.hostBar.controller
-                if (c.wifiNetworkName === "") return ""
-                return c.wifiNetworkName + " · " + c.wifiSignal + " %"
-            }
+            detail: root.hostBar.controller.wifiNetworkName
+            signalPercent: root.hostBar.controller.wifiNetworkName !== ""
+                ? root.hostBar.controller.wifiSignal : -1
+            dbm: root.hostBar.controller.wifiSignalDbm
             emptyDetail: "Non connecté"
             onClicked: root.hostBar.popup(Theme.wifiApplication)
             onRightClicked: {

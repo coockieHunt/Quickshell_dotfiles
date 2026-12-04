@@ -12,6 +12,9 @@ PopupWindow {
     property string status: ""
     property string detail: ""
 
+    property int signalPercent: -1
+    property int dbm: 0           
+
     anchor.window: anchorItem.QsWindow.window
     anchor.adjustment: PopupAdjustment.None
     anchor.gravity: Edges.Bottom | Edges.Right
@@ -29,8 +32,8 @@ PopupWindow {
 
     visible: shown
     color: "transparent"
-    implicitWidth: 220
-    implicitHeight: 88
+    implicitWidth: 240
+    implicitHeight: content.implicitHeight + 24
 
     Rectangle {
         anchors.fill: parent
@@ -41,21 +44,52 @@ PopupWindow {
     }
 
     Row {
-        anchors.fill: parent
-        anchors.margins: 12
-        spacing: 8
+        id: content
+        x: 12
+        y: 12
+        width: parent.width - 24
+        spacing: 12
+
+        Text {
+            id: statusIcon
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.icon
+            color: Theme.accent
+            font.family: Theme.iconFont
+            font.pixelSize: Theme.iconSize + 6
+        }
 
         Column {
             width: parent.width - statusIcon.width - parent.spacing
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
 
-            Text {
-                text: root.title
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize
-                font.weight: Font.DemiBold
+            Item {
+                width: parent.width
+                height: titleText.implicitHeight
+
+                Text {
+                    id: titleText
+                    anchors.left: parent.left
+                    width: Math.min(implicitWidth, parent.width - statusText.implicitWidth - 8)
+                    text: root.title
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSize
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    id: statusText
+                    anchors.right: parent.right
+                    anchors.baseline: titleText.baseline
+                    text: root.status
+                    color: Theme.text
+                    opacity: 0.7
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSize - 2
+                }
             }
 
             Text {
@@ -69,22 +103,51 @@ PopupWindow {
                 elide: Text.ElideRight
             }
 
-            Text {
-                text: root.status
-                color: Theme.text
-                opacity: 0.7
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize - 3
-            }
-        }
+            Column {
+                visible: root.signalPercent >= 0
+                width: parent.width
+                spacing: 4
 
-        Text {
-            id: statusIcon
-            anchors.verticalCenter: parent.verticalCenter
-            text: root.icon
-            color: Theme.accent
-            font.family: Theme.iconFont
-            font.pixelSize: Theme.iconSize + 6
+                Rectangle {
+                    width: parent.width
+                    height: 4
+                    radius: 2
+                    color: Qt.rgba(1, 1, 1, 0.2)
+
+                    Rectangle {
+                        width: parent.width * Math.min(root.signalPercent, 100) / 100
+                        height: parent.height
+                        radius: 2
+                        color: Theme.accent
+
+                        Behavior on width { NumberAnimation { duration: 150 } }
+                    }
+                }
+
+                Item {
+                    width: parent.width
+                    height: pctText.implicitHeight
+
+                    Text {
+                        id: pctText
+                        anchors.left: parent.left
+                        text: root.signalPercent + " %"
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+
+                    Text {
+                        anchors.right: parent.right
+                        visible: root.dbm !== 0
+                        text: root.dbm + " dBm"
+                        color: Theme.text
+                        opacity: 0.6
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+                }
+            }
         }
     }
 }
