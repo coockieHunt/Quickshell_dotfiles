@@ -13,7 +13,9 @@ PopupWindow {
     property string detail: ""
 
     property int signalPercent: -1
-    property int dbm: 0           
+    property int dbm: 0
+
+    property var devices: []
 
     anchor.window: anchorItem.QsWindow.window
     anchor.adjustment: PopupAdjustment.None
@@ -95,12 +97,66 @@ PopupWindow {
             Text {
                 width: parent.width
                 text: root.detail
-                visible: root.detail.length > 0
+                visible: root.detail.length > 0 && root.devices.length === 0
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize - 1
                 font.weight: Font.Medium
                 elide: Text.ElideRight
+            }
+
+            Column {
+                visible: root.devices.length > 0
+                width: parent.width
+                spacing: 5
+
+                Repeater {
+                    model: root.devices
+
+                    delegate: Item {
+                        id: deviceRow
+                        required property var modelData
+                        width: parent.width
+                        height: Math.max(deviceIcon.implicitHeight, deviceName.implicitHeight)
+
+                        Text {
+                            id: deviceIcon
+                            anchors.left: parent.left
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: deviceRow.modelData.icon || ""
+                            color: Theme.accent
+                            font.family: Theme.iconFont
+                            font.pixelSize: Theme.iconSize
+                        }
+
+                        Text {
+                            id: deviceName
+                            anchors.left: parent.left
+                            anchors.leftMargin: deviceIcon.implicitWidth + 6
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: parent.width - deviceIcon.implicitWidth - 6
+                                - (batteryText.visible ? batteryText.implicitWidth + 8 : 0)
+                            text: deviceRow.modelData.name
+                            color: Theme.text
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize - 1
+                            font.weight: Font.Medium
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            id: batteryText
+                            anchors.right: parent.right
+                            anchors.verticalCenter: parent.verticalCenter
+                            visible: deviceRow.modelData.battery >= 0
+                            text: deviceRow.modelData.battery + " %"
+                            color: Theme.text
+                            opacity: 0.7
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                    }
+                }
             }
 
             Column {

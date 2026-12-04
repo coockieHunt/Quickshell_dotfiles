@@ -8,8 +8,9 @@ Item {
     property bool bluetoothEnabled: false
     property string wifiNetworkName: ""
     property string bluetoothConnectedNames: ""
+    property var bluetoothDevices: []
     property int wifiSignal: 0
-    property int wifiSignalDbm: 0  
+    property int wifiSignalDbm: 0
     property bool wifiStateKnown: false
     property bool bluetoothStateKnown: false
     readonly property bool airplaneEnabled: wifiStateKnown && bluetoothStateKnown
@@ -18,7 +19,7 @@ Item {
     function refresh() {
         if (!wifiStatus.running) wifiStatus.running = true
         if (!wifiConnectionStatus.running) wifiConnectionStatus.running = true
-        if (!wifiDbmStatus.running) wifiDbmStatus.running = true 
+        if (!wifiDbmStatus.running) wifiDbmStatus.running = true
         if (!bluetoothStatus.running) bluetoothStatus.running = true
         if (!bluetoothConnectionStatus.running) bluetoothConnectionStatus.running = true
     }
@@ -85,7 +86,6 @@ Item {
         command: ["cat", "/proc/net/wireless"]
         stdout: StdioCollector {
             onStreamFinished: {
-               
                 const line = text.split("\n")[2]
                 if (!line) {
                     root.wifiSignalDbm = 0
@@ -96,7 +96,7 @@ Item {
                     root.wifiSignalDbm = 0
                     return
                 }
-                if (level > 0) level -= 256  
+                if (level > 0) level -= 256
                 root.wifiSignalDbm = Math.round(level)
             }
         }
@@ -122,14 +122,29 @@ Item {
 
     Process {
         id: bluetoothConnectionStatus
-        command: ["bluetoothctl", "devices", "Connected"]
+        command: ["sh", "-c",
+            "for m in $(bluetoothctl devices Connected | awk '{print $2}'); do " +
+            "bluetoothctl info \"$m\"; echo '---'; done"]
         stdout: StdioCollector {
             onStreamFinished: {
-                const devices = text.split("\n")
-                    .map(line => line.match(/^Device\s+\S+\s+(.+)$/))
-                    .filter(match => match)
-                    .map(match => match[1].trim())
-                root.bluetoothConnectedNames = devices.join(", ")
+                const devices = text.split("---")
+                    .map(block => {
+                        const mac  = block.match(/^Device\s+(\S+)/m)
+                        const name = block.match(/^\s*Name:\s*(.+)$/m)
+                        const icon = block.match(/^\s*Icon:\s*(.+)$/m)
+                        const batt = block.match(/^\s*Battery Percentage:.*\((\d+)\)/m)
+                        if (!mac || !name) return null
+                        return {
+                            mac: mac[1],
+                            name: name[1].trim(),
+                            icon: icon ? icon[1].trim() : "",
+                            battery: batt ? parseInt(batt[1]) : -1
+                        }
+                    })
+                    .filter(d => d)
+
+                root.bluetoothDevices = devices
+                root.bluetoothConnectedNames = devices.map(d => d.name).join(", ")
             }
         }
         stderr: SplitParser { onRead: line => console.warn("Bluetooth connection status:", line) }

@@ -113,7 +113,9 @@ PopupWindow {
 
                         Text {
                             width: parent.width - (modelData.icon ? 24 : 0)
-                            text: `${modelData.label}:`
+                            text: modelData.colon === false
+                                ? `${modelData.label}`
+                                : `${modelData.label}:`
                             color: Theme.text
                             opacity: 0.75
                             wrapMode: Text.WrapAtWordBoundaryOrAnywhere

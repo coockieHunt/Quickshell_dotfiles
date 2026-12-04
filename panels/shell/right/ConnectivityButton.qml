@@ -12,8 +12,9 @@ Item {
     property bool stateEnabled: false
     property string detail: ""
     property string emptyDetail: ""
-    property int signalPercent: -1   
-    property int dbm: 0              
+    property int signalPercent: -1
+    property int dbm: 0
+    property var devices: []
     signal clicked()
     signal rightClicked()
 
@@ -55,5 +56,7 @@ Item {
             : root.detail || root.emptyDetail
         signalPercent: root.stateKnown && root.stateEnabled ? root.signalPercent : -1
         dbm: root.dbm
+        devices: root.stateKnown && root.stateEnabled ? root.devices : []
     }
 }
+ 

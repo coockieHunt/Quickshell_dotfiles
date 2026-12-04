@@ -42,8 +42,9 @@ Scope {
     readonly property bool bluetoothEnabled: network.bluetoothEnabled
     readonly property string wifiNetworkName: network.wifiNetworkName
     readonly property int wifiSignal: network.wifiSignal
-    readonly property int wifiSignalDbm: network.wifiSignalDbm  
+    readonly property int wifiSignalDbm: network.wifiSignalDbm
     readonly property string bluetoothConnectedNames: network.bluetoothConnectedNames
+    readonly property var bluetoothDevices: network.bluetoothDevices
     readonly property bool wifiStateKnown: network.wifiStateKnown
     readonly property bool bluetoothStateKnown: network.bluetoothStateKnown
     readonly property bool airplaneEnabled: network.airplaneEnabled
@@ -72,6 +73,22 @@ Scope {
     function toggleMic() { audioService.toggleMic() }
     function setMicVolume(value) { audioService.setMicVolume(value) }
     function changeSoundVolume(deltaPercent) { audioService.changeSoundVolume(deltaPercent) }
+
+    function bluetoothDeviceIcon(iconName) {
+        const n = (iconName || "").toLowerCase()
+        if (n.includes("headset") || n.includes("headphone")) return "headphones"
+        if (n.includes("speaker") || n.includes("audio-card")) return "speaker"
+        if (n.includes("mouse"))    return "mouse"
+        if (n.includes("keyboard")) return "keyboard"
+        if (n.includes("gaming") || n.includes("joystick")) return "sports_esports"
+        if (n.includes("phone"))    return "smartphone"
+        if (n.includes("tablet"))   return "tablet"
+        if (n.includes("laptop"))   return "laptop"
+        if (n.includes("computer")) return "computer"
+        if (n.includes("watch"))    return "watch"
+        if (n.includes("printer"))  return "print"
+        return "bluetooth_connected"
+    }
 
     function togglePanel() {
         panelOpen = !panelOpen

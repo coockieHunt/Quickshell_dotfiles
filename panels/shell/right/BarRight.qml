@@ -59,6 +59,11 @@ BarBlock {
             stateKnown: root.hostBar.controller.bluetoothStateKnown
             stateEnabled: root.hostBar.controller.bluetoothEnabled
             detail: root.hostBar.controller.bluetoothConnectedNames
+            devices: root.hostBar.controller.bluetoothDevices.map(d => ({
+                name: d.name,
+                icon: root.hostBar.controller.bluetoothDeviceIcon(d.icon),
+                battery: d.battery
+            }))
             emptyDetail: "Aucun appareil"
             onClicked: root.hostBar.popup(Theme.bluetoothApplication)
             onRightClicked: root.hostBar.controller.toggleBluetooth()
