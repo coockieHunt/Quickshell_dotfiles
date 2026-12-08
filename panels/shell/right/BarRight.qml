@@ -112,7 +112,7 @@ BarBlock {
         BarButton {
             id: trayButton
             label: root.trayOpen ? "close" : "more_horiz"
-            tooltip: root.trayOpen ? I18n.t("Masquer les icônes") : I18n.t("Afficher les icônes cachées")
+            tooltip: root.trayOpen ? I18n.t("Masquer les icônes") : I18n.t("Applications arrière-plan")
             highlighted: root.trayOpen
             onClicked: root.trayClicked()
         }

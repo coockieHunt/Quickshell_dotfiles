@@ -16,36 +16,134 @@ PopupWindow {
     property bool confirming: false
     property string appLabel: ""
     property var appNames: []
+    property var focusKeys: []
+    property int targetPid: 0
+    property string pendingAction: ""
 
     readonly property int maxListHeight: 400
 
+    readonly property var aliases: ({
+        "chrome_status_icon_1": "google-chrome",
+        "spotify-client": "spotify"
+    })
+
     signal closeRequested()
 
+    function trayKeys(item) {
+        const raw = [item.id, item.title, item.tooltipTitle]
+        const out = []
+        for (const r of raw) {
+            if (!r) continue
+            out.push(aliases[r] || r)
+            const last = r.split(".").pop()
+            if (last && last !== r) out.push(last)
+            out.push(r.replace(/[-_]?\d+$/, ""))
+        }
+        return out.filter((v, i) => v && v.length > 0 && out.indexOf(v) === i)
+    }
+
+    function findWindowCmd(keys) {
+        const script =
+            "hyprctl clients -j | jq -r --args '" +
+            "def norm: ascii_downcase | gsub(\"[^a-z0-9]\"; \"\");" +
+            "($ARGS.positional | map(norm) | map(select(length >= 3))) as $keys" +
+            " | [ .[] as $w" +
+            "   | ([($w.class // \"\"), ($w.initialClass // \"\"), ($w.title // \"\"), ($w.initialTitle // \"\")] | map(norm)) as $fields" +
+            "   | select(any($keys[]; . as $k | any($fields[]; . == $k or contains($k) or (($k | contains(.)) and (length >= 3)))))" +
+            "   | $w ]" +
+            " | .[0] // empty | \"\\(.address) \\(.pid) \\(.workspace.id)\"' \"$@\""
+        return ["bash", "-c", script, "_"].concat(keys)
+    }
+
     function askClose(item) {
-        appNames = [item.id, item.title, item.tooltipTitle]
-            .filter(n => n && n.length > 0)
         appLabel = item.tooltipTitle || item.title || item.id
+        appNames = trayKeys(item)
+        targetPid = 0
+        pendingAction = "close"
+        finder.command = findWindowCmd(appNames)
+        finder.running = true
         confirming = true
     }
 
+    function focusItem(item) {
+        focusKeys = trayKeys(item)
+        pendingAction = "focus"
+        focusTimer.attempts = 0
+        focusTimer.interval = 250
+        focusTimer.restart()
+    }
+
     function killApp() {
-        killer.command = [
-            "bash", "-c",
-            'for n in "$@"; do pkill -x -- "$n" && exit 0; pkill -x -- "${n,,}" && exit 0; done; [ ${#1} -ge 4 ] && pkill -f -i -- "$1" && exit 0; exit 1',
-            "_"
-        ].concat(appNames)
+        if (targetPid > 0) {
+            killer.command = ["bash", "-c", `kill -15 ${targetPid} || kill -9 ${targetPid}`]
+        } else {
+            killer.command = [
+                "bash", "-c",
+                'for n in "$@"; do pkill -ix -- "$n" && exit 0; done; exit 1',
+                "_"
+            ].concat(appNames)
+        }
         killer.running = true
+    }
+
+    function focusWindow(address, workspaceId) {
+        focuser.command = [
+            "bash", "-c",
+            'if [ -n "$1" ]; then hyprctl dispatch "hl.dsp.focus({ workspace = \\"$1\\" })"; fi; ' +
+            'hyprctl dispatch "hl.dsp.focus({ window = \\"address:$2\\" })"',
+            "_", isNaN(workspaceId) ? "" : String(workspaceId), String(address)
+        ]
+        focuser.running = true
+    }
+
+    Timer {
+        id: focusTimer
+        property int attempts: 0
+        interval: 250
+        repeat: false
+        onTriggered: {
+            finder.found = false
+            finder.command = popup.findWindowCmd(popup.focusKeys)
+            finder.running = true
+        }
+    }
+
+    Process {
+        id: finder
+        property bool found: false
+
+        stdout: SplitParser {
+            onRead: line => {
+                const parts = line.trim().split(" ")
+                if (parts.length < 2) return
+                const address = parts[0]
+                const pid = parseInt(parts[1])
+                const ws = parts.length > 2 ? parseInt(parts[2]) : NaN
+                finder.found = true
+
+                if (popup.pendingAction === "close") {
+                    if (!isNaN(pid) && pid > 0)
+                        popup.targetPid = pid
+                } else if (popup.pendingAction === "focus") {
+                    popup.focusWindow(address, (!isNaN(ws) && ws > 0) ? ws : NaN)
+                }
+            }
+        }
+        onExited: {
+            if (popup.pendingAction === "focus" && !found && focusTimer.attempts < 4) {
+                focusTimer.attempts++
+                focusTimer.interval = 400
+                focusTimer.restart()
+            }
+        }
+    }
+
+    Process {
+        id: focuser
     }
 
     Process {
         id: killer
-        stderr: SplitParser {
-            onRead: line => console.warn("Tray kill:", line)
-        }
-        onExited: (exitCode, exitStatus) => {
-            if (exitCode !== 0)
-                console.warn("Tray kill: no process found for", popup.appNames.join(" | "))
-        }
     }
 
     anchor.window: anchorItem.QsWindow.window
@@ -159,6 +257,7 @@ PopupWindow {
                                     row.modelData.display(popup, Math.round(mouse.x), Math.round(mouse.y))
                                 } else if (mouse.button === Qt.LeftButton) {
                                     row.modelData.activate()
+                                    popup.focusItem(row.modelData)
                                     popup.closeRequested()
                                 }
                             }
