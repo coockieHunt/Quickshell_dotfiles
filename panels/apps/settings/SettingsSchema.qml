@@ -339,7 +339,7 @@ QtObject {
                     description: I18n.t("Choisis la langue de l’interface. Le changement sera appliqué après le redémarrage de Quickshell."),
                     fields: [
                         { path: "ui.language", label: I18n.t("Langue"), type: "select",
-                          defaultValue: "fr", options: languageOptions }
+                          defaultValue: "en", options: languageOptions }
                     ]
                 }
             ]

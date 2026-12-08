@@ -62,7 +62,8 @@
         "cornerRadius": 2,
         "accentBorders": true,
         "barHeight": 30,
-        "spacing": 8
+        "spacing": 8,
+        "language": "en"
     },
 
     // Chooses the default control panel view.
@@ -156,11 +157,11 @@
 
     // Provides labels for wallpaper palette colors.
     "wallpaperPaletteLabels": {
-        "background": "Fond",
+        "background": "Background",
         "surface": "Surface",
-        "primary": "Primaire",
-        "secondary": "Secondaire",
-        "tertiary": "Tertiaire",
+        "primary": "Primary",
+        "secondary": "Secondary",
+        "tertiary": "Tertiary",
     },
 
 

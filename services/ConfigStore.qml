@@ -11,7 +11,7 @@ Singleton {
     property int rev: 0
     property bool dirty: false
     property string status: ""
-    property string savedLanguage: "fr"
+    property string savedLanguage: "en"
 
     readonly property var sectionComments: ({
         theme: "Defines the main interface colors.",
@@ -147,7 +147,7 @@ Singleton {
 
     function save() {
         const previousLanguage = savedLanguage
-        const nextLanguage = val("ui.language", "fr")
+        const nextLanguage = val("ui.language", "en")
         file.setText(serialize())
         dirty = false
         status = "Enregistré, appliqué en direct"
@@ -187,7 +187,7 @@ Singleton {
             try {
                 root.cfg = parser.parse(text())
                 root.savedLanguage = root.cfg.ui && root.cfg.ui.language
-                    ? root.cfg.ui.language : "fr"
+                    ? root.cfg.ui.language : "en"
                 if (root.cfg.theme) {
                     const preset = root.cfg.theme.preset
                     const knownPreset = Theme.presetOptions.some(

@@ -6,7 +6,7 @@ import QtQuick
 Singleton {
     id: root
 
-    property string language: "fr"
+    property string language: "en"
     property var translations: ({})
 
     function t(key, params) {
