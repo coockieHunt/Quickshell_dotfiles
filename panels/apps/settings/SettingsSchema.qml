@@ -9,246 +9,341 @@ QtObject {
     readonly property string authorName: "Jonathan Gleyze (coockieHunt)"
 
     readonly property var pages: [
-        { name: I18n.t("Thème"), icon: "palette", sections: [
-            { title: I18n.t("Couleurs"),
-              description: I18n.t("Choisis une palette prête à l'emploi, les couleurs du fond d'écran ou le mode personnalisé pour régler chaque couleur. Le choix est enregistré dans la configuration."),
-              fields: [
-                { path: "theme.preset", label: I18n.t("Palette"), type: "select",
-                  options: Theme.presetOptions },
-                { path: "theme.bg", label: I18n.t("Fond"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { path: "theme.surface", label: I18n.t("Surface"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { path: "theme.text", label: I18n.t("Texte"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { path: "theme.accent", label: I18n.t("Accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { path: "theme.textOnAccent", label: I18n.t("Texte sur accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { path: "theme.buttonHover", label: I18n.t("Survol des boutons"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                { type: "separator" },
-                { path: "theme.reduceBackGroundAccent", label: I18n.t("Réduire l'accent du fond"), type: "bool", enabledWhen: { path: "theme.preset", value: "wallpaper" } }
-            ]},
-            { title: I18n.t("Style"),
-              description: I18n.t("Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent."),
-              fields: [
-                { path: "ui.cornerRadius", label: I18n.t("Rayon des coins"), type: "select",
-                  options: [
-                    { label: I18n.t("Petit"), value: 2 },
-                    { label: I18n.t("Moyen"), value: 4 },
-                    { label: I18n.t("Grand"), value: 8 }
-                  ] },
-                { path: "ui.accentBorders", label: I18n.t("Bordures d'accent"), type: "bool" }
-            ]},
-            { title: I18n.t("Langue"),
-              description: I18n.t("Choisis la langue de l’interface. Le changement sera appliqué après le redémarrage de Quickshell."),
-              fields: [
-                { path: "ui.language", label: I18n.t("Langue"), type: "select",
-                  defaultValue: "fr", options: languageOptions }
-            ]},
-            { title: I18n.t("Écran des fenêtres"),
-              description: I18n.t("Écran sur lequel s'ouvrent les fenêtres de paramètres et du sélecteur de fond d'écran :\n- focused : l'écran actuellement actif dans Hyprland.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1.\nPS : si le nom saisi est introuvable, le premier écran est utilisé."),
-              fields: [
-                { path: "display.settingsScreen", label: I18n.t("Écran (focused, primary ou nom)"), type: "string" }
-            ]},
-            { title: I18n.t("Surbrillance de la touche Super"),
-              description: I18n.t("Met visuellement la barre en évidence tant que la touche Super reste maintenue."),
-              fields: [
-                { path: "superHighlight.enabled", label: I18n.t("Activée"), type: "bool" },
-                { path: "superHighlight.var", label: I18n.t("Variable"), type: "string" }
-            ]},
-            { title: I18n.t("Polices et tailles"),
-              description: I18n.t("Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes)."),
-              fields: [
-                { path: "fonts.text", label: I18n.t("Texte"), type: "string" },
-                { path: "fonts.mono", label: I18n.t("Monospace"), type: "string" },
-                { path: "fonts.icons", label: I18n.t("Icônes"), type: "string" },
-                { path: "fonts.brand", label: I18n.t("Marque (Nerd Font)"), type: "string" },
-                { path: "fonts.logo", label: I18n.t("Logo (caractère)"), type: "string" },
-                { path: "fonts.textSize", label: I18n.t("Taille du texte"), type: "slider",
-                  minimumValue: 8, maximumValue: 32, unit: " px" },
-                { path: "fonts.iconSize", label: I18n.t("Taille des icônes"), type: "slider",
-                  minimumValue: 8, maximumValue: 48, unit: " px" }
-            ]}
-        ]},
-        { name: I18n.t("Barre"), icon: "menu", sections: [
-            { title: I18n.t("Panneau de contrôle"),
-              description: I18n.t("Disposition affichée à l'ouverture du panneau :\n- Performances : suivi matériel en direct.\n- Contrôle : réglages rapides.\n- Les deux : affichage côte à côte."),
-              fields: [
-                { path: "controlPanel.defaultMode", label: I18n.t("Vue par défaut"), type: "select",
-                  options: [
-                    { label: I18n.t("Performances"), value: "performance" },
-                    { label: I18n.t("Les deux"), value: "both" },
-                    { label: I18n.t("Contrôle"), value: "control" }
-                  ] }
-            ]},
-
-            { title: I18n.t("Taille de la barre"),
-              description: I18n.t("Reglage visuel de la barre"),
-              fields: [
-                { path: "ui.barHeight", label: I18n.t("Hauteur"), type: "int" },
-                { path: "ui.spacing", label: I18n.t("Espacement"), type: "int" }
-              ]
-            },
-
-            { title: I18n.t("Clic droit dans la barre"),
-              description: I18n.t("Comportement du clic droit sur les indicateurs Wi-Fi et Bluetooth."),
-              fields: [
-                { path: "panel.wifi.rightClick", label: I18n.t("Wi-Fi"), type: "choice", options: ["toggle", "none"] },
-                { path: "panel.bluetooth.rightClick", label: I18n.t("Bluetooth"), type: "choice", options: ["toggle", "none"] }
-            ]},
-            
-            { title: I18n.t("Météo (Open-Meteo)"),
-              description: I18n.t("Relevés météo affichés dans la barre via Open-Meteo (sans clé API, uniquement à partir des coordonnées GPS)."),
-              fields: [
-                { path: "weather.enabled", label: I18n.t("Activée"), type: "bool" },
-                { type: "separator" },
-                { path: "weather.latitude", label: I18n.t("Latitude"), type: "real" },
-                { path: "weather.longitude", label: I18n.t("Longitude"), type: "real" },
-                { path: "weather.refreshMinutes", label: I18n.t("Rafraîchissement (min)"), type: "int" }
-            ]},
-            { title: I18n.t("Workspaces"),
-              description: I18n.t("Affichage des numéros des workspaces inactifs dans la barre."),
-              fields: [
-                { path: "workspaceIndicator.showInactive", label: I18n.t("Afficher les numéros inactifs"), type: "bool" }
-            ]}
-        ]},
-        { name: I18n.t("Notifications"), icon: "notifications", sections: [
-            { title: I18n.t("Position et espacement"),
-              description: I18n.t("Choisis la position des notifications sur l’écran et règle leur distance par rapport au bord."),
-              fields: [
-                { path: "notifications.position", label: I18n.t("Emplacement"), type: "notificationPosition", layout: "stacked" },
-                { path: "notifications.margin", label: I18n.t("Distance du bord"), type: "slider",
-                  minimumValue: 0, maximumValue: 100, unit: " px" },
-                { type: "button", label: I18n.t("Notification de test"), buttonLabel: I18n.t("Envoyer"),
-                  action: "testNotification" }
-            ]}
-        ]},
-        { name: I18n.t("Applications"), icon: "apps", sections: [
-            { title: I18n.t("Applications"),
-              description: I18n.t("Applications utilisées pour gérer les réseaux, exécuter des commandes et ouvrir les fichiers."),
-              fields: [
-                { path: "apps.wifi", label: I18n.t("Gestionnaire réseau (Wi-Fi)"), type: "string" },
-                { path: "apps.bluetooth", label: I18n.t("Gestionnaire Bluetooth"), type: "string" },
-                { path: "apps.terminal", label: I18n.t("Terminal"), type: "string" },
-                { path: "apps.fileManager", label: I18n.t("Gestionnaire de fichiers"), type: "string" },
-                { path: "apps.textEditor", label: I18n.t("Éditeur de texte"), type: "string" }
-            ]}
-        ]},
-        { name: I18n.t("Lanceur"), icon: "search", sections: [
-            { title: I18n.t("Recherche web"),
-              description: I18n.t("Moteur utilisé pour les recherches web depuis le lanceur (la balise {query} est remplacée par la saisie)."),
-              fields: [
-                { path: "launcher.searchUrl", label: I18n.t("URL de recherche ({query})"), type: "string" }
-            ]},
-            { title: I18n.t("Préfixes des modes"),
-              description: I18n.t("Choisis un caractère différent pour chaque mode. Saisis le préfixe dans le lanceur pour activer le mode correspondant."),
-              fields: [
-                { path: "launcher.webPrefix", label: I18n.t("Recherche web"), type: "string",
-                  defaultValue: Theme.launcherWebPrefix, maxLength: 1 },
-                { path: "launcher.termPrefix", label: I18n.t("Terminal"), type: "string",
-                  defaultValue: Theme.launcherTermPrefix, maxLength: 1 },
-                { path: "launcher.calcPrefix", label: I18n.t("Calculatrice"), type: "string",
-                  defaultValue: Theme.launcherCalcPrefix, maxLength: 1 }
-            ]}
-        ]},
-        { name: I18n.t("Énergie & perf"), icon: "bolt", sections: [
-            { title: I18n.t("Batterie faible"),
-              visibleWhen: "@power.!hasDesktop",
-              description: I18n.t("Bascule automatiquement vers un profil d'alimentation économe dès que la batterie franchit le seuil critique."),
-              fields: [
-                { path: "powerProfile.batteryFallbackEnabled", label: I18n.t("Profil de repli activé"), type: "bool" },
-                { path: "powerProfile.batteryFallbackThresholdPercent", label: I18n.t("Seuil (%)"), type: "slider",
-                  minimumValue: 1, maximumValue: 100, unit: "%" },
-                { path: "powerProfile.batteryFallbackProfile", label: I18n.t("Profil de repli"), type: "choice",
-                  options: ["balanced", "power-saver", "performance"] },
-                { path: "powerProfile.reduceBrightnessInEco", label: I18n.t("Baisser la luminosité en éco"), type: "bool" }
-            ]},
-            { title: I18n.t("Limites de charge TLP (%)"),
-              visibleWhen: "@power.!hasDesktop",
-              description: I18n.t("Bornes de déclenchement et d'arrêt de la charge batterie selon le profil sélectionné (Déplacement ou Safe)."),
-              fields: [
-                { path: "powerProfile.tlpChargeModes.deplacement.start", label: I18n.t("Déplacement : début"), type: "int" },
-                { path: "powerProfile.tlpChargeModes.deplacement.stop", label: I18n.t("Déplacement : fin"), type: "int" },
-                { path: "powerProfile.tlpChargeModes.safe.start", label: I18n.t("Safe : début"), type: "int" },
-                { path: "powerProfile.tlpChargeModes.safe.stop", label: I18n.t("Safe : fin"), type: "int" }
-            ]},
-            { title: I18n.t("Niveaux éco / normal (%)"),
-              visibleWhen: "@power.!hasDesktop",
-              description: I18n.t("Paliers de volume et de luminosité appliqués automatiquement lors du passage entre les modes Éco et Normal."),
-              fields: [
-                { path: "eco.ecoVolume", label: I18n.t("Volume éco"), type: "int" },
-                { path: "eco.ecoBrightness", label: I18n.t("Luminosité éco"), type: "int" },
-                { path: "eco.normalVolume", label: I18n.t("Volume normal"), type: "int" },
-                { path: "eco.normalBrightness", label: I18n.t("Luminosité normale"), type: "int" }
-            ]}
-        ]},
-        { name: I18n.t("Sons"), icon: "volume_up", sections: [
-            { title: I18n.t("Dossier et format"),
-              description: I18n.t("Répertoire source et format des fichiers audio utilisés pour les alertes système."),
-              fields: [
-                { path: "watchers.soundDir", label: I18n.t("Dossier des sons"), type: "string" },
-                { path: "watchers.soundExt", label: I18n.t("Extension"), type: "string" }
-            ]},
-            { title: I18n.t("Sons par évènement"),
-              description: I18n.t("Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais."),
-              fields: [
-                { path: "watchers.sounds.plug", label: I18n.t("Secteur branché"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                { path: "watchers.sounds.unplug", label: I18n.t("Secteur débranché"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                { path: "watchers.sounds.batteryLow", label: I18n.t("Batterie faible"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                { path: "watchers.sounds.usbAdd", label: I18n.t("USB branché"), type: "string" },
-                { path: "watchers.sounds.usbRemove", label: I18n.t("USB retiré"), type: "string" }
-            ]}
-        ]},
-        { name: I18n.t("Fond d'écran"), icon: "wallpaper", sections: [
-            { title: I18n.t("Dossier"),
-              description: I18n.t("Répertoire exploré par le sélecteur pour lister les fonds d'écran disponibles."),
-              fields: [
-                { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" }
-            ]},
-           
-        ]},
-        { name: I18n.t("Fenêtres flottantes"), icon: "wallpaper", sections: [
-            { title: I18n.t("Fenêtres flottantes"),
-              description: I18n.t("Affiche ou masque le bouton permettant de basculer toutes les fenêtres entre les modes flottant et mosaïque."),
-              fields: [
-                { path: "floatingWindows.toggleFloating", label: I18n.t("Bouton bascule flottant / mosaïque"), type: "bool" },
-                { path: "floatingWindows.snapOnDrag", label: I18n.t("Accrochage lors du déplacement"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" },
-                { path: "floatingWindows.snapCorners", label: I18n.t("Accrochage aux coins"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" }
-            ]}
-
-        ]},
-        { name: I18n.t("Gestion des touches"), icon: "keyboard", sections: [
-            { title: I18n.t("Raccourcis clavier"),
-              description: I18n.t("Fichier Lua des raccourcis Hyprland, exécuté par Hyprland et lu par le panneau."),
-              fields: [
-                { path: "macros.file", label: I18n.t("Fichier des macros"), type: "string" }
-            ]},
-        ]},
-        { name: I18n.t("Avancé"), icon: "settings", sections: [
-            { title: I18n.t("Mode de l’appareil"),
-              description: I18n.t("Automatique détecte le châssis et les batteries système. Desktop masque les contrôles mobiles ; Mobile les force si la détection automatique est incorrecte."),
-              fields: [
-                { path: "device.mode", label: I18n.t("Détection"), type: "select",
-                  options: [
-                    { label: I18n.t("Automatique"), value: "auto" },
-                    { label: I18n.t("Desktop"), value: "desktop" },
-                    { label: I18n.t("Mobile"), value: "mobile" }
-                  ] }
-            ]},
-            { title: I18n.t("Rafraîchissement des stats (secondes)"),
-              description: I18n.t("Intervalle de relevé des métriques système. Une fréquence élevée affine le suivi mais sollicite davantage le processeur."),
-              fields: [
-                { path: "performance.statsRefreshSeconds", label: I18n.t("Statistiques"), type: "int" },
-                { path: "performance.processRefreshSeconds", label: I18n.t("Processus"), type: "int" },
-                { path: "performance.temperatureRefreshSeconds", label: I18n.t("Températures"), type: "int" }
-            ]},
-
-            { title: I18n.t("Noms des couleurs de la palette"),
-              description: I18n.t("Intitulés affichés dans l'interface pour identifier chaque nuance extraite du fond d'écran."),
-              fields: [
-                { path: "wallpaperPaletteLabels.background", label: I18n.t("Fond"), type: "string" },
-                { path: "wallpaperPaletteLabels.surface", label: I18n.t("Surface"), type: "string" },
-                { path: "wallpaperPaletteLabels.primary", label: I18n.t("Primaire"), type: "string" },
-                { path: "wallpaperPaletteLabels.secondary", label: I18n.t("Secondaire"), type: "string" },
-                { path: "wallpaperPaletteLabels.tertiary", label: I18n.t("Tertiaire"), type: "string" }
-            ]}
-          ]},
+        {
+            name: I18n.t("Thème"),
+            icon: "palette",
+            sections: [
+                {
+                    title: I18n.t("Couleurs"),
+                    description: I18n.t("Choisis une palette prête à l'emploi, les couleurs du fond d'écran ou le mode personnalisé pour régler chaque couleur. Le choix est enregistré dans la configuration."),
+                    fields: [
+                        { path: "theme.preset", label: I18n.t("Palette"), type: "select",
+                          options: Theme.presetOptions },
+                        { path: "theme.bg", label: I18n.t("Fond"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { path: "theme.surface", label: I18n.t("Surface"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { path: "theme.text", label: I18n.t("Texte"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { path: "theme.accent", label: I18n.t("Accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { path: "theme.textOnAccent", label: I18n.t("Texte sur accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { path: "theme.buttonHover", label: I18n.t("Survol des boutons"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
+                        { type: "separator" },
+                        { path: "theme.reduceBackGroundAccent", label: I18n.t("Réduire l'accent du fond"), type: "bool", enabledWhen: { path: "theme.preset", value: "wallpaper" } }
+                    ]
+                },
+                {
+                    title: I18n.t("Style"),
+                    description: I18n.t("Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent."),
+                    fields: [
+                        { path: "ui.cornerRadius", label: I18n.t("Rayon des coins"), type: "select",
+                          options: [
+                              { label: I18n.t("Petit"), value: 2 },
+                              { label: I18n.t("Moyen"), value: 4 },
+                              { label: I18n.t("Grand"), value: 8 }
+                          ] },
+                        { path: "ui.accentBorders", label: I18n.t("Bordures d'accent"), type: "bool" }
+                    ]
+                },
+                {
+                    title: I18n.t("Écran des fenêtres"),
+                    description: I18n.t("Écran sur lequel s'ouvrent les fenêtres de paramètres et du sélecteur de fond d'écran :\n- focused : l'écran actuellement actif dans Hyprland.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1.\nPS : si le nom saisi est introuvable, le premier écran est utilisé."),
+                    fields: [
+                        { path: "display.settingsScreen", label: I18n.t("Écran (focused, primary ou nom)"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Surbrillance de la touche Super"),
+                    description: I18n.t("Met visuellement la barre en évidence tant que la touche Super reste maintenue."),
+                    fields: [
+                        { path: "superHighlight.enabled", label: I18n.t("Activée"), type: "bool" },
+                        { path: "superHighlight.var", label: I18n.t("Variable"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Polices et tailles"),
+                    description: I18n.t("Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes)."),
+                    fields: [
+                        { path: "fonts.text", label: I18n.t("Texte"), type: "string" },
+                        { path: "fonts.mono", label: I18n.t("Monospace"), type: "string" },
+                        { path: "fonts.icons", label: I18n.t("Icônes"), type: "string" },
+                        { path: "fonts.brand", label: I18n.t("Marque (Nerd Font)"), type: "string" },
+                        { path: "fonts.logo", label: I18n.t("Logo (caractère)"), type: "string" },
+                        { path: "fonts.textSize", label: I18n.t("Taille du texte"), type: "slider",
+                          minimumValue: 8, maximumValue: 32, unit: " px" },
+                        { path: "fonts.iconSize", label: I18n.t("Taille des icônes"), type: "slider",
+                          minimumValue: 8, maximumValue: 48, unit: " px" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Barre"),
+            icon: "menu",
+            sections: [
+                {
+                    title: I18n.t("Panneau de contrôle"),
+                    description: I18n.t("Disposition affichée à l'ouverture du panneau :\n- Performances : suivi matériel en direct.\n- Contrôle : réglages rapides.\n- Les deux : affichage côte à côte."),
+                    fields: [
+                        { path: "controlPanel.defaultMode", label: I18n.t("Vue par défaut"), type: "select",
+                          options: [
+                              { label: I18n.t("Performances"), value: "performance" },
+                              { label: I18n.t("Les deux"), value: "both" },
+                              { label: I18n.t("Contrôle"), value: "control" }
+                          ] }
+                    ]
+                },
+                {
+                    title: I18n.t("Taille de la barre"),
+                    description: I18n.t("Reglage visuel de la barre"),
+                    fields: [
+                        { path: "ui.barHeight", label: I18n.t("Hauteur"), type: "int" },
+                        { path: "ui.spacing", label: I18n.t("Espacement"), type: "int" }
+                    ]
+                },
+                {
+                    title: I18n.t("Clic droit dans la barre"),
+                    description: I18n.t("Comportement du clic droit sur les indicateurs Wi-Fi et Bluetooth."),
+                    fields: [
+                        { path: "panel.wifi.rightClick", label: I18n.t("Wi-Fi"), type: "choice", options: ["toggle", "none"] },
+                        { path: "panel.bluetooth.rightClick", label: I18n.t("Bluetooth"), type: "choice", options: ["toggle", "none"] }
+                    ]
+                },
+                {
+                    title: I18n.t("Météo (Open-Meteo)"),
+                    description: I18n.t("Relevés météo affichés dans la barre via Open-Meteo (sans clé API, uniquement à partir des coordonnées GPS)."),
+                    fields: [
+                        { path: "weather.enabled", label: I18n.t("Activée"), type: "bool" },
+                        { type: "separator" },
+                        { path: "weather.latitude", label: I18n.t("Latitude"), type: "real" },
+                        { path: "weather.longitude", label: I18n.t("Longitude"), type: "real" },
+                        { path: "weather.refreshMinutes", label: I18n.t("Rafraîchissement (min)"), type: "int" }
+                    ]
+                },
+                {
+                    title: I18n.t("Workspaces"),
+                    description: I18n.t("Affichage des numéros des workspaces inactifs dans la barre."),
+                    fields: [
+                        { path: "workspaceIndicator.showInactive", label: I18n.t("Afficher les numéros inactifs"), type: "bool" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Notifications"),
+            icon: "notifications",
+            sections: [
+                {
+                    title: I18n.t("Position et espacement"),
+                    description: I18n.t("Choisis la position des notifications sur l’écran et règle leur distance par rapport au bord."),
+                    fields: [
+                        { path: "notifications.position", label: I18n.t("Emplacement"), type: "notificationPosition", layout: "stacked" },
+                        { path: "notifications.margin", label: I18n.t("Distance du bord"), type: "slider",
+                          minimumValue: 0, maximumValue: 100, unit: " px" },
+                        { type: "button", label: I18n.t("Notification de test"), buttonLabel: I18n.t("Envoyer"),
+                          action: "testNotification" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Applications"),
+            icon: "apps",
+            sections: [
+                {
+                    title: I18n.t("Applications"),
+                    description: I18n.t("Applications utilisées pour gérer les réseaux, exécuter des commandes et ouvrir les fichiers."),
+                    fields: [
+                        { path: "apps.wifi", label: I18n.t("Gestionnaire réseau (Wi-Fi)"), type: "string" },
+                        { path: "apps.bluetooth", label: I18n.t("Gestionnaire Bluetooth"), type: "string" },
+                        { path: "apps.terminal", label: I18n.t("Terminal"), type: "string" },
+                        { path: "apps.fileManager", label: I18n.t("Gestionnaire de fichiers"), type: "string" },
+                        { path: "apps.textEditor", label: I18n.t("Éditeur de texte"), type: "string" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Lanceur"),
+            icon: "search",
+            sections: [
+                {
+                    title: I18n.t("Recherche web"),
+                    description: I18n.t("Moteur utilisé pour les recherches web depuis le lanceur (la balise {query} est remplacée par la saisie)."),
+                    fields: [
+                        { path: "launcher.searchUrl", label: I18n.t("URL de recherche ({query})"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Préfixes des modes"),
+                    description: I18n.t("Choisis un caractère différent pour chaque mode. Saisis le préfixe dans le lanceur pour activer le mode correspondant."),
+                    fields: [
+                        { path: "launcher.webPrefix", label: I18n.t("Recherche web"), type: "string",
+                          defaultValue: Theme.launcherWebPrefix, maxLength: 1 },
+                        { path: "launcher.termPrefix", label: I18n.t("Terminal"), type: "string",
+                          defaultValue: Theme.launcherTermPrefix, maxLength: 1 },
+                        { path: "launcher.calcPrefix", label: I18n.t("Calculatrice"), type: "string",
+                          defaultValue: Theme.launcherCalcPrefix, maxLength: 1 }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Énergie & perf"),
+            icon: "bolt",
+            sections: [
+                {
+                    title: I18n.t("Batterie faible"),
+                    visibleWhen: "@power.!hasDesktop",
+                    description: I18n.t("Bascule automatiquement vers un profil d'alimentation économe dès que la batterie franchit le seuil critique."),
+                    fields: [
+                        { path: "powerProfile.batteryFallbackEnabled", label: I18n.t("Profil de repli activé"), type: "bool" },
+                        { path: "powerProfile.batteryFallbackThresholdPercent", label: I18n.t("Seuil (%)"), type: "slider",
+                          minimumValue: 1, maximumValue: 100, unit: "%" },
+                        { path: "powerProfile.batteryFallbackProfile", label: I18n.t("Profil de repli"), type: "choice",
+                          options: ["balanced", "power-saver", "performance"] },
+                        { path: "powerProfile.reduceBrightnessInEco", label: I18n.t("Baisser la luminosité en éco"), type: "bool" }
+                    ]
+                },
+                {
+                    title: I18n.t("Limites de charge TLP (%)"),
+                    visibleWhen: "@power.!hasDesktop",
+                    description: I18n.t("Bornes de déclenchement et d'arrêt de la charge batterie selon le profil sélectionné (Déplacement ou Safe)."),
+                    fields: [
+                        { path: "powerProfile.tlpChargeModes.deplacement.start", label: I18n.t("Déplacement : début"), type: "int" },
+                        { path: "powerProfile.tlpChargeModes.deplacement.stop", label: I18n.t("Déplacement : fin"), type: "int" },
+                        { path: "powerProfile.tlpChargeModes.safe.start", label: I18n.t("Safe : début"), type: "int" },
+                        { path: "powerProfile.tlpChargeModes.safe.stop", label: I18n.t("Safe : fin"), type: "int" }
+                    ]
+                },
+                {
+                    title: I18n.t("Niveaux éco / normal (%)"),
+                    visibleWhen: "@power.!hasDesktop",
+                    description: I18n.t("Paliers de volume et de luminosité appliqués automatiquement lors du passage entre les modes Éco et Normal."),
+                    fields: [
+                        { path: "eco.ecoVolume", label: I18n.t("Volume éco"), type: "int" },
+                        { path: "eco.ecoBrightness", label: I18n.t("Luminosité éco"), type: "int" },
+                        { path: "eco.normalVolume", label: I18n.t("Volume normal"), type: "int" },
+                        { path: "eco.normalBrightness", label: I18n.t("Luminosité normale"), type: "int" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Sons"),
+            icon: "volume_up",
+            sections: [
+                {
+                    title: I18n.t("Dossier et format"),
+                    description: I18n.t("Répertoire source et format des fichiers audio utilisés pour les alertes système."),
+                    fields: [
+                        { path: "watchers.soundDir", label: I18n.t("Dossier des sons"), type: "string" },
+                        { path: "watchers.soundExt", label: I18n.t("Extension"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Sons par évènement"),
+                    description: I18n.t("Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais."),
+                    fields: [
+                        { path: "watchers.sounds.plug", label: I18n.t("Secteur branché"), type: "string", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.unplug", label: I18n.t("Secteur débranché"), type: "string", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.batteryLow", label: I18n.t("Batterie faible"), type: "string", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.usbAdd", label: I18n.t("USB branché"), type: "string" },
+                        { path: "watchers.sounds.usbRemove", label: I18n.t("USB retiré"), type: "string" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Fond d'écran"),
+            icon: "wallpaper",
+            sections: [
+                {
+                    title: I18n.t("Dossier"),
+                    description: I18n.t("Répertoire exploré par le sélecteur pour lister les fonds d'écran disponibles."),
+                    fields: [
+                        { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Fenêtres flottantes"),
+            icon: "wallpaper",
+            sections: [
+                {
+                    title: I18n.t("Fenêtres flottantes"),
+                    description: I18n.t("Affiche ou masque le bouton permettant de basculer toutes les fenêtres entre les modes flottant et mosaïque."),
+                    fields: [
+                        { path: "floatingWindows.toggleFloating", label: I18n.t("Bouton bascule flottant / mosaïque"), type: "bool" },
+                        { path: "floatingWindows.snapOnDrag", label: I18n.t("Accrochage lors du déplacement"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" },
+                        { path: "floatingWindows.snapCorners", label: I18n.t("Accrochage aux coins"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Gestion des touches"),
+            icon: "keyboard",
+            sections: [
+                {
+                    title: I18n.t("Raccourcis clavier"),
+                    description: I18n.t("Fichier Lua des raccourcis Hyprland, exécuté par Hyprland et lu par le panneau."),
+                    fields: [
+                        { path: "macros.file", label: I18n.t("Fichier des macros"), type: "string" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Avancé"),
+            icon: "settings",
+            sections: [
+                {
+                    title: I18n.t("Mode de l’appareil"),
+                    description: I18n.t("Automatique détecte le châssis et les batteries système. Desktop masque les contrôles mobiles ; Mobile les force si la détection automatique est incorrecte."),
+                    fields: [
+                        { path: "device.mode", label: I18n.t("Détection"), type: "select",
+                          options: [
+                              { label: I18n.t("Automatique"), value: "auto" },
+                              { label: I18n.t("Desktop"), value: "desktop" },
+                              { label: I18n.t("Mobile"), value: "mobile" }
+                          ] }
+                    ]
+                },
+                {
+                    title: I18n.t("Rafraîchissement des stats (secondes)"),
+                    description: I18n.t("Intervalle de relevé des métriques système. Une fréquence élevée affine le suivi mais sollicite davantage le processeur."),
+                    fields: [
+                        { path: "performance.statsRefreshSeconds", label: I18n.t("Statistiques"), type: "int" },
+                        { path: "performance.processRefreshSeconds", label: I18n.t("Processus"), type: "int" },
+                        { path: "performance.temperatureRefreshSeconds", label: I18n.t("Températures"), type: "int" }
+                    ]
+                },
+                {
+                    title: I18n.t("Noms des couleurs de la palette"),
+                    description: I18n.t("Intitulés affichés dans l'interface pour identifier chaque nuance extraite du fond d'écran."),
+                    fields: [
+                        { path: "wallpaperPaletteLabels.background", label: I18n.t("Fond"), type: "string" },
+                        { path: "wallpaperPaletteLabels.surface", label: I18n.t("Surface"), type: "string" },
+                        { path: "wallpaperPaletteLabels.primary", label: I18n.t("Primaire"), type: "string" },
+                        { path: "wallpaperPaletteLabels.secondary", label: I18n.t("Secondaire"), type: "string" },
+                        { path: "wallpaperPaletteLabels.tertiary", label: I18n.t("Tertiaire"), type: "string" }
+                    ]
+                }
+            ]
+        },
+        {
+            name: I18n.t("Langue"),
+            icon: "language",
+            sections: [
+                {
+                    title: I18n.t("Langue"),
+                    description: I18n.t("Choisis la langue de l’interface. Le changement sera appliqué après le redémarrage de Quickshell."),
+                    fields: [
+                        { path: "ui.language", label: I18n.t("Langue"), type: "select",
+                          defaultValue: "fr", options: languageOptions }
+                    ]
+                }
+            ]
+        },
         {
             name: I18n.t("À propos"),
             icon: "info",
