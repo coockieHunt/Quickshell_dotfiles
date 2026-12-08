@@ -1,0 +1,661 @@
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import QtQuick
+import "../../../components"
+import "../../../components/action"
+import "../../../theme"
+import "."
+
+PanelWindow {
+    id: root
+    visible: false
+
+    property var activeApplet: null
+    readonly property bool appMode: activeApplet === null
+
+    readonly property var applets: [webApplet, termApplet, calcApplet]
+
+    readonly property string activePrefix: activeApplet ? activeApplet.prefix + " " : ""
+
+    readonly property string effectiveQuery: search.text.trim()
+    readonly property bool hasQuery: effectiveQuery.length > 0
+
+    function toggle() { visible = !visible }
+
+    function toggleApplet(applet) {
+        root.activeApplet = (root.activeApplet === applet) ? null : applet
+        list.currentIndex = 0
+        search.forceActiveFocus()
+    }
+
+    property var results: {
+        if (!appMode)
+            return []
+        if (desktopEntryParser.status !== Loader.Ready)
+            return []
+        return desktopEntryParser.item.filterApplications(
+            DesktopEntries.applications.values, search.text)
+    }
+
+    property bool detailsVisible: false
+    readonly property int detailsWidth: 280
+    readonly property var selectedEntry: list.currentIndex >= 0
+        && list.currentIndex < results.length ? results[list.currentIndex] : null
+
+    onVisibleChanged: {
+        if (visible) {
+            root.activeApplet = null
+            search.text = ""
+            list.currentIndex = 0
+            search.forceActiveFocus()
+        }
+    }
+
+    implicitWidth: 560
+    implicitHeight: 420
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-launcher"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    IpcHandler {
+        target: "launcher"
+        function toggle(): void { root.toggle() }
+    }
+
+    WebApplet {
+        id: webApplet
+        prefix: Theme.launcherWebPrefix
+        searchUrl: Theme.launcherSearchUrl
+        query: root.effectiveQuery
+        onCloseRequested: root.visible = false
+    }
+
+    TermApplet {
+        id: termApplet
+        prefix: Theme.launcherTermPrefix
+        query: root.effectiveQuery
+        onCloseRequested: root.visible = false
+    }
+
+    CalcApplet {
+        id: calcApplet
+        prefix: (Theme.launcherCalcPrefix !== undefined && Theme.launcherCalcPrefix.length > 0)
+            ? Theme.launcherCalcPrefix
+            : "="
+        query: root.effectiveQuery
+        onCloseRequested: root.visible = false
+    }
+
+    Loader {
+        id: desktopEntryParser
+        source: Qt.resolvedUrl("../../../services/DesktopEntryParser.qml")
+    }
+
+    ModalBackdrop {
+        anchors.fill: parent
+        onDismissed: root.visible = false
+        shown: root.visible
+    }
+
+    Rectangle {
+        anchors.centerIn: parent
+        width: root.implicitWidth + (root.detailsVisible ? root.detailsWidth : 0)
+        height: root.implicitHeight
+        radius: Theme.cornerRadius
+        color: Qt.rgba(
+            Theme.componentBackground.r * 0.97 + Theme.accent.r * 0.03,
+            Theme.componentBackground.g * 0.97 + Theme.accent.g * 0.03,
+            Theme.componentBackground.b * 0.97 + Theme.accent.b * 0.03,
+            Theme.componentBackground.a
+        )
+        border.color: Theme.componentBorder
+        border.width: 1
+
+        Behavior on width {
+            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            id: launcherPanel
+            width: root.implicitWidth
+            height: root.implicitHeight
+            anchors.left: parent.left
+            color: "transparent"
+            border.width: 0
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: Theme.margin
+                spacing: Theme.spacing
+
+                Rectangle {
+                    id: searchBox
+                    width: parent.width
+                    height: 36
+                    radius: Theme.cornerRadius
+                    color: Theme.componentSurface
+
+                    Text {
+                        id: prefixOverlay
+                        visible: !root.appMode
+                        anchors.left: parent.left
+                        anchors.leftMargin: 10
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.activePrefix
+                        color: Theme.accent
+                        font.family: Theme.monoFont
+                        font.pixelSize: Theme.fontSize
+                        font.weight: Font.Bold
+                        z: 2
+                    }
+
+                    TextInput {
+                        id: search
+                        anchors.fill: parent
+                        anchors.leftMargin: 10 + (!root.appMode ? prefixOverlay.implicitWidth : 0)
+                        anchors.rightMargin: root.appMode && !root.hasQuery ? 138 : 64
+                        verticalAlignment: TextInput.AlignVCenter
+                        color: Theme.text
+                        font.family: (root.activeApplet && root.activeApplet.monoInput)
+                            ? Theme.monoFont
+                            : Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        z: 1
+
+                        Keys.onEscapePressed: {
+                            if (!root.appMode && search.text.length > 0) {
+                                search.text = ""
+                            } else if (!root.appMode) {
+                                root.activeApplet = null
+                            } else {
+                                root.visible = false
+                            }
+                        }
+                        Keys.onDownPressed: {
+                            list.incrementCurrentIndex()
+                        }
+                        Keys.onUpPressed: {
+                            list.decrementCurrentIndex()
+                        }
+                        Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Backspace
+                                && !root.appMode
+                                && search.text.length === 0) {
+                                root.activeApplet = null
+                                event.accepted = true
+                                return
+                            }
+                            if (event.modifiers & Qt.ControlModifier) {
+                                if (event.key === Qt.Key_I) {
+                                    root.detailsVisible = !root.detailsVisible
+                                    event.accepted = true
+                                    return
+                                }
+                                const target = root.applets.find(
+                                    a => a.shortcutKeys.indexOf(event.key) >= 0)
+                                if (target) {
+                                    const consumed = root.activeApplet === target
+                                        && target.handleShortcut(event.key)
+                                    if (!consumed)
+                                        root.toggleApplet(target)
+                                    event.accepted = true
+                                }
+                            }
+                        }
+                        Keys.onReturnPressed: {
+                            if (root.activeApplet) {
+                                root.activeApplet.submit()
+                            } else if (root.selectedEntry) {
+                                root.selectedEntry.execute()
+                                root.visible = false
+                            } else {
+                                webApplet.search()
+                            }
+                        }
+
+                        onTextChanged: {
+                            if (root.appMode) {
+                                const match = root.applets.find(
+                                    a => a.prefix.length > 0 && a.prefix === text)
+                                if (match) {
+                                    root.activeApplet = match
+                                    text = ""
+                                    return
+                                }
+                            }
+                            list.currentIndex = 0
+                        }
+                    }
+
+                    Row {
+                        visible: root.appMode && !root.hasQuery
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 4
+
+                        KeyCap {
+                            keyText: "Ctrl"
+                            height: 22
+                            accentColor: root.detailsVisible
+                                ? Theme.accent
+                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.72)
+                        }
+
+                        Text {
+                            text: "+"
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
+                            font.family: Theme.monoFont
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+
+                        KeyCap {
+                            keyText: "I"
+                            height: 22
+                            accentColor: root.detailsVisible
+                                ? Theme.accent
+                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.72)
+                        }
+
+                        Text {
+                            text: "information"
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize - 2
+                        }
+                    }
+
+                    Rectangle {
+                        visible: !root.appMode
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: modeText.implicitWidth + 12
+                        height: 22
+                        radius: Theme.cornerRadius
+                        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.16)
+
+                        Text {
+                            id: modeText
+                            anchors.centerIn: parent
+                            text: root.activeApplet ? root.activeApplet.badge : ""
+                            color: Theme.accent
+                            font.family: Theme.monoFont
+                            font.pixelSize: Theme.fontSize - 2
+                            font.weight: Font.DemiBold
+                        }
+                    }
+
+                    Text {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10 + (!root.appMode ? prefixOverlay.implicitWidth : 0)
+                        anchors.rightMargin: root.appMode && !root.hasQuery ? 138 : 64
+                        verticalAlignment: TextInput.AlignVCenter
+                        text: root.activeApplet
+                            ? root.activeApplet.placeholder
+                            : I18n.t("Rechercher une application...")
+                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.6)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        visible: search.text.length === 0
+                        enabled: false
+                    }
+                }
+
+                ListView {
+                    id: list
+                    width: parent.width
+                    height: Math.max(0, parent.height - searchBox.height - footerRow.height - Theme.spacing * 2)
+                    clip: true
+                    model: root.results
+                    currentIndex: 0
+                    highlightMoveDuration: 80
+
+                    onCountChanged: {
+                        if (currentIndex < 0 && count > 0)
+                            currentIndex = 0
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        spacing: 8
+                        visible: !root.appMode
+                        z: 1
+
+                        Text {
+                            width: parent.width
+                            text: root.activeApplet ? root.activeApplet.message : ""
+                            color: (root.activeApplet && root.activeApplet.emphasized)
+                                ? Theme.text
+                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.78)
+                            font.family: (root.activeApplet && root.activeApplet.monoMessage)
+                                ? Theme.monoFont
+                                : Theme.fontFamily
+                            font.pixelSize: (root.activeApplet && root.activeApplet.emphasized)
+                                ? Theme.fontSize + 10
+                                : Theme.fontSize
+                            font.weight: (root.activeApplet && root.activeApplet.emphasized)
+                                ? Font.Bold
+                                : Font.Normal
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                        }
+
+                        Text {
+                            width: parent.width
+                            visible: root.activeApplet && root.activeApplet.subMessage.length > 0
+                            text: root.activeApplet ? root.activeApplet.subMessage : ""
+                            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.58)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize - 2
+                            horizontalAlignment: Text.AlignHCenter
+                        }
+                    }
+
+                    Text {
+                        anchors.centerIn: parent
+                        width: parent.width - 32
+                        visible: root.appMode && root.hasQuery && root.results.length === 0
+                        text: I18n.t("0 trouvée\nAppuyez sur Entrée pour chercher sur Internet")
+                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.Wrap
+                        z: 1
+                    }
+
+                    delegate: Rectangle {
+                        required property var modelData
+                        required property int index
+                        property bool selected: ListView.isCurrentItem
+
+                        width: list.width
+                        height: 36
+                        radius: Theme.cornerRadius
+                        color: selected
+                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
+                            : "transparent"
+
+                        Row {
+                            anchors.fill: parent
+                            anchors.leftMargin: 10
+                            spacing: 10
+
+                            Image {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 22
+                                height: 22
+                                source: Quickshell.iconPath(
+                                    modelData.icon,
+                                    "application-x-executable"
+                                )
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.name
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize
+                            }
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            hoverEnabled: true
+
+                            onEntered: list.currentIndex = index
+
+                            onClicked: {
+                                list.currentIndex = index
+                                modelData.execute()
+                                root.visible = false
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    id: footerRow
+                    width: parent.width
+                    height: 20
+                    spacing: Theme.spacing / 2
+
+                    Text {
+                        width: Math.max(
+                            0,
+                            parent.width
+                            - (root.appMode ? shortcutHintRow.implicitWidth : 0)
+                            - footerDivider.implicitWidth
+                            - countLabel.implicitWidth - detailsButton.width - desktopFolderButton.width
+                            - parent.spacing * (root.appMode ? 5 : 4)
+                        )
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
+                        text: root.activeApplet
+                            ? root.activeApplet.label
+                            : (root.selectedEntry ? root.selectedEntry.id : "")
+                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.6)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+
+                    Row {
+                        id: shortcutHintRow
+                        height: parent.height
+                        spacing: 8
+                        visible: root.appMode
+
+                        Repeater {
+                            model: root.applets
+
+                            delegate: Row {
+                                required property var modelData
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.prefix
+                                    color: Theme.accent
+                                    font.family: Theme.monoFont
+                                    font.pixelSize: Theme.fontSize - 2
+                                    font.weight: Font.Bold
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.footerHint
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.55)
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                            }
+                        }
+                    }
+
+                    Text {
+                        id: footerDivider
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        text: "|"
+                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.25)
+                        font.family: Theme.monoFont
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+
+                    Text {
+                        id: countLabel
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        text: I18n.t(
+                            root.results.length === 1
+                                ? "{n} application" : "{n} applications",
+                            { n: root.results.length }
+                        )
+                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.6)
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize - 2
+                    }
+
+                    BarButton {
+                        id: detailsButton
+                        width: 20
+                        height: 20
+                        label: "info"
+                        tooltip: root.detailsVisible
+                            ? I18n.t("Masquer les détails (Ctrl+I)")
+                            : I18n.t("Afficher les détails (Ctrl+I)")
+                        highlighted: root.detailsVisible
+                        onClicked: root.detailsVisible = !root.detailsVisible
+                    }
+
+                    BarButton {
+                        id: desktopFolderButton
+                        width: 20
+                        height: 20
+                        label: "folder_open"
+                        tooltip: I18n.t("Ouvrir les lanceurs personnalisés")
+                        onClicked: Quickshell.execDetached([
+                            Theme.openUserAppsScript,
+                            Theme.fileManagerApplication
+                        ])
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            id: detailsPanel
+            visible: root.detailsVisible
+            anchors.left: launcherPanel.right
+            width: root.detailsWidth
+            height: launcherPanel.height
+            color: "transparent"
+            border.width: 0
+
+            MouseArea {
+                anchors.fill: parent
+            }
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: Theme.margin
+                spacing: Theme.spacing
+
+                Row {
+                    id: detailsHeader
+                    width: parent.width
+                    height: 44
+                    spacing: Theme.spacing
+
+                    Image {
+                        width: 32
+                        height: 32
+                        anchors.verticalCenter: parent.verticalCenter
+                        opacity: 0.62
+                        source: root.selectedEntry
+                            ? Quickshell.iconPath(root.selectedEntry.icon, "application-x-executable")
+                            : ""
+                    }
+
+                    Text {
+                        width: parent.width - 32 - parent.spacing
+                        height: parent.height
+                        verticalAlignment: Text.AlignVCenter
+                        text: root.selectedEntry ? root.selectedEntry.name : I18n.t("Aucune application")
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize + 1
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.Wrap
+                        maximumLineCount: 2
+                        elide: Text.ElideRight
+                    }
+                }
+
+                Rectangle {
+                    id: detailsDivider
+                    width: parent.width
+                    height: 1
+                    color: Theme.buttonHover
+                }
+
+                Flickable {
+                    width: parent.width
+                    height: Math.max(
+                        0,
+                        parent.height - detailsHeader.height - detailsDivider.height - Theme.spacing * 2
+                    )
+                    contentHeight: detailsColumn.implicitHeight
+                    clip: true
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    Column {
+                        id: detailsColumn
+                        width: parent.width
+                        spacing: Theme.spacing
+
+                        Repeater {
+                            model: root.selectedEntry && desktopEntryParser.status === Loader.Ready
+                                ? desktopEntryParser.item.detailsFor(root.selectedEntry) : []
+
+                            delegate: Column {
+                                required property var modelData
+                                width: detailsColumn.width
+                                spacing: 2
+
+                                Text {
+                                    width: parent.width
+                                    text: modelData.label
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: modelData.value
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 1
+                                    wrapMode: Text.Wrap
+                                    textFormat: Text.PlainText
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Rectangle {
+            visible: root.detailsVisible
+            anchors {
+                left: launcherPanel.right
+                top: parent.top
+                bottom: parent.bottom
+            }
+            width: 1
+            color: Theme.componentBorder
+        }
+    }
+}

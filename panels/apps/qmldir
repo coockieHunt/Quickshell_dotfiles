@@ -1,0 +1,10 @@
+Launcher 1.0 launcher/Launcher.qml
+Network 1.0 Network.qml
+Calendar 1.0 Calendar.qml
+ClipboardHistory 1.0 ClipboardHistory.qml
+MediaWidget 1.0 MediaWidget.qml
+Weather 1.0 Weather.qml
+WallpaperPicker 1.0 WallpaperPicker.qml
+ConfigEditor 1.0 ConfigEditor.qml
+FloatingSnapOverlay 1.0 FloatingSnapOverlay.qml
+

@@ -1,0 +1,16 @@
+# Editor and operating-system files
+.DS_Store
+*~
+*.swp
+*.swo
+*.bak
+*.orig
+
+# Runtime logs
+*.log
+
+# Local generated configuration
+config/config.jsonc
+
+# Personal custom more menu
+config/CustomMoreMenu.qml

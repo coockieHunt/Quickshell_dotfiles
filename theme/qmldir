@@ -1,0 +1,5 @@
+singleton Theme 1.0 Theme.qml
+singleton I18n 1.0 I18n.qml
+JsoncParser 1.0 JsoncParser.qml
+ThemeValidator 1.0 ThemeValidator.qml
+ConfigValidator 1.0 ConfigValidator.qml

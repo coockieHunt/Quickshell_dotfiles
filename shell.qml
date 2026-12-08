@@ -1,0 +1,73 @@
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import "panels/apps"
+import "panels/controls"
+import "panels/controls/ControlCenter"
+import "panels/desktop"
+import "panels/notifications"
+import "services"
+import "panels/shell"
+import "./theme"
+
+
+Scope {
+    id: root
+    property bool barVisible: true
+    LoadingScreen {}
+    Wallpaper {}
+    DriftBackdrop {}
+    Launcher { id: launcher }
+    WallpaperPicker { id: picker }
+    ClipboardHistory {}
+    ConfigEditor {
+        controller: mainController
+    }
+    PowerMenu { id: powerMenu }
+    Macro { id: macro }
+    Watchers {}
+    Controller {
+        id: mainController
+        performanceControl: bar.performanceSource
+        macroControl: macro
+    }
+    Network {
+        id: networkWindow
+        networkService: mainController.networkService
+    }
+    NotificationController {
+        id: notificationBackend
+    }
+    OSD { deviceInfo: mainController.deviceInfo }
+
+    GlobalShortcut {
+        name: "closeActiveWindow"
+        description: I18n.t("Fermer la fenêtre active")
+        onPressed: {
+            if (!ModalService.modalActive)
+                Hyprland.dispatch("hl.dsp.window.close()")
+        }
+    }
+
+    Bar {
+        id: bar
+        barVisible: root.barVisible && !mainController.panelOpen
+        launcherControl: launcher
+        wallpaperPicker: picker
+        controller: mainController
+        networkWindow: networkWindow
+        notificationController: notificationBackend
+        onHideRequested: root.barVisible = false
+    }
+
+    FloatingSnapOverlay {
+        id: floatingSnapOverlay
+    }
+
+    IpcHandler {
+        target: "bar"
+        function toggle(): void { root.barVisible = !root.barVisible }
+        function show(): void { root.barVisible = true }
+        function hide(): void { root.barVisible = false }
+    }
+}

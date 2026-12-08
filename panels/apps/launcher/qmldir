@@ -1,0 +1,4 @@
+LauncherApplet 1.0 applets/LauncherApplet.qml
+WebApplet 1.0 applets/web/WebApplet.qml
+TermApplet 1.0 applets/term/TermApplet.qml
+CalcApplet 1.0 applets/calc/CalcApplet.qml

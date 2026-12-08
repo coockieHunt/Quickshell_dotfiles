@@ -1,0 +1,178 @@
+{
+    // Defines the main interface colors.
+    "theme": {
+        "preset": "wallpaper",
+        "useWallpaperColors": true,
+        "reduceBackGroundAccent": true,
+        "bg": "#0f1417",
+        "surface": "#1b2023",
+        "text": "#dfe3e7",
+        "accent": "#8ecff2",
+        "textOnAccent": "#003548",
+        "buttonHover": "#262b2e",
+    },
+
+
+    // "focused" = screen where the cursor/active window is
+    // "primary" = main screen, if your compositor exposes it
+    // otherwise, enter an output name, e.g. "DP-1"
+    "display": {
+        "settingsScreen": "focused"
+    },
+
+
+    // Highlights the central island border while the Super key is held.
+    // "var" must match superHighlightVar in ~/.config/hypr/keybinding.lua.
+    "superHighlight": {
+        "enabled": true,
+        "var": "superHeld",
+    },
+
+    // Sets the Hyprland Lua file read by the keyboard shortcuts panel.
+    "macros": {
+        "file": "~/.config/hypr/keybinding.lua"
+    },
+
+    // Defines the sounds played on USB, battery and charger events.
+    "watchers": {
+        "soundDir": "/usr/share/sounds/freedesktop/stereo",
+        "soundExt": "oga",
+        "sounds": {
+            "plug": "power-plug",
+            "unplug": "power-unplug",
+            "batteryLow": "battery-low",
+            "usbAdd": "device-added",
+            "usbRemove": "device-removed",
+        },
+    },
+
+    // Defines global fonts and sizes.
+    "fonts": {
+        "text": "sans-serif",
+        "mono": "monospace",
+        "icons": "Material Symbols Rounded",
+        "brand": "JetBrainsMono Nerd Font",
+        "logo": "\uf303",
+        "textSize": 13,
+        "iconSize": 16,
+    },
+
+    // Sets shared corner and border styles.
+    "ui": {
+        "cornerRadius": 2,
+        "accentBorders": true,
+        "barHeight": 30,
+        "spacing": 8
+    },
+
+    // Chooses the default control panel view.
+    "controlPanel": {
+        "defaultMode": "both",
+    },
+
+    // Sets where desktop notifications are displayed.
+    "notifications": {
+        "position": "top-right",
+        "margin": 16,
+    },
+
+    // Sets the web search URL; {query} is replaced with the encoded search text.
+    "launcher": {
+        "searchUrl": "https://duckduckgo.com/?q={query}",
+        "webPrefix": "?",
+        "termPrefix": ">",
+        "calcPrefix": "="
+    },
+
+    // Sets the weather shown in the bar (Open-Meteo, no API key needed).
+    "weather": {
+        "enabled": true,
+        "latitude": 48.8566,
+        "longitude": 2.3522,
+        "refreshMinutes": 30,
+    },
+
+    // Sets the network managers, terminal, and file-opening applications.
+    "apps": {
+        "wifi": "nm-connection-editor",
+        "bluetooth": "blueman-manager",
+        "terminal": "kitty",
+        "fileManager": "dolphin",
+        "textEditor": "kate",
+    },
+
+    // Sets bar actions. Use "none" to disable a right-click action.
+    "panel": {
+        "wifi": {
+            "rightClick": "toggle",
+        },
+        "bluetooth": {
+            "rightClick": "toggle",
+        },
+    },
+
+    // Sets system statistics refresh intervals, in seconds.
+    "performance": {
+        "statsRefreshSeconds": 3,
+        "processRefreshSeconds": 15,
+        "temperatureRefreshSeconds": 30,
+    },
+
+    // Configures low-battery power behavior and TLP charge limits.
+    "powerProfile": {
+        "batteryFallbackEnabled": true,
+        "batteryFallbackThresholdPercent": 20,
+        "batteryFallbackProfile": "balanced",
+        "reduceBrightnessInEco": true,
+        "tlpChargeModes": {
+            "deplacement": {
+                "start": 0,
+                "stop": 95,
+            },
+            "safe": {
+                "start": 75,
+                "stop": 80,
+            },
+        },
+    },
+
+    // Selects automatic or forced desktop/mobile device mode.
+    "device": {
+        "mode": "auto",
+    },
+
+    // Sets the folder used by the wallpaper picker and wallpaper actions.
+    "wallpaper": {
+        "directory": "~/Pictures/wallpapers",
+    },
+
+    // Defines eco and normal sound and brightness levels.
+    "eco": {
+        "ecoVolume": 30,
+        "ecoBrightness": 30,
+        "normalVolume": 60,
+        "normalBrightness": 100,
+    },
+
+    // Provides labels for wallpaper palette colors.
+    "wallpaperPaletteLabels": {
+        "background": "Fond",
+        "surface": "Surface",
+        "primary": "Primaire",
+        "secondary": "Secondaire",
+        "tertiary": "Tertiaire",
+    },
+
+
+    // Toggles the floating/tiled button in the bar.
+    "floatingWindows": {
+        "toggleFloating": true,
+        "snapOnDrag": true,
+        "snapCorners": false
+    },
+
+    // Workspace settings.
+    "workspaceIndicator": {
+        "showInactive": true
+    }
+}
