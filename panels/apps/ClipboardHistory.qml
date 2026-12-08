@@ -34,7 +34,7 @@ DialogWindow {
 
         entries = []
         copyError = ""
-        historyState = "loading"
+        historyState = "loading clipboard"
         historyProcess.running = true
     }
 
