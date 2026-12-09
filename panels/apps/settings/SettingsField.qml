@@ -111,7 +111,13 @@ Item {
         }
     }
 
-    Component { id: toggleField; ToggleField { path: root.field.path } }
+    Component {
+        id: toggleField
+        ToggleField {
+            path: root.field.path
+            defaultValue: root.field.defaultValue ?? false
+        }
+    }
     Component {
         id: stringField
         StringField {
@@ -131,7 +137,11 @@ Item {
     }
     Component {
         id: numberField
-        NumberField { path: root.field.path; integer: root.field.type === "int" }
+        NumberField {
+            path: root.field.path
+            integer: root.field.type === "int"
+            defaultValue: root.field.defaultValue ?? 0
+        }
     }
     Component {
         id: choiceField

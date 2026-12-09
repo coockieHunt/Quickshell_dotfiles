@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
+import Quickshell.Wayland
 import "panels/apps"
 import "panels/controls"
 import "panels/controls/ControlCenter"
@@ -17,6 +18,19 @@ Scope {
     LoadingScreen {}
     Wallpaper {}
     DriftBackdrop {}
+    LockScreen { id: lockscreen }
+    IdleMonitor {
+        timeout: Theme.autoLockTimeoutMinutes * 60
+        enabled: Theme.autoLockEnabled && !mainController.caffeineEnabled
+        onIsIdleChanged: {
+            if (isIdle && !lockscreen.locked)
+                lockscreen.lock()
+        }
+    }
+    IpcHandler {
+        target: "lockscreen"
+        function lock(): void { lockscreen.lock() }
+    }
     Launcher { id: launcher }
     WallpaperPicker { id: picker }
     ClipboardHistory {}

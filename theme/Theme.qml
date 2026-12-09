@@ -86,6 +86,8 @@ Singleton {
     property string superHighlightVar: "superHeld"
 
     property string settingsScreen: "focused"
+    property bool autoLockEnabled: true
+    property int autoLockTimeoutMinutes: 10
 
     readonly property color componentBackground: root.bg
     readonly property color componentSurface: root.surface
@@ -316,6 +318,16 @@ Singleton {
             typeof display?.settingsScreen === "string"
                 ? display.settingsScreen
                 : "focused"
+        root.autoLockEnabled =
+            typeof watchers?.autoLockEnabled === "boolean"
+                ? watchers.autoLockEnabled
+                : true
+        root.autoLockTimeoutMinutes =
+            Number.isInteger(watchers?.autoLockTimeoutMinutes)
+                && watchers.autoLockTimeoutMinutes >= 1
+                && watchers.autoLockTimeoutMinutes <= 2147483647
+                ? watchers.autoLockTimeoutMinutes
+                : 10
 
         const wasWallpaper = root.useWallpaperColors
         const wasReducedBackgroundAccent = root.reduceBackGroundAccent

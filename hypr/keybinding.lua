@@ -68,7 +68,7 @@ local macros = {
     {
       title = "Session",
       binds = {
-        { desc = "Verrouiller l'écran", keys = "SUPER + L", action = "exec", arg = "hyprlock" },
+        { desc = "Verrouiller l'écran", keys = "SUPER + L", action = "exec", arg = "${QS}lockscreen lock" },
         { desc = "Quitter la session", keys = "SUPER + M", action = "exec", arg = "${scripts}session-exit.sh" },
       },
     },

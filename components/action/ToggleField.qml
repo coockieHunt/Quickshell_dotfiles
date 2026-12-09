@@ -6,7 +6,8 @@ Rectangle {
     id: root
 
     required property string path
-    readonly property bool on: !!ConfigStore.val(path, false)
+    property bool defaultValue: false
+    readonly property bool on: !!ConfigStore.val(path, defaultValue)
 
     width: 44
     height: 24

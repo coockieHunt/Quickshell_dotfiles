@@ -20,7 +20,6 @@
         "settingsScreen": "focused"
     },
 
-
     // Highlights the central island border while the Super key is held.
     // "var" must match superHighlightVar in ~/.config/hypr/keybinding.lua.
     "superHighlight": {
@@ -33,8 +32,10 @@
         "file": "~/.config/hypr/keybinding.lua"
     },
 
-    // Defines the sounds played on USB, battery and charger events.
+    // Defines system sounds and inactivity auto-lock settings.
     "watchers": {
+        "autoLockEnabled": true,
+        "autoLockTimeoutMinutes": 10,
         "soundDir": "/usr/share/sounds/freedesktop/stereo",
         "soundExt": "oga",
         "sounds": {

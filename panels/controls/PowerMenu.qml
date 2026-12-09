@@ -111,7 +111,7 @@ PanelWindow {
                 "command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"
             ])
         } else if (action === "lock") {
-            Quickshell.execDetached(["hyprlock"])
+            Quickshell.execDetached(["qs", "ipc", "call", "lockscreen", "lock"])
         } else if (action === "reboot") {
             Quickshell.execDetached(["systemctl", "reboot"])
         } else {

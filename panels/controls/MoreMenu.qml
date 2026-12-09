@@ -118,7 +118,7 @@ Item {
                 } else if (root.confirmAction === "shutdown") {
                     Quickshell.execDetached(["systemctl", "poweroff"])
                 } else if (root.confirmAction === "lock") {
-                    Quickshell.execDetached(["hyprlock"])
+                    Quickshell.execDetached(["qs", "ipc", "call", "lockscreen", "lock"])
                 }
                 root.confirmAction = ""
                 menuWindow.visible = false

@@ -39,12 +39,15 @@ Les outils ci-dessous ne sont nécessaires que pour les fonctions correspondante
 | Réseau / Bluetooth | `nmcli`, `bluetoothctl` |
 | Audio | `wpctl` |
 | Luminosité | `brightnessctl` |
-| Session et alimentation | `hyprctl`, `hyprlock`, `systemctl`, `systemd-inhibit` |
+| Session et alimentation | `hyprctl`, `systemctl`, `systemd-inhibit` |
 | Notifications et sons système | `notify-send`, `udevadm`, `pw-play` |
 | Informations GPU | `lspci` ; `nvidia-smi` pour NVIDIA |
 | Profils TLP et limites de charge | TLP, `pkexec`, un agent Polkit actif |
 | Couleurs du fond d'écran | Matugen |
 | Historique du presse-papiers | `cliphist`, `wl-clipboard` |
+
+Le verrouillage d'écran et son déclenchement après inactivité sont intégrés à
+Quickshell : `hyprlock` et `hypridle` ne sont pas nécessaires.
 
 Les raccourcis de capture utilisent `grim`, `slurp` (sélection de zone),
 `satty`, `wl-clipboard` et `jq`. Les autres raccourcis par défaut utilisent
@@ -121,6 +124,8 @@ d'Hyprland. Les watchers du presse-papiers nécessitent `cliphist` et
   notifications et commandes d'alimentation.
 - **Centre de contrôle :** Wi-Fi, Bluetooth, audio, luminosité, notifications,
   informations système et performances.
+- **Écran de verrouillage :** lockscreen Quickshell avec authentification PAM,
+  accessible par **Super+L** ; verrouillage automatique après inactivité.
 - **Lanceur :** recherche d'applications et, en option, sur le Web.
   **Super+Espace** ouvre le lanceur Quickshell.
 - **Presse-papiers :** **Super+Maj+V** ouvre l'historique `cliphist` ; choisis
@@ -154,6 +159,10 @@ en applique une autre.
 Le lanceur peut rechercher sur le Web si aucune application ne correspond.
 L'URL de recherche est configurable ; le bouton d'informations affiche les
 détails de l'entrée `.desktop` sélectionnée.
+
+Le verrouillage automatique est activé par défaut après 10 minutes
+d'inactivité. Modifie ou désactive le délai dans **Réglages → Sons →
+Verrouillage automatique**. Le mode **Caféine** suspend aussi ce verrouillage.
 
 L'affichage des numéros d'espaces de travail inactifs et le comportement des
 fenêtres flottantes se règlent dans la configuration. Les fenêtres peuvent

@@ -74,13 +74,24 @@ QtObject {
 
     function validateWatchers(watchers) {
         return !watchers
-            || (isNonEmptyString(watchers.soundDir)
+            || (typeof watchers === "object"
+                && watchers !== null
+                && !Array.isArray(watchers)
+                && isNonEmptyString(watchers.soundDir)
                 && isNonEmptyString(watchers.soundExt)
                 && watchers.sounds
                 && typeof watchers.sounds === "object"
                 && Object.keys(watchers.sounds).every(
                     key => typeof watchers.sounds[key] === "string"
-                ))
+                )
+                && (watchers.autoLockEnabled === undefined
+                    || typeof watchers.autoLockEnabled === "boolean")
+                && (watchers.autoLockTimeoutMinutes === undefined
+                    || intInRange(
+                        watchers.autoLockTimeoutMinutes,
+                        1,
+                        2147483647
+                    )))
     }
 
     function validatePanel(panel) {

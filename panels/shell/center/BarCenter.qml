@@ -161,7 +161,7 @@ BarBlock {
             visible: root.hostBar.controller.caffeineEnabled
             label: "coffee"
             iconColor: Theme.accent
-            tooltip: I18n.t("Mode Caféine\nLa mise en veille est bloquée.\nClic pour désactiver.")
+            tooltip: I18n.t("Mode Caféine\nLa mise en veille et le verrouillage automatique sont suspendus.\nClic pour désactiver.")
             onClicked: root.hostBar.controller.caffeineEnabled = false
         }
 

@@ -189,6 +189,14 @@ QtObject {
             name: I18n.t("Énergie & perf"),
             icon: "bolt",
             sections: [
+                 {
+                    title: I18n.t("Verrouillage automatique"),
+                    description: I18n.t("Verrouiller l’écran après une période d’inactivité détectée par le système."),
+                    fields: [
+                        { path: "watchers.autoLockEnabled", label: I18n.t("Verrouiller après inactivité"), type: "bool", defaultValue: true },
+                        { path: "watchers.autoLockTimeoutMinutes", label: I18n.t("Délai avant verrouillage (min)"), type: "int", defaultValue: 10 }
+                    ]
+                },
                 {
                     title: I18n.t("Batterie faible"),
                     visibleWhen: "@power.!hasDesktop",

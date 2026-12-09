@@ -16,7 +16,7 @@ Singleton {
     readonly property var sectionComments: ({
         theme: "Defines the main interface colors.",
         superHighlight: "Highlights the bar while the Super key is held.",
-        watchers: "Defines sounds triggered by usb/battery/charger events.",
+        watchers: "Defines system sounds and inactivity auto-lock settings.",
         fonts: "Defines global fonts and sizes.",
         ui: "Sets shared corner and border styles.",
         controlPanel: "Chooses the default control panel view.",

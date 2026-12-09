@@ -38,12 +38,15 @@ Tools are needed only for the features that use them:
 | Network / Bluetooth | `nmcli`, `bluetoothctl` |
 | Audio | `wpctl` |
 | Brightness | `brightnessctl` |
-| Session and power actions | `hyprctl`, `hyprlock`, `systemctl`, `systemd-inhibit` |
+| Session and power actions | `hyprctl`, `systemctl`, `systemd-inhibit` |
 | Notifications and event sounds | `notify-send`, `udevadm`, `pw-play` |
 | Performance details | `lspci`; `nvidia-smi` for NVIDIA |
 | TLP profiles and charge limits | TLP, `pkexec`, a running Polkit agent |
 | Wallpaper colors | Matugen |
 | Clipboard history | `cliphist`, `wl-clipboard` |
+
+Screen locking and inactivity-triggered locking are built into Quickshell;
+`hyprlock` and `hypridle` are not required.
 
 Screenshot shortcuts use `grim`, `slurp` (region selection), `satty`,
 `wl-clipboard`, and `jq`. Other default shortcuts use `kitty`, `dolphin`,
@@ -118,6 +121,8 @@ clipboard watchers require `cliphist` and `wl-clipboard`.
   and power controls.
 - **Control Center:** Wi-Fi, Bluetooth, audio, brightness, notifications,
   system information, and performance.
+- **Lock screen:** Quickshell lock screen with PAM authentication, opened by
+  **Super+L**, with automatic locking after inactivity.
 - **Launcher:** searches installed applications and optionally the web.
   **Super+Space** opens the Quickshell launcher.
 - **Clipboard history:** **Super+Shift+V** opens `cliphist` history; select an
@@ -149,6 +154,10 @@ middle-click.
 The launcher can search the web when no application matches. Its search URL is
 configurable; the application information button displays the selected
 `.desktop` entry details.
+
+Automatic locking is enabled by default after 10 minutes of inactivity.
+Change the delay or disable it under **Settings → Sounds → Automatic lock**.
+Caffeine mode also suspends automatic locking.
 
 Inactive workspace numbers and floating-window behavior can be changed in
 the configuration. Floating windows can show snap targets while dragging.
