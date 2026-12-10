@@ -38,15 +38,16 @@ Tools are needed only for the features that use them:
 | Network / Bluetooth | `nmcli`, `bluetoothctl` |
 | Audio | `wpctl` |
 | Brightness | `brightnessctl` |
-| Session and power actions | `hyprctl`, `systemctl`, `systemd-inhibit` |
+| Locking and idle handling | `hypridle`, `hyprctl`, `systemctl`, `systemd-inhibit` |
 | Notifications and event sounds | `notify-send`, `udevadm`, `pw-play` |
 | Performance details | `lspci`; `nvidia-smi` for NVIDIA |
 | TLP profiles and charge limits | TLP, `pkexec`, a running Polkit agent |
 | Wallpaper colors | Matugen |
 | Clipboard history | `cliphist`, `wl-clipboard` |
 
-Screen locking and inactivity-triggered locking are built into Quickshell;
-`hyprlock` and `hypridle` are not required.
+The lock screen and PAM authentication remain provided by Quickshell.
+`hypridle` handles inactivity and honors DBus/systemd inhibitors; `hyprlock` is
+not required.
 
 Screenshot shortcuts use `grim`, `slurp` (region selection), `satty`,
 `wl-clipboard`, and `jq`. Other default shortcuts use `kitty`, `dolphin`,
@@ -74,8 +75,12 @@ file and scripts into your Hyprland config:
 ```sh
 mkdir -p ~/.config/hypr/scripts
 cp hypr/keybinding.lua ~/.config/hypr/
+cp hypr/hypridle.conf ~/.config/hypr/
 cp hypr/scripts/*.sh ~/.config/hypr/scripts/
 ```
+
+Quickshell then updates Hypridle's timeout and enabled state from its settings
+and restarts the service.
 
 Load the bindings from `~/.config/hypr/hyprland.lua`:
 

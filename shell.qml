@@ -23,7 +23,6 @@ Scope {
         lockScreen: lockscreen
         timeout: Theme.autoLockTimeoutMinutes * 60
         autoLockEnabled: Theme.autoLockEnabled
-        caffeineEnabled: mainController.caffeineEnabled
     }
     Launcher { id: launcher }
     WallpaperPicker { id: picker }

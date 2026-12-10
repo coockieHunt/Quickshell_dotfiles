@@ -39,15 +39,14 @@ Les outils ci-dessous ne sont nécessaires que pour les fonctions correspondante
 | Réseau / Bluetooth | `nmcli`, `bluetoothctl` |
 | Audio | `wpctl` |
 | Luminosité | `brightnessctl` |
-| Session et alimentation | `hyprctl`, `systemctl`, `systemd-inhibit` |
+| Verrouillage et veille | `hypridle`, `hyprctl`, `systemctl`, `systemd-inhibit` |
 | Notifications et sons système | `notify-send`, `udevadm`, `pw-play` |
 | Informations GPU | `lspci` ; `nvidia-smi` pour NVIDIA |
 | Profils TLP et limites de charge | TLP, `pkexec`, un agent Polkit actif |
 | Couleurs du fond d'écran | Matugen |
 | Historique du presse-papiers | `cliphist`, `wl-clipboard` |
 
-Le verrouillage d'écran et son déclenchement après inactivité sont intégrés à
-Quickshell : `hyprlock` et `hypridle` ne sont pas nécessaires.
+`hypridle` gère l'inactivité et respecte les inhibiteurs DBus/systemd ; quickshell ne fait que activé et change la config
 
 Les raccourcis de capture utilisent `grim`, `slurp` (sélection de zone),
 `satty`, `wl-clipboard` et `jq`. Les autres raccourcis par défaut utilisent
@@ -76,6 +75,7 @@ fichier et les scripts dans ta configuration Hyprland :
 ```sh
 mkdir -p ~/.config/hypr/scripts
 cp hypr/keybinding.lua ~/.config/hypr/
+cp hypr/hypridle.conf ~/.config/hypr/
 cp hypr/scripts/*.sh ~/.config/hypr/scripts/
 ```
 

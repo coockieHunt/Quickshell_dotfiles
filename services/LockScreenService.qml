@@ -9,52 +9,100 @@ Scope {
     required property var lockScreen
     property int timeout: 600
     property bool autoLockEnabled: true
-    property bool caffeineEnabled: false
-    property bool systemIdleInhibited: true
+    property bool hypridleStarted: false
+    property bool hypridleRestartPending: false
 
-    function updateSystemIdleInhibitors(output) {
-        try {
-            const inhibitors = JSON.parse(output)
-            if (!Array.isArray(inhibitors))
-                throw new Error("Expected an inhibitor list")
-            systemIdleInhibited = inhibitors.some(inhibitor =>
-                typeof inhibitor.what === "string"
-                && inhibitor.what.split(":").includes("idle"))
-        } catch (error) {
-            console.warn("[LockScreenService] Could not parse systemd inhibitors:", error)
+    function configContents() {
+        let listener = ""
+        if (root.autoLockEnabled) {
+            listener = `
+
+listener {
+    timeout = ${root.timeout}
+    on-timeout = qs ipc call lockscreen lock
+}`
         }
+
+        return `general {
+    lock_cmd = qs ipc call lockscreen lock
+    before_sleep_cmd = qs ipc call lockscreen lock
+    after_sleep_cmd = hyprctl dispatch dpms on
+    ignore_dbus_inhibit = false
+    ignore_systemd_inhibit = false
+}${listener}
+`
+    }
+
+    function scheduleConfigUpdate() {
+        configUpdateTimer.restart()
+    }
+
+    function writeHypridleConfig() {
+        const content = configContents()
+        if (hypridleConfig.loaded && hypridleConfig.text() === content) {
+            if (!hypridleStarted) {
+                hypridleStarted = true
+                runHypridle()
+            }
+            return
+        }
+        hypridleConfig.setText(content)
+    }
+
+    function runHypridle() {
+        if (hypridleProcess.running) {
+            hypridleRestartPending = true
+            return
+        }
+        hypridleProcess.running = true
+    }
+
+    onTimeoutChanged: scheduleConfigUpdate()
+    onAutoLockEnabledChanged: scheduleConfigUpdate()
+
+    Timer {
+        id: configUpdateTimer
+        interval: 150
+        onTriggered: root.writeHypridleConfig()
+    }
+
+    FileView {
+        id: hypridleConfig
+        path: Quickshell.env("HOME") + "/.config/hypr/hypridle.conf"
+        watchChanges: false
+
+        onLoaded: root.scheduleConfigUpdate()
+        onLoadFailed: error => {
+            console.warn("[LockScreenService] Could not load hypridle.conf:", error)
+            root.scheduleConfigUpdate()
+        }
+        onSaved: {
+            root.hypridleStarted = true
+            root.runHypridle()
+        }
+        onSaveFailed: error =>
+            console.warn("[LockScreenService] Could not save hypridle.conf:", error)
     }
 
     Process {
-        id: idleInhibitorCheck
-        command: ["systemd-inhibit", "--list", "--no-pager", "--json=short"]
-        running: true
-        stdout: StdioCollector {
-            onStreamFinished: root.updateSystemIdleInhibitors(text)
-        }
+        id: hypridleProcess
+        command: [
+            "systemctl", "--user", "restart", "hypridle.service"
+        ]
         stderr: SplitParser {
-            onRead: line => console.warn("[LockScreenService] systemd-inhibit:", line)
+            onRead: line => console.warn("[LockScreenService] hypridle:", line)
         }
-    }
-
-    Timer {
-        interval: 2000
-        running: true
-        repeat: true
-        onTriggered: {
-            if (!idleInhibitorCheck.running)
-                idleInhibitorCheck.running = true
-        }
-    }
-
-    IdleMonitor {
-        timeout: root.timeout
-        enabled: root.autoLockEnabled
-            && !root.caffeineEnabled
-            && !root.systemIdleInhibited
-        onIsIdleChanged: {
-            if (isIdle && !root.lockScreen.locked)
-                root.lockScreen.lock()
+        onExited: (exitCode) => {
+            if (exitCode !== 0) {
+                root.hypridleStarted = false
+                console.warn("[LockScreenService] Could not manage hypridle:", exitCode)
+            } else {
+                root.hypridleStarted = true
+            }
+            if (root.hypridleRestartPending) {
+                root.hypridleRestartPending = false
+                root.runHypridle()
+            }
         }
     }
 
