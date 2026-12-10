@@ -3,6 +3,7 @@ DeviceService 1.0 DeviceService.qml
 BrightnessService 1.0 BrightnessService.qml
 DesktopEntryParser 1.0 DesktopEntryParser.qml
 KeybindingParser 1.0 KeybindingParser.qml
+LockScreenService 1.0 LockScreenService.qml
 Macro 1.0 Macro.qml
 NetworkService 1.0 NetworkService.qml
 PerformanceService 1.0 PerformanceService.qml
