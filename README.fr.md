@@ -127,7 +127,9 @@ d'Hyprland. Les watchers du presse-papiers nécessitent `cliphist` et
 - **Écran de verrouillage :** lockscreen Quickshell avec authentification PAM,
   accessible par **Super+L** ; verrouillage automatique après inactivité.
 - **Lanceur :** recherche d'applications et, en option, sur le Web.
-  **Super+Espace** ouvre le lanceur Quickshell.
+  **Super+Espace** ouvre le lanceur Quickshell. Le mode emoji s'active avec
+  **Ctrl+E** ou le préfixe défini dans **Réglages → Lanceur** (`:` par défaut) ;
+  les flèches permettent de choisir un emoji et **Entrée** le copie.
 - **Presse-papiers :** **Super+Maj+V** ouvre l'historique `cliphist` ; choisis
   un élément pour le recopier.
 - **Couleurs :** **Super+C** copie la couleur choisie et affiche son aperçu
@@ -158,7 +160,8 @@ en applique une autre.
 
 Le lanceur peut rechercher sur le Web si aucune application ne correspond.
 L'URL de recherche est configurable ; le bouton d'informations affiche les
-détails de l'entrée `.desktop` sélectionnée.
+détails de l'entrée `.desktop` sélectionnée. Le mode emoji filtre les emojis
+par mot-clé et copie l'emoji choisi dans le presse-papiers.
 
 Le verrouillage automatique est activé par défaut après 10 minutes
 d'inactivité. Modifie ou désactive le délai dans **Réglages → Sons →

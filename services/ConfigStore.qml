@@ -20,7 +20,7 @@ Singleton {
         fonts: "Defines global fonts and sizes.",
         ui: "Sets shared corner and border styles.",
         controlPanel: "Chooses the default control panel view.",
-        launcher: "Sets the web search URL and launcher mode prefixes.",
+        launcher: "Sets the web search URL and launcher mode prefixes, including emoji.",
         weather: "Sets the weather shown in the bar (Open-Meteo, no API key needed).",
         apps: "Sets the network managers, terminal, and file-opening applications.",
         panel: "Sets bar actions. Use \"none\" to disable a right-click action.",
@@ -57,14 +57,16 @@ Singleton {
 
         if (path === "launcher.webPrefix"
                 || path === "launcher.termPrefix"
-                || path === "launcher.calcPrefix") {
-            const webPrefix = path === "launcher.webPrefix"
-                ? v : val("launcher.webPrefix", Theme.launcherWebPrefix)
-            const termPrefix = path === "launcher.termPrefix"
-                ? v : val("launcher.termPrefix", Theme.launcherTermPrefix)
-            const calcPrefix = path === "launcher.calcPrefix"
-                ? v : val("launcher.calcPrefix", Theme.launcherCalcPrefix)
-            const prefixes = [webPrefix, termPrefix, calcPrefix]
+                || path === "launcher.calcPrefix"
+                || path === "launcher.emojiPrefix") {
+            const prefixPaths = [
+                { path: "launcher.webPrefix", defaultValue: Theme.launcherWebPrefix },
+                { path: "launcher.termPrefix", defaultValue: Theme.launcherTermPrefix },
+                { path: "launcher.calcPrefix", defaultValue: Theme.launcherCalcPrefix },
+                { path: "launcher.emojiPrefix", defaultValue: Theme.launcherEmojiPrefix }
+            ]
+            const prefixes = prefixPaths.map(prefix =>
+                path === prefix.path ? v : val(prefix.path, prefix.defaultValue))
             if (prefixes.some(prefix =>
                     typeof prefix !== "string" || prefix.length !== 1 || /\s/.test(prefix))
                     || new Set(prefixes).size !== prefixes.length) {

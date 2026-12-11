@@ -118,6 +118,7 @@ Singleton {
     property string launcherWebPrefix: "?"
     property string launcherTermPrefix: ">"
     property string launcherCalcPrefix: "="
+    property string launcherEmojiPrefix: ":"
 
     property var weather: ({
         enabled: true,
@@ -384,6 +385,15 @@ Singleton {
             root.launcherWebPrefix = launcher.webPrefix ?? "?"
             root.launcherTermPrefix = launcher.termPrefix ?? ">"
             root.launcherCalcPrefix = launcher.calcPrefix ?? "="
+            const configuredPrefixes = [
+                root.launcherWebPrefix,
+                root.launcherTermPrefix,
+                root.launcherCalcPrefix
+            ]
+            const emojiPrefixFallback = [":", ";", "~", "^"].find(
+                prefix => !configuredPrefixes.includes(prefix)
+            )
+            root.launcherEmojiPrefix = launcher.emojiPrefix ?? emojiPrefixFallback
         }
 
         root.weather = config.weather || {

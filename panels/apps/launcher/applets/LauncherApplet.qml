@@ -26,4 +26,5 @@ QtObject {
     function submit() {}
 
     function handleShortcut(key) { return false }
+    function handleNavigation(key, columns) { return false }
 }

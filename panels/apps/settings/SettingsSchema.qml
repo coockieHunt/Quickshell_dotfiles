@@ -172,14 +172,16 @@ QtObject {
                 },
                 {
                     title: I18n.t("Préfixes des modes"),
-                    description: I18n.t("Choisis un caractère différent pour chaque mode. Saisis le préfixe dans le lanceur pour activer le mode correspondant."),
+                    description: I18n.t("Choisis un caractère différent pour chaque mode du lanceur. Saisis le préfixe dans le lanceur pour activer le mode correspondant."),
                     fields: [
                         { path: "launcher.webPrefix", label: I18n.t("Recherche web"), type: "string",
                           defaultValue: Theme.launcherWebPrefix, maxLength: 1 },
                         { path: "launcher.termPrefix", label: I18n.t("Terminal"), type: "string",
                           defaultValue: Theme.launcherTermPrefix, maxLength: 1 },
                         { path: "launcher.calcPrefix", label: I18n.t("Calculatrice"), type: "string",
-                          defaultValue: Theme.launcherCalcPrefix, maxLength: 1 }
+                          defaultValue: Theme.launcherCalcPrefix, maxLength: 1 },
+                        { path: "launcher.emojiPrefix", label: I18n.t("Émoji"), type: "string",
+                          defaultValue: Theme.launcherEmojiPrefix, maxLength: 1 }
                     ]
                 }
             ]

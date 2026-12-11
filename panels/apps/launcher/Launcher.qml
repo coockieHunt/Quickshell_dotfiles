@@ -14,7 +14,7 @@ PanelWindow {
     property var activeApplet: null
     readonly property bool appMode: activeApplet === null
 
-    readonly property var applets: [webApplet, termApplet, calcApplet]
+    readonly property var applets: [webApplet, termApplet, calcApplet, emojiApplet]
 
     readonly property string activePrefix: activeApplet ? activeApplet.prefix + " " : ""
 
@@ -93,6 +93,12 @@ PanelWindow {
             ? Theme.launcherCalcPrefix
             : "="
         query: root.effectiveQuery
+        onCloseRequested: root.visible = false
+    }
+
+    EmojiApplet {
+        id: emojiApplet
+        prefix: Theme.launcherEmojiPrefix
         onCloseRequested: root.visible = false
     }
 
@@ -186,10 +192,30 @@ PanelWindow {
                             }
                         }
                         Keys.onDownPressed: {
+                            if (root.activeApplet
+                                && root.activeApplet.handleNavigation(
+                                    Qt.Key_Down,
+                                    Math.max(1, Math.floor(emojiPicker.width / 48))
+                                ))
+                                return
                             list.incrementCurrentIndex()
                         }
                         Keys.onUpPressed: {
+                            if (root.activeApplet
+                                && root.activeApplet.handleNavigation(
+                                    Qt.Key_Up,
+                                    Math.max(1, Math.floor(emojiPicker.width / 48))
+                                ))
+                                return
                             list.decrementCurrentIndex()
+                        }
+                        Keys.onLeftPressed: {
+                            if (root.activeApplet)
+                                root.activeApplet.handleNavigation(Qt.Key_Left, 1)
+                        }
+                        Keys.onRightPressed: {
+                            if (root.activeApplet)
+                                root.activeApplet.handleNavigation(Qt.Key_Right, 1)
                         }
                         Keys.onPressed: function(event) {
                             if (event.key === Qt.Key_Backspace
@@ -318,116 +344,220 @@ PanelWindow {
                     }
                 }
 
-                ListView {
-                    id: list
+                Item {
+                    id: resultsArea
                     width: parent.width
                     height: Math.max(0, parent.height - searchBox.height - footerRow.height - Theme.spacing * 2)
-                    clip: true
-                    model: root.results
-                    currentIndex: 0
-                    highlightMoveDuration: 80
+                    ListView {
+                        id: list
+                        anchors.fill: parent
+                        clip: true
+                        model: root.results
+                        currentIndex: 0
+                        highlightMoveDuration: 80
 
-                    onCountChanged: {
-                        if (currentIndex < 0 && count > 0)
-                            currentIndex = 0
-                    }
-
-                    Column {
-                        anchors.centerIn: parent
-                        width: parent.width - 32
-                        spacing: 8
-                        visible: !root.appMode
-                        z: 1
-
-                        Text {
-                            width: parent.width
-                            text: root.activeApplet ? root.activeApplet.message : ""
-                            color: (root.activeApplet && root.activeApplet.emphasized)
-                                ? Theme.text
-                                : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.78)
-                            font.family: (root.activeApplet && root.activeApplet.monoMessage)
-                                ? Theme.monoFont
-                                : Theme.fontFamily
-                            font.pixelSize: (root.activeApplet && root.activeApplet.emphasized)
-                                ? Theme.fontSize + 10
-                                : Theme.fontSize
-                            font.weight: (root.activeApplet && root.activeApplet.emphasized)
-                                ? Font.Bold
-                                : Font.Normal
-                            horizontalAlignment: Text.AlignHCenter
-                            wrapMode: Text.Wrap
+                        onCountChanged: {
+                            if (currentIndex < 0 && count > 0)
+                                currentIndex = 0
                         }
 
-                        Text {
-                            width: parent.width
-                            visible: root.activeApplet && root.activeApplet.subMessage.length > 0
-                            text: root.activeApplet ? root.activeApplet.subMessage : ""
-                            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.58)
-                            font.family: Theme.fontFamily
-                            font.pixelSize: Theme.fontSize - 2
-                            horizontalAlignment: Text.AlignHCenter
-                        }
-                    }
+                        Column {
+                            anchors.centerIn: parent
+                            width: parent.width - 32
+                            spacing: 8
+                            visible: !root.appMode && root.activeApplet !== emojiApplet
+                            z: 1
 
-                    Text {
-                        anchors.centerIn: parent
-                        width: parent.width - 32
-                        visible: root.appMode && root.hasQuery && root.results.length === 0
-                        text: I18n.t("0 trouvée\nAppuyez sur Entrée pour chercher sur Internet")
-                        color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
-                        font.family: Theme.fontFamily
-                        font.pixelSize: Theme.fontSize
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.Wrap
-                        z: 1
-                    }
-
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
-                        property bool selected: ListView.isCurrentItem
-
-                        width: list.width
-                        height: 36
-                        radius: Theme.cornerRadius
-                        color: selected
-                            ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
-                            : "transparent"
-
-                        Row {
-                            anchors.fill: parent
-                            anchors.leftMargin: 10
-                            spacing: 10
-
-                            Image {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 22
-                                height: 22
-                                source: Quickshell.iconPath(
-                                    modelData.icon,
-                                    "application-x-executable"
-                                )
+                            Text {
+                                width: parent.width
+                                text: root.activeApplet ? root.activeApplet.message : ""
+                                color: (root.activeApplet && root.activeApplet.emphasized)
+                                    ? Theme.text
+                                    : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.78)
+                                font.family: (root.activeApplet && root.activeApplet.monoMessage)
+                                    ? Theme.monoFont
+                                    : Theme.fontFamily
+                                font.pixelSize: (root.activeApplet && root.activeApplet.emphasized)
+                                    ? Theme.fontSize + 10
+                                    : Theme.fontSize
+                                font.weight: (root.activeApplet && root.activeApplet.emphasized)
+                                    ? Font.Bold
+                                    : Font.Normal
+                                horizontalAlignment: Text.AlignHCenter
+                                wrapMode: Text.Wrap
                             }
 
                             Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                text: modelData.name
-                                color: Theme.text
+                                width: parent.width
+                                visible: root.activeApplet && root.activeApplet.subMessage.length > 0
+                                text: root.activeApplet ? root.activeApplet.subMessage : ""
+                                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.58)
                                 font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize
+                                font.pixelSize: Theme.fontSize - 2
+                                horizontalAlignment: Text.AlignHCenter
                             }
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            hoverEnabled: true
+                        Text {
+                            anchors.centerIn: parent
+                            width: parent.width - 32
+                            visible: root.appMode && root.hasQuery && root.results.length === 0
+                            text: I18n.t("0 trouvée\nAppuyez sur Entrée pour chercher sur Internet")
+                            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
+                            font.family: Theme.fontFamily
+                            font.pixelSize: Theme.fontSize
+                            horizontalAlignment: Text.AlignHCenter
+                            wrapMode: Text.Wrap
+                            z: 1
+                        }
 
-                            onEntered: list.currentIndex = index
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
+                            property bool selected: ListView.isCurrentItem
 
-                            onClicked: {
-                                list.currentIndex = index
-                                modelData.execute()
-                                root.visible = false
+                            width: list.width
+                            height: 36
+                            radius: Theme.cornerRadius
+                            color: selected
+                                ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
+                                : "transparent"
+
+                            Row {
+                                anchors.fill: parent
+                                anchors.leftMargin: 10
+                                spacing: 10
+
+                                Image {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    width: 22
+                                    height: 22
+                                    source: Quickshell.iconPath(
+                                        modelData.icon,
+                                        "application-x-executable"
+                                    )
+                                }
+
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: modelData.name
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize
+                                }
+                            }
+
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+
+                                onEntered: list.currentIndex = index
+
+                                onClicked: {
+                                    list.currentIndex = index
+                                    modelData.execute()
+                                    root.visible = false
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
+                        id: emojiPicker
+                        anchors.fill: parent
+                        visible: root.activeApplet === emojiApplet
+                        spacing: Theme.spacing
+                        z: 2
+
+                        Row {
+                            width: parent.width
+                            height: 62
+                            spacing: Theme.spacing
+
+                            Text {
+                                width: 64
+                                height: parent.height
+                                text: emojiApplet.selectedEmoji
+                                    ? emojiApplet.selectedEmoji.emoji
+                                    : ""
+                                color: Theme.text
+                                font.pixelSize: 40
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                            }
+
+                            Column {
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: parent.width - 64 - parent.spacing
+                                spacing: 4
+
+                                Text {
+                                    width: parent.width
+                                    text: I18n.t("Appuie sur Entrée pour copier")
+                                    color: Theme.text
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize
+                                }
+
+                                Text {
+                                    width: parent.width
+                                    text: I18n.t("{n} emojis", {
+                                        n: emojiApplet.filteredEmojis.length
+                                    })
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.58)
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                            }
+                        }
+
+                        Item {
+                            width: parent.width
+                            height: Math.max(0, parent.height - 62 - parent.spacing)
+                            GridView {
+                                id: emojiResultsGrid
+                                anchors.fill: parent
+                                cellWidth: 48
+                                cellHeight: 48
+                                clip: true
+                                model: emojiApplet.filteredEmojis
+                                currentIndex: emojiApplet.selectedIndex
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    required property int index
+                                    width: emojiResultsGrid.cellWidth
+                                    height: emojiResultsGrid.cellHeight
+                                    radius: Theme.cornerRadius
+                                    color: index === emojiApplet.selectedIndex
+                                        ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.18)
+                                        : "transparent"
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData.emoji
+                                        font.pixelSize: 25
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onEntered: emojiApplet.select(index)
+                                        onClicked: {
+                                            emojiApplet.select(index)
+                                            emojiApplet.submit()
+                                        }
+                                    }
+                                }
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: emojiApplet.filteredEmojis.length === 0
+                                text: I18n.t("Aucun emoji trouvé")
+                                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize
                             }
                         }
                     }

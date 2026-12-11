@@ -129,7 +129,9 @@ clipboard watchers require `cliphist` and `wl-clipboard`.
 - **Lock screen:** Quickshell lock screen with PAM authentication, opened by
   **Super+L**, with automatic locking after inactivity.
 - **Launcher:** searches installed applications and optionally the web.
-  **Super+Space** opens the Quickshell launcher.
+  **Super+Space** opens the Quickshell launcher. Open the emoji picker with
+  **Ctrl+E** or the prefix set under **Settings → Launcher** (`:` by default);
+  use the arrow keys to select an emoji and **Enter** to copy it.
 - **Clipboard history:** **Super+Shift+V** opens `cliphist` history; select an
   entry to copy it.
 - **Colors:** **Super+C** copies the selected color and shows its swatch and
@@ -158,7 +160,8 @@ middle-click.
 
 The launcher can search the web when no application matches. Its search URL is
 configurable; the application information button displays the selected
-`.desktop` entry details.
+`.desktop` entry details. The emoji mode filters emojis by keyword and copies
+the selected emoji to the clipboard.
 
 Automatic locking is enabled by default after 10 minutes of inactivity.
 Change the delay or disable it under **Settings → Sounds → Automatic lock**.

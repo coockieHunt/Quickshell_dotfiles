@@ -46,6 +46,13 @@ QtObject {
                 || (typeof prefix === "string"
                     && prefix.length === 1
                     && !/\s/.test(prefix))
+        const prefixes = [
+            launcher?.webPrefix ?? "?",
+            launcher?.termPrefix ?? ">",
+            launcher?.calcPrefix ?? "="
+        ]
+        if (launcher?.emojiPrefix !== undefined)
+            prefixes.push(launcher.emojiPrefix)
 
         return !launcher
             || (isNonEmptyString(launcher.searchUrl)
@@ -53,11 +60,8 @@ QtObject {
                 && validPrefix(launcher.webPrefix)
                 && validPrefix(launcher.termPrefix)
                 && validPrefix(launcher.calcPrefix)
-                && new Set([
-                    launcher.webPrefix ?? "?",
-                    launcher.termPrefix ?? ">",
-                    launcher.calcPrefix ?? "="
-                ]).size === 3)
+                && validPrefix(launcher.emojiPrefix)
+                && new Set(prefixes).size === prefixes.length)
     }
 
     function validateWeather(weather) {
