@@ -53,8 +53,7 @@ QtObject {
                     title: I18n.t("Surbrillance de la touche Super"),
                     description: I18n.t("Met visuellement la barre en évidence tant que la touche Super reste maintenue."),
                     fields: [
-                        { path: "superHighlight.enabled", label: I18n.t("Activée"), type: "bool" },
-                        { path: "superHighlight.var", label: I18n.t("Variable"), type: "string" }
+                        { path: "superHighlight.enabled", label: I18n.t("Activée"), type: "bool" }
                     ]
                 },
                 {
@@ -334,6 +333,13 @@ QtObject {
                         { path: "wallpaperPaletteLabels.primary", label: I18n.t("Primaire"), type: "string" },
                         { path: "wallpaperPaletteLabels.secondary", label: I18n.t("Secondaire"), type: "string" },
                         { path: "wallpaperPaletteLabels.tertiary", label: I18n.t("Tertiaire"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Super Highlight"),
+                    description: I18n.t("Paramètres pour la mise en évidence avancée."),
+                    fields: [
+                        { path: "superHighlight.var", label: I18n.t("Variable"), type: "string" }
                     ]
                 }
             ]
