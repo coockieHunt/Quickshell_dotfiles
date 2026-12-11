@@ -780,13 +780,7 @@ PanelWindow {
                                     field: modelData
                                     onActionTriggered: action => {
                                         if (action === "testNotification") {
-                                            Quickshell.execDetached([
-                                                "notify-send",
-                                                "-a", "Quickshell",
-                                                "-u", "normal",
-                                                I18n.t("Notification de test"),
-                                                I18n.t("Ceci est une notification de test pour vérifier son emplacement.")
-                                            ])
+                                            NotificationService.notify("testNotification")
                                         }
                                     }
                                 }

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import QtQuick
 import "../theme"
+import "."
 
 Singleton {
     id: root
@@ -155,11 +156,7 @@ Singleton {
         status = "Enregistré, appliqué en direct"
         savedLanguage = nextLanguage
         if (nextLanguage !== previousLanguage) {
-            Quickshell.execDetached([
-                "notify-send", "-a", "Quickshell", "-u", "normal",
-                I18n.t("Langue modifiée"),
-                I18n.t("La langue a changé. L’interface va redémarrer.")
-            ])
+            NotificationService.notify("languageChanged")
             languageReloadTimer.start()
         }
     }

@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Services.UPower
 import QtQuick
 import "../theme"
+import "."
 
 
 Scope {
@@ -63,20 +64,16 @@ Scope {
         playerComponent.createObject(root, { event: event, path: path, isFallback: false })
     }
 
-    function notify(title, body, urgency) {
-        Quickshell.execDetached(["notify-send", "-a", I18n.t("Système"), "-u", urgency || "normal", title, body || ""])
-    }
-
     Connections {
         target: UPower
         function onOnBatteryChanged() {
             if (!root.ready) return
             if (UPower.onBattery) {
                 root.playSound("unplug")
-                root.notify(I18n.t("Chargeur débranché"), I18n.t("Sur batterie"))
+                NotificationService.notify("chargerDisconnected")
             } else {
                 root.playSound("plug")
-                root.notify(I18n.t("Chargeur branché"), I18n.t("Système d'alimentation"))
+                NotificationService.notify("chargerConnected")
             }
         }
     }
@@ -88,11 +85,7 @@ Scope {
             if (pct <= 15 && UPower.onBattery && !root.lowWarned) {
                 root.lowWarned = true
                 root.playSound("batteryLow")
-                root.notify(
-                    I18n.t("Batterie faible"),
-                    I18n.t("{pct} % restant", { pct: pct }),
-                    "critical"
-                )
+                NotificationService.notify("batteryLow", { pct: pct })
             } else if (pct > 20) {
                 root.lowWarned = false
             }
@@ -122,12 +115,12 @@ Scope {
                 known[devpath] = n
                 if (root.ready) {
                     root.playSound("usbAdd")
-                    root.notify(I18n.t("USB branché"), n)
+                    NotificationService.notify("usbConnected", { device: n })
                 }
             } else if (action === "remove" && known[devpath] !== undefined) {
                 if (root.ready) {
                     root.playSound("usbRemove")
-                    root.notify(I18n.t("USB débranché"), known[devpath])
+                    NotificationService.notify("usbDisconnected", { device: known[devpath] })
                 }
                 delete known[devpath]
             }

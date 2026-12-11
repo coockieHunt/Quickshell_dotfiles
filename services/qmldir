@@ -10,6 +10,7 @@ PerformanceService 1.0 PerformanceService.qml
 PowerService 1.0 PowerService.qml
 singleton ModalService 1.0 ModalService.qml
 Watchers 1.0 Watchers.qml
+singleton NotificationService 1.0 NotificationService.qml
 WeatherService 1.0 WeatherService.qml
 singleton ConfigStore 1.0 ConfigStore.qml
 ScreenService 1.0 ScreenService.qml

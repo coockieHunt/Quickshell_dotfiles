@@ -77,4 +77,11 @@ Scope {
         function show(): void { root.barVisible = true }
         function hide(): void { root.barVisible = false }
     }
+
+    IpcHandler {
+        target: "notifications"
+        function colorCopied(color: string): void {
+            NotificationService.notify("colorCopied", { color: color })
+        }
+    }
 }

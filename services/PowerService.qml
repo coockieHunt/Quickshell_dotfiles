@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Services.UPower
 import "../theme"
+import "."
 
 Item {
     id: root
@@ -314,14 +315,10 @@ Item {
                 const profileLabel = I18n.t(
                     Theme.batteryFallbackProfile === "eco" ? "Éco" : "Équilibré"
                 )
-                Quickshell.execDetached([
-                    "notify-send",
-                    I18n.t("Profil de batterie modifié"),
-                    I18n.t(
-                        "Batterie à {percentage} % : profil {profile} activé.",
-                        { percentage: percentage, profile: profileLabel }
-                    )
-                ])
+                NotificationService.notify("powerProfileChanged", {
+                    percentage: percentage,
+                    profile: profileLabel
+                })
             } else {
                 console.warn("Battery power profile fallback failed:", exitCode, exitStatus)
                 root.batteryPerformanceFallbackTriggered = false
