@@ -105,7 +105,13 @@ QtObject {
                 && (panel.wifi.rightClick === undefined
                     || ["toggle", "none"].includes(panel.wifi.rightClick))
                 && (panel.bluetooth.rightClick === undefined
-                    || ["toggle", "none"].includes(panel.bluetooth.rightClick)))
+                    || ["toggle", "none"].includes(panel.bluetooth.rightClick))
+                && (panel.sound === undefined
+                    || (panel.sound !== null
+                        && typeof panel.sound === "object"
+                        && !Array.isArray(panel.sound)
+                        && (panel.sound.rightClick === undefined
+                            || ["toggle", "none"].includes(panel.sound.rightClick)))))
     }
 
     function validateNotifications(notifications) {

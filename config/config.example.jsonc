@@ -112,6 +112,9 @@
         "bluetooth": {
             "rightClick": "toggle",
         },
+        "sound": {
+            "rightClick": "toggle",
+        },
     },
 
     // Sets system statistics refresh intervals, in seconds.

@@ -99,10 +99,12 @@ QtObject {
                 },
                 {
                     title: I18n.t("Clic droit dans la barre"),
-                    description: I18n.t("Comportement du clic droit sur les indicateurs Wi-Fi et Bluetooth."),
+                    description: I18n.t("Comportement du clic droit sur les indicateurs Wi-Fi, Bluetooth et son."),
                     fields: [
                         { path: "panel.wifi.rightClick", label: I18n.t("Wi-Fi"), type: "choice", options: ["toggle", "none"] },
-                        { path: "panel.bluetooth.rightClick", label: I18n.t("Bluetooth"), type: "choice", options: ["toggle", "none"] }
+                        { path: "panel.bluetooth.rightClick", label: I18n.t("Bluetooth"), type: "choice", options: ["toggle", "none"] },
+                        { path: "panel.sound.rightClick", label: I18n.t("Son"), type: "choice",
+                          options: ["toggle", "none"], defaultValue: "toggle" }
                     ]
                 },
                 {

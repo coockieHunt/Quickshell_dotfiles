@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 import "../../../components"
 import "../../../components/action"
@@ -84,6 +85,56 @@ BarBlock {
             emptyDetail: I18n.t("Aucun appareil")
             onClicked: root.hostBar.popup(Theme.bluetoothApplication)
             onRightClicked: root.hostBar.controller.toggleBluetooth()
+        }
+
+        Item {
+            width: Theme.buttonSize
+            height: Theme.buttonSize
+
+            BarButton {
+                id: audioButton
+                property bool open: false
+
+                width: parent.width
+                height: Math.min(Theme.barHeight, Theme.buttonSize + 4)
+                anchors.verticalCenter: parent.verticalCenter
+                iconSize: Theme.iconSize + 2
+
+                function deviceName(node) {
+                    return node ? (node.nickname || node.description || node.name)
+                        : I18n.t("Aucun appareil")
+                }
+
+                label: {
+                    const audio = root.hostBar.controller.audio
+                    if (!audio || audio.muted || audio.volume === 0) return "volume_off"
+                    return audio.volume < 0.5 ? "volume_down" : "volume_up"
+                }
+                highlighted: open
+                onClicked: open = !open
+                onRightClicked: {
+                    if (Theme.barSoundRightClick === "toggle")
+                        root.hostBar.controller.toggleSound()
+                }
+
+                PopupTooltip {
+                    anchorItem: audioButton
+                    shown: audioButton.hovered && !audioButton.open
+                    title: I18n.t("Son")
+                    icon: audioButton.label
+                    rows: [
+                        { label: I18n.t("Sortie audio"), value: audioButton.deviceName(Pipewire.defaultAudioSink) },
+                        { label: I18n.t("Microphone"), value: audioButton.deviceName(Pipewire.defaultAudioSource) }
+                    ]
+                }
+
+                AudioTooltip {
+                    anchorItem: audioButton
+                    audioService: root.hostBar.controller.audioService
+                    shown: audioButton.open
+                    onCloseRequested: audioButton.open = false
+                }
+            }
         }
 
         BarSeparator {

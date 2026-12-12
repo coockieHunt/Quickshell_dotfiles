@@ -45,6 +45,16 @@ Item {
         mic.volume = Math.max(0, Math.min(1, value))
     }
 
+    function setOutput(node) {
+        if (node && node.audio && node.isSink && !node.isStream)
+            Pipewire.preferredDefaultAudioSink = node
+    }
+
+    function setInput(node) {
+        if (node && node.audio && !node.isSink && !node.isStream)
+            Pipewire.preferredDefaultAudioSource = node
+    }
+
     PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource] }
 
     Process {

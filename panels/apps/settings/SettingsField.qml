@@ -148,6 +148,7 @@ Item {
         ChoiceField {
             path: root.field.path
             options: root.field.options || []
+            defaultValue: root.field.defaultValue ?? ""
             showInput: root.field.showInput !== false
             wrap: true
         }

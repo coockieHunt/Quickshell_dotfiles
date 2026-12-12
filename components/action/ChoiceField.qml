@@ -7,6 +7,7 @@ Flow {
 
     required property string path
     property var options: []
+    property var defaultValue: ""
     property bool showInput: true
     property bool wrap: false
 
@@ -17,7 +18,7 @@ Flow {
 
         visible: root.showInput
         width: 160
-        value: String(ConfigStore.val(root.path, ""))
+        value: String(ConfigStore.val(root.path, root.defaultValue))
         onEntered: entry => ConfigStore.setVal(root.path, entry)
     }
 
@@ -33,7 +34,7 @@ Flow {
             readonly property string optionLabel:
                 modelData && typeof modelData === "object" ? modelData.label : String(modelData)
             readonly property bool selected:
-                ConfigStore.val(root.path, "") === optionValue
+                ConfigStore.val(root.path, root.defaultValue) === optionValue
 
             width: root.wrap
                 ? Math.min(root.width, chipText.implicitWidth + 24)

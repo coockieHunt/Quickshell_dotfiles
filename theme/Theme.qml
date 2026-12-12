@@ -131,6 +131,7 @@ Singleton {
     property string barWifiRightClick: "toggle"
     property string bluetoothApplication: "blueman-manager"
     property string barBluetoothRightClick: "toggle"
+    property string barSoundRightClick: "toggle"
     property string terminalApplication: "kitty"
     property string fileManagerApplication: "dolphin"
     property string textEditorApplication: "kate"
@@ -308,6 +309,7 @@ Singleton {
         const notifications = config.notifications
         const wifiPanel = panel?.wifi
         const bluetoothPanel = panel?.bluetooth
+        const soundPanel = panel?.sound
         const apps = config.apps
         const launcher = config.launcher
         const watchers = config.watchers
@@ -419,6 +421,7 @@ Singleton {
             apps?.bluetooth || bluetoothPanel?.application || "blueman-manager"
         root.barBluetoothRightClick =
             bluetoothPanel?.rightClick || "toggle"
+        root.barSoundRightClick = soundPanel?.rightClick || "toggle"
 
         root.terminalApplication = apps?.terminal || "kitty"
         root.fileManagerApplication = apps?.fileManager || "dolphin"
