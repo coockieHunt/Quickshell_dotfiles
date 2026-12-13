@@ -65,12 +65,13 @@ Item {
         anchors.topMargin: Theme.margin
         spacing: 8
 
-        Text {
-            anchors.verticalCenter: parent.verticalCenter
-            text: I18n.t("Appuyez sur")
-            color: Qt.rgba(1, 1, 1, 0.8)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize
+        layer.enabled: true
+        layer.effect: MultiEffect {
+            shadowEnabled: true
+            shadowColor: "black"
+            shadowOpacity: 0.7
+            shadowBlur: 0.4
+            shadowVerticalOffset: 2
         }
 
         KeyCap {
@@ -80,7 +81,7 @@ Item {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: I18n.t("pour fermer")
+            text: I18n.t("Fermer")
             color: Qt.rgba(1, 1, 1, 0.8)
             font.family: Theme.fontFamily
             font.pixelSize: Theme.fontSize
