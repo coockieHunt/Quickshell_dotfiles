@@ -52,7 +52,7 @@ Les raccourcis de capture utilisent `grim`, `slurp` (sélection de zone),
 `satty`, `wl-clipboard` et `jq`. Les autres raccourcis par défaut utilisent
 `kitty`, `dolphin`, `hyprpicker`, `playerctl` et `amixer`. Installe uniquement
 ce dont tu as besoin, ou retire les raccourcis correspondants de
-`hypr/keybinding.lua`.
+`integrations/hypr/keybinding.lua`.
 
 La météo vient d'Open-Meteo via Quickshell : une connexion Internet est
 nécessaire, mais pas de `curl`, de compte ni de clé API. Par défaut, les fonds
@@ -74,9 +74,9 @@ fichier et les scripts dans ta configuration Hyprland :
 
 ```sh
 mkdir -p ~/.config/hypr/scripts
-cp hypr/keybinding.lua ~/.config/hypr/
-cp hypr/hypridle.conf ~/.config/hypr/
-cp hypr/scripts/*.sh ~/.config/hypr/scripts/
+cp integrations/hypr/keybinding.lua ~/.config/hypr/
+cp integrations/hypr/hypridle.conf ~/.config/hypr/
+cp integrations/hypr/scripts/*.sh ~/.config/hypr/scripts/
 ```
 
 Charge les raccourcis depuis `~/.config/hypr/hyprland.lua` :
@@ -98,6 +98,19 @@ hyprctl binds -j | jq length
 
 Après une mise à jour du dépôt, recopie le fichier de raccourcis et les scripts
 en fusionnant tes éventuelles modifications personnelles.
+
+### Menu contextuel Dolphin
+
+Pour appliquer une image comme fond d'écran depuis Dolphin, copie le menu de
+service depuis ce répertoire :
+
+```sh
+mkdir -p ~/.local/share/kio/servicemenus
+cp integrations/dolphin/matugen-wallpaper.desktop ~/.local/share/kio/servicemenus/
+```
+
+Le raccourci suppose que le projet se trouve dans `~/.config/quickshell`.
+Sauvegarde tout fichier existant avant de le remplacer.
 
 ### Démarrage automatique
 
@@ -232,7 +245,7 @@ l'éditeur de texte, dans `apps`. Le dossier d'images par défaut est
 
 ## Raccourcis clavier
 
-`hypr/keybinding.lua` est la source de référence : Hyprland enregistre ses
+`integrations/hypr/keybinding.lua` est la source de référence : Hyprland enregistre ses
 raccourcis et Quickshell lit ce même fichier pour afficher le panneau.
 Configure `macros.file` dans `config/config.jsonc` si le fichier se trouve
 ailleurs.
@@ -242,7 +255,7 @@ raccourcis peuvent lancer une commande (`exec`) ou utiliser les actions
 intégrées pour les fenêtres et espaces de travail. Ceux marqués
 `hidden = true` sont enregistrés par Hyprland mais masqués dans le panneau.
 Les commandes longues, comme les captures et la coupure du micro, sont dans
-`hypr/scripts/`.
+`integrations/hypr/scripts/`.
 
 Les raccourcis sont regroupés par sections. Les actions courantes comprennent
 `exec`, `close`, `float`, `pseudo`, `focus`, `layout`, `ws_goto` et `ws_move`.
@@ -361,7 +374,7 @@ batterie et de luminosité disponibles.
 - `services/`, `components/`, `theme/` — logique, composants et configuration
 - `config/` — modèles et configuration personnelle
 - `scripts/` — outils pour les fonds d'écran et l'alimentation
-- `hypr/` — raccourcis Hyprland et scripts associés
+- `integrations/` — configurations Hyprland et menu contextuel Dolphin
 
 ## À propos du projet
 

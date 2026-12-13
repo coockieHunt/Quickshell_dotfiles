@@ -52,7 +52,7 @@ not required.
 Screenshot shortcuts use `grim`, `slurp` (region selection), `satty`,
 `wl-clipboard`, and `jq`. Other default shortcuts use `kitty`, `dolphin`,
 `hyprpicker`, `playerctl`, and `amixer`. Install only what you need, or remove
-the corresponding bindings from `hypr/keybinding.lua`.
+the corresponding bindings from `integrations/hypr/keybinding.lua`.
 
 Weather data comes from Open-Meteo through Quickshell. It needs internet access,
 but no `curl`, account, or API key. Wallpapers are read from
@@ -74,9 +74,9 @@ file and scripts into your Hyprland config:
 
 ```sh
 mkdir -p ~/.config/hypr/scripts
-cp hypr/keybinding.lua ~/.config/hypr/
-cp hypr/hypridle.conf ~/.config/hypr/
-cp hypr/scripts/*.sh ~/.config/hypr/scripts/
+cp integrations/hypr/keybinding.lua ~/.config/hypr/
+cp integrations/hypr/hypridle.conf ~/.config/hypr/
+cp integrations/hypr/scripts/*.sh ~/.config/hypr/scripts/
 ```
 
 Quickshell then updates Hypridle's timeout and enabled state from its settings
@@ -101,6 +101,19 @@ hyprctl binds -j | jq length
 
 When updating the repository, copy the updated keybinding file and scripts
 again, merging any personal changes.
+
+### Dolphin context menu
+
+To apply an image as wallpaper from Dolphin, copy the service menu from this
+directory:
+
+```sh
+mkdir -p ~/.local/share/kio/servicemenus
+cp integrations/dolphin/matugen-wallpaper.desktop ~/.local/share/kio/servicemenus/
+```
+
+The shortcut assumes the project is located at `~/.config/quickshell`. Back up
+any existing file before replacing it.
 
 ### Autostart
 
@@ -229,7 +242,7 @@ The default wallpaper folder is `~/Pictures/wallpapers`.
 
 ## Keyboard shortcuts
 
-`hypr/keybinding.lua` is the source of truth: Hyprland registers its bindings,
+`integrations/hypr/keybinding.lua` is the source of truth: Hyprland registers its bindings,
 and Quickshell reads the same file for the shortcuts panel. Set `macros.file` in
 `config/config.jsonc` if you keep the file somewhere else.
 
@@ -237,7 +250,7 @@ Each visible binding has a description and key combination. Bindings can run a
 command (`exec`) or use built-in window/workspace actions. Entries with
 `hidden = true` still register in Hyprland but do not appear in the panel.
 Longer commands, such as screenshots and microphone toggle, live in
-`hypr/scripts/`.
+`integrations/hypr/scripts/`.
 
 Bindings are grouped into sections. Common actions include `exec`, `close`,
 `float`, `pseudo`, `focus`, `layout`, `ws_goto`, and `ws_move`. Mouse drag and
@@ -354,7 +367,7 @@ interfaces exposed by the device.
 - `services/`, `components/`, `theme/` — shared logic, UI, and configuration
 - `config/` — example and personal configuration
 - `scripts/` — wallpaper and power helpers
-- `hypr/` — Hyprland bindings and their helper scripts
+- `integrations/` — Hyprland configuration and Dolphin context menu
 
 ## About the project
 

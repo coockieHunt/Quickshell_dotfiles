@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+MimeType=image/*;
+Actions=applyQsWallpaper;
+X-KDE-Priority=TopLevel
+
+[Desktop Action applyQsWallpaper]
+Name=Apply wallpaper (Quickshell)
+Name[fr]=Change wallpaper (Quickshell)
+Icon=preferences-desktop-wallpaper
+Exec=sh -c "exec \\"\\$HOME/.config/quickshell/scripts/wallpaper-apply.sh\\" set \\"\\$1\\"" sh %f
