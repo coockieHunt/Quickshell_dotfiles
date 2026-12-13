@@ -13,9 +13,7 @@ matériel peuvent nécessiter des ajustements sur d'autres machines.
 ## Sommaire
 
 - [Installation](#installation)
-- [Fonctionnalités](#fonctionnalités)
 - [Configuration](#configuration)
-- [Raccourcis clavier](#raccourcis-clavier)
 - [Couleurs du fond d'écran](#couleurs-du-fond-décran)
 - [Gestion de l'alimentation](#gestion-de-lalimentation)
 - [Captures d'écran](#captures-décran)
@@ -131,59 +129,6 @@ Vérifie que ce fichier d'autostart est chargé par ta configuration Lua
 d'Hyprland. Les watchers du presse-papiers nécessitent `cliphist` et
 `wl-clipboard`.
 
-## Fonctionnalités
-
-- **Barre :** espaces de travail, horloge, calendrier, météo, médias, batterie,
-  notifications et commandes d'alimentation.
-- **Centre de contrôle :** Wi-Fi, Bluetooth, audio, luminosité, notifications,
-  informations système et performances.
-- **Écran de verrouillage :** lockscreen Quickshell avec authentification PAM,
-  accessible par **Super+L** ; verrouillage automatique après inactivité.
-- **Lanceur :** recherche d'applications et, en option, sur le Web.
-  **Super+Espace** ouvre le lanceur Quickshell. Le mode emoji s'active avec
-  **Ctrl+E** ou le préfixe défini dans **Réglages → Lanceur** (`:` par défaut) ;
-  les flèches permettent de choisir un emoji et **Entrée** le copie.
-- **Presse-papiers :** **Super+Maj+V** ouvre l'historique `cliphist` ; choisis
-  un élément pour le recopier.
-- **Couleurs :** **Super+C** copie la couleur choisie et affiche son aperçu
-  ainsi que son code hexadécimal dans une notification.
-- **Notifications :** les corps prennent en charge le Markdown simple (gras,
-  italique, code, titres et listes). Le HTML, les images et les liens ne sont
-  pas interprétés.
-- **Fonds d'écran :** sélecteur, choix aléatoire, aperçus, suppression et
-  palettes Matugen.
-- **Fenêtres :** bascule flottant/mosaïque et aimantation optionnelle pendant
-  le déplacement.
-- **Autres panneaux :** alimentation, historique des notifications, OSD du
-  volume et de la luminosité, et raccourcis clavier.
-
-Le calendrier et la météo s'ouvrent depuis la barre. La météo affiche les
-conditions actuelles et les prévisions sur cinq jours ; les dernières valeurs
-restent visibles en cas de coupure réseau.
-
-Le calendrier affiche le mois du lundi au dimanche avec les numéros de semaine
-ISO. Utilise les flèches ou la molette pour changer de mois.
-
-Le panneau météo affiche aussi les températures minimales et maximales du jour,
-la température ressentie, l'humidité, le vent et les risques de pluie.
-
-Un clic gauche sur le bouton de fond d'écran ouvre le sélecteur ; un clic droit
-choisit une image au hasard ; le clic du milieu supprime l'image actuelle puis
-en applique une autre.
-
-Le lanceur peut rechercher sur le Web si aucune application ne correspond.
-L'URL de recherche est configurable ; le bouton d'informations affiche les
-détails de l'entrée `.desktop` sélectionnée. Le mode emoji filtre les emojis
-par mot-clé et copie l'emoji choisi dans le presse-papiers.
-
-Le verrouillage automatique est activé par défaut après 10 minutes
-d'inactivité. Modifie ou désactive le délai dans **Réglages → Sons →
-Verrouillage automatique**. Le mode **Caféine** suspend aussi ce verrouillage.
-
-L'affichage des numéros d'espaces de travail inactifs et le comportement des
-fenêtres flottantes se règlent dans la configuration. Les fenêtres peuvent
-afficher des zones d'aimantation pendant leur déplacement.
-
 ## Configuration
 
 Modifie `config/config.jsonc`. Ce fichier personnel, ignoré par Git, est créé
@@ -191,14 +136,10 @@ Modifie `config/config.jsonc`. Ce fichier personnel, ignoré par Git, est créé
 Après une mise à jour, compare-le au fichier d'exemple pour récupérer les
 nouvelles options.
 
-La configuration regroupe les couleurs, polices, coordonnées météo, dossier
-des fonds d'écran, applications, fréquences d'actualisation, affichage des
-espaces de travail, comportement des fenêtres, mode matériel, options
-d'alimentation et chemin du fichier de raccourcis.
-
-Le panneau de réglages permet aussi de modifier la plupart de ces valeurs.
-`device.mode` accepte `auto`, `desktop` ou `mobile` ; choisis un mode
-manuellement si la détection du matériel ne convient pas.
+Le panneau de réglages permet aussi de modifier la plupart des valeurs.
+`wallpaper.directory` accepte un chemin absolu ou commençant par `~/` ;
+le dossier par défaut est `~/Pictures/wallpapers`. `device.mode` accepte
+`auto`, `desktop` ou `mobile`.
 
 Si le menu des réglages est difficile à ouvrir, lance-le depuis un terminal
 pendant que Quickshell fonctionne :
@@ -206,101 +147,6 @@ pendant que Quickshell fonctionne :
 ```sh
 qs ipc call config toggle
 ```
-
-Pour ouvrir le Centre de contrôle et accéder à son panneau de raccourcis :
-
-```sh
-qs ipc call control-panel toggle
-```
-
-Modifie directement les fichiers Hyprland avec Vim :
-
-```sh
-vim ~/.config/hypr/keybinding.lua
-vim ~/.config/hypr/hyprland.lua
-```
-
-### Météo
-
-Règle les coordonnées et la fréquence dans la section `weather` :
-
-```jsonc
-"weather": {
-    "enabled": true,
-    "latitude": 48.8566,
-    "longitude": 2.3522,
-    "refreshMinutes": 30
-}
-```
-
-Par défaut, la position est Paris et l'actualisation a lieu toutes les
-30 minutes. Le panneau affiche l'attribution à Open-Meteo.
-
-### Dossier de fonds d'écran et applications
-
-`wallpaper.directory` accepte un chemin absolu ou un chemin commençant par
-`~/`. Configure les applications, comme le gestionnaire de fichiers et
-l'éditeur de texte, dans `apps`. Le dossier d'images par défaut est
-`~/Pictures/wallpapers`.
-
-## Raccourcis clavier
-
-`integrations/hypr/keybinding.lua` est la source de référence : Hyprland enregistre ses
-raccourcis et Quickshell lit ce même fichier pour afficher le panneau.
-Configure `macros.file` dans `config/config.jsonc` si le fichier se trouve
-ailleurs.
-
-Chaque raccourci visible a une description et une combinaison de touches. Les
-raccourcis peuvent lancer une commande (`exec`) ou utiliser les actions
-intégrées pour les fenêtres et espaces de travail. Ceux marqués
-`hidden = true` sont enregistrés par Hyprland mais masqués dans le panneau.
-Les commandes longues, comme les captures et la coupure du micro, sont dans
-`integrations/hypr/scripts/`.
-
-Les raccourcis sont regroupés par sections. Les actions courantes comprennent
-`exec`, `close`, `float`, `pseudo`, `focus`, `layout`, `ws_goto` et `ws_move`.
-Les actions souris utilisent `drag` et `resize` ; le champ `opts` transmet des
-options à Hyprland, comme `locked`, `repeating` ou `mouse`.
-
-Les variables `${terminal}`, `${fileManager}`, `${QS}` et `${scripts}` sont
-remplacées dans `arg`. Par défaut, elles valent `kitty`, `dolphin`,
-`qs ipc call ` et `~/.config/hypr/scripts/`.
-
-Super+Q ferme la fenêtre active via Quickshell et ne fait rien lorsqu'une
-fenêtre modale Quickshell est ouverte.
-
-Après modification, copie les fichiers à jour dans `~/.config/hypr/`, puis
-recharge Hyprland :
-
-```sh
-luac -p ~/.config/hypr/keybinding.lua
-hyprctl reload
-```
-
-Le panneau relit le fichier à son ouverture et affiche une erreur si le chemin
-configuré est inaccessible.
-
-### Mise en évidence de la touche Super
-
-Cette option colore la bordure centrale de la barre tant que Super est
-maintenue. Active-la dans `config/config.jsonc` :
-
-```jsonc
-"superHighlight": {
-    "enabled": true,
-    "var": "superHeld"
-}
-```
-
-Le nom doit correspondre à `superHighlightVar` dans `keybinding.lua`. Le
-raccourci fourni utilise le keycode `133` pour la touche Super gauche ; utilise
-`wev` pour trouver le code d'autres claviers.
-
-### Historique du presse-papiers
-
-Installe `cliphist` et `wl-clipboard`, puis utilise **Super+Maj+V** pour ouvrir
-le panneau. Recherche ou sélectionne un élément avec les flèches, puis appuie
-sur Entrée ou clique dessus pour le copier. Échap ferme le panneau.
 
 ## Couleurs du fond d'écran
 

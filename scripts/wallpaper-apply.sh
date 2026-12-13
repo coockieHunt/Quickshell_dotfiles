@@ -108,7 +108,7 @@ case "$action" in
         fi
 
         mapfile -d '' wallpapers < <(
-            find "$wallpaper_dir" -maxdepth 1 -type f \
+            find -H "$wallpaper_dir" -maxdepth 1 -type f \
                 \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) \
                 ! -path "$current_wallpaper" -print0
         )
