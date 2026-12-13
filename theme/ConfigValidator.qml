@@ -124,7 +124,9 @@ QtObject {
                         "bottom-left", "bottom-right"
                     ].includes(notifications.position))
                 && (notifications.margin === undefined
-                    || intInRange(notifications.margin, 0, 100)))
+                    || intInRange(notifications.margin, 0, 100))
+                && (notifications.compact_notify === undefined
+                    || typeof notifications.compact_notify === "boolean"))
     }
 
     function validateApps(apps) {

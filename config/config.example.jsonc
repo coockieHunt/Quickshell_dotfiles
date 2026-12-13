@@ -72,10 +72,11 @@
         "defaultMode": "both",
     },
 
-    // Sets where desktop notifications are displayed.
+    // Sets the desktop notification position and appearance.
     "notifications": {
         "position": "top-right",
         "margin": 16,
+        "compact_notify": false
     },
 
     // Sets the web search URL and launcher mode prefixes, including emoji.

@@ -62,6 +62,7 @@ PanelWindow {
                 required property var modelData
                 width: stack.width
                 notification: modelData
+                compact_notify: ConfigStore.val("notifications.compact_notify", Theme.notificationCompact)
             }
         }
     }

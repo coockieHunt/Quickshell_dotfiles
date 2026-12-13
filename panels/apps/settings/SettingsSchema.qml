@@ -138,6 +138,7 @@ QtObject {
                         { path: "notifications.position", label: I18n.t("Emplacement"), type: "notificationPosition", layout: "stacked" },
                         { path: "notifications.margin", label: I18n.t("Distance du bord"), type: "slider",
                           minimumValue: 0, maximumValue: 100, unit: " px" },
+                        { path: "notifications.compact_notify", label: I18n.t("Notifications compactes"), type: "bool" },
                         { type: "button", label: I18n.t("Notification de test"), buttonLabel: I18n.t("Envoyer"),
                           action: "testNotification" }
                     ]

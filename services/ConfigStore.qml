@@ -32,7 +32,7 @@ Singleton {
         wallpaper: "Sets the folder used by the wallpaper picker and wallpaper actions.",
         eco: "Defines eco and normal sound and brightness levels.",
         wallpaperPaletteLabels: "Provides labels for wallpaper palette colors.",
-        notifications: "Sets the desktop notification position."
+        notifications: "Sets the desktop notification position and appearance."
     })
 
     readonly property var sectionOrder: [
@@ -206,6 +206,8 @@ Singleton {
                     root.cfg.notifications.position = "top-right"
                 if (root.cfg.notifications.margin === undefined)
                     root.cfg.notifications.margin = 16
+                if (root.cfg.notifications.compact_notify === undefined)
+                    root.cfg.notifications.compact_notify = false
 
                 const floatingWindows = root.cfg.floatingWindows
                 if (floatingWindows && floatingWindows.toggleFloating === false) {

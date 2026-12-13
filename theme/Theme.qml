@@ -114,6 +114,7 @@ Singleton {
     property bool reduceBrightnessInEco: true
     property string controlPanelDefaultMode: "control"
     property string notificationPosition: "top-right"
+    property bool notificationCompact: false
     property string launcherSearchUrl: "https://duckduckgo.com/?q={query}"
     property string launcherWebPrefix: "?"
     property string launcherTermPrefix: ">"
@@ -381,6 +382,7 @@ Singleton {
                 ? "control"
                 : controlPanel.defaultMode
         root.notificationPosition = notifications?.position || "top-right"
+        root.notificationCompact = notifications?.compact_notify ?? false
 
         if (launcher) {
             root.launcherSearchUrl = launcher.searchUrl
