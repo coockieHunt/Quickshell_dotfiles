@@ -1,0 +1,6 @@
+hl.on("hyprland.start", function()
+    hl.exec_cmd("sh -c 'rm -f ~/.cache/quickshell-theme-colors.json; ~/.config/quickshell/scripts/wallpaper-apply.sh random > /tmp/qs-boot.log 2>&1; exec quickshell'")
+    hl.exec_cmd("systemctl --user start hyprpolkitagent")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+end)

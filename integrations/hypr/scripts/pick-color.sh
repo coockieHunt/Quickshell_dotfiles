@@ -13,4 +13,8 @@ if [[ ! "$color" =~ ^#[[:xdigit:]]{6}$ ]]; then
 fi
 
 printf '%s' "$color" | wl-copy
-qs ipc call notifications colorCopied "$color"
+notify-send \
+    --app-name="Sélecteur de couleur" \
+    --urgency=normal \
+    "Couleur copiée" \
+    "$color"
