@@ -90,6 +90,16 @@ Adjust path in [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profile.sh) 
 - `integrations/` — Hyprland, Dolphin, scripts
 - `screen/` — screenshots
 
+## Screenshots
+
+![Desktop overview](./screen/color.webp)
+
+| Control Center | Launcher | Wallpaper |
+| --- | --- | --- |
+| ![Panel](./screen/panel.webp) | ![Launcher](./screen/app.webp) | ![Wallpaper](./screen/wp.webp) |
+
+More images: [`screen/`](./screen/)
+
 ## Hardware notes
 
 GPU AMD: reads `/sys/class/drm/card*/device/gpu_busy_percent`
