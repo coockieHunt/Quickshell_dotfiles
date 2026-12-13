@@ -137,6 +137,15 @@ Après une mise à jour, compare-le au fichier d'exemple pour récupérer les
 nouvelles options.
 
 Le panneau de réglages permet aussi de modifier la plupart des valeurs.
+Dans **Barre > Style de la barre**, choisis les îlots ou une barre pleine.
+L'option `ui.barStyle` accepte `islands` (par défaut) ou `full`.
+La disposition `ui.barLayout` accepte `expanded` (par défaut, blocs répartis)
+ou `compact` (trois blocs regroupés au centre sur un seul fond), pour les deux styles.
+
+Sous **Barre > Affichage**, sélectionne sur quels écrans afficher la barre :
+`ui.barScreens` accepte `all` (tous, par défaut), `primary` (écran principal)
+ou un nom d'écran comme `DP-1`.
+
 `wallpaper.directory` accepte un chemin absolu ou commençant par `~/` ;
 le dossier par défaut est `~/Pictures/wallpapers`. `device.mode` accepte
 `auto`, `desktop` ou `mobile`.

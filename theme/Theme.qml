@@ -81,6 +81,9 @@ Singleton {
 
     property real cornerRadius: 2
     property bool accentBorders: true
+    property string barStyle: "islands"
+    property string barLayout: "expanded"
+    property string barScreens: "all"
 
     property bool superHighlightEnabled: true
     property string superHighlightVar: "superHeld"
@@ -362,6 +365,9 @@ Singleton {
 
         root.cornerRadius = ui.cornerRadius
         root.accentBorders = ui.accentBorders
+        root.barStyle = ui.barStyle ?? "islands"
+        root.barLayout = ui.barLayout ?? "expanded"
+        root.barScreens = ui.barScreens ?? "all"
 
         root.performanceStatsRefreshSeconds = performance.statsRefreshSeconds
         root.performanceProcessRefreshSeconds = performance.processRefreshSeconds
@@ -550,6 +556,13 @@ Singleton {
             if (root.themeReady && !settleTimer.running)
                 root.splashDone = true
         }
+    }
+
+    function shouldShowBarOn(screen) {
+        const mode = root.barScreens
+        if (mode === "all") return true
+        if (mode === "primary") return screen.x === 0 && screen.y === 0
+        return screen.name === mode
     }
 
     Timer {

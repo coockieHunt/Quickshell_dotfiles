@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import QtQuick
+import "../../components"
 import "../../theme"
 import "../../services"
 import "../notifications"
@@ -61,7 +62,7 @@ Scope {
             property bool calendarOpen: false
             property bool weatherOpen: false
             screen: modelData
-            visible: barRoot.barVisible
+            visible: barRoot.barVisible && Theme.shouldShowBarOn(modelData)
 
             anchors {
                 top: true
@@ -73,17 +74,51 @@ Scope {
             color: "transparent"
             WlrLayershell.namespace: "quickshell-bar"
 
+            Rectangle {
+                anchors.fill: parent
+                anchors.topMargin: -1
+                visible: Theme.barStyle === "full"
+                color: Qt.rgba(Theme.componentBackground.r, Theme.componentBackground.g,
+                               Theme.componentBackground.b, 0.95)
+                border.width: 0.5
+                border.color: Theme.superHighlightEnabled && barRoot.superHeld
+                    ? Theme.accent
+                    : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.1)
+
+                Behavior on border.color {
+                    ColorAnimation { duration: 120 }
+                }
+            }
+
+            BarBlock {
+                x: leftBlock.x
+                width: leftBlock.width + clockBlock.width + rightBlock.width
+                visible: Theme.barLayout === "compact" && Theme.barStyle === "islands"
+                borderColor: clockBlock.borderColor
+
+                Behavior on border.color {
+                    ColorAnimation { duration: 120 }
+                }
+            }
+
             BarLeft {
-                anchors.left: parent.left
+                id: leftBlock
                 anchors.top: parent.top
-                anchors.leftMargin: 5
+                backgroundEnabled: Theme.barLayout !== "compact"
+                x: Theme.barLayout === "compact"
+                    ? (panelWindow.width - width - clockBlock.width - rightBlock.width) / 2
+                    : 5
                 hostBar: barRoot
                 screenName: modelData.name
             }
 
             BarCenter {
                 id: clockBlock
-                anchors.centerIn: parent
+                anchors.verticalCenter: parent.verticalCenter
+                backgroundEnabled: Theme.barLayout !== "compact"
+                x: Theme.barLayout === "compact"
+                    ? leftBlock.x + leftBlock.width
+                    : (panelWindow.width - width) / 2
                 hostBar: barRoot
                 weatherService: weather
                 systemClock: clock
@@ -100,9 +135,11 @@ Scope {
 
             BarRight {
                 id: rightBlock
-                anchors.right: parent.right
                 anchors.top: parent.top
-                anchors.rightMargin: 5
+                backgroundEnabled: Theme.barLayout !== "compact"
+                x: Theme.barLayout === "compact"
+                    ? clockBlock.x + clockBlock.width
+                    : panelWindow.width - width - 5
                 hostBar: barRoot
                 networkWindow: barRoot.networkWindow
                 trayOpen: panelWindow.trayPopupOpen

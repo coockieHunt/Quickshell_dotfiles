@@ -138,8 +138,17 @@ Edit `config/config.jsonc`. It is created from
 Git, so personal changes stay local. After updates, compare your file with the
 example to pick up new options.
 
-The settings panel can also edit most values. Set `wallpaper.directory` to an
-absolute path or one beginning with `~/`; the default is
+The settings panel can also edit most values. Under **Bar > Bar style**, choose
+separate islands or a full-width bar. `ui.barStyle` accepts `islands` (default)
+or `full`.
+For either style, `ui.barLayout` accepts `expanded` (default, spread-out blocks)
+or `compact` (three blocks grouped in the center on one background).
+
+Under **Bar > Display**, choose which screens show the bar:
+`ui.barScreens` accepts `all` (all screens, default), `primary` (main screen),
+or a screen name like `DP-1`.
+
+Set `wallpaper.directory` to an absolute path or one beginning with `~/`; the default is
 `~/Pictures/wallpapers`. `device.mode` accepts `auto`, `desktop`, or `mobile`.
 
 If the settings menu is difficult to open, launch it directly from a terminal

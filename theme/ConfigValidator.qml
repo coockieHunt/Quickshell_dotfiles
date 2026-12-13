@@ -25,6 +25,14 @@ QtObject {
         return ui
             && intInRange(ui.cornerRadius, 0, 8)
             && typeof ui.accentBorders === "boolean"
+            && (ui.barStyle === undefined
+                || ["islands", "full"].includes(ui.barStyle))
+            && (ui.barLayout === undefined
+                || ["expanded", "compact"].includes(ui.barLayout))
+            && (ui.barScreens === undefined
+                || (typeof ui.barScreens === "string"
+                    && (ui.barScreens === "primary" || ui.barScreens === "all"
+                        || /^[A-Za-z0-9\-_.]+$/.test(ui.barScreens))))
     }
 
     function validateDisplay(display) {

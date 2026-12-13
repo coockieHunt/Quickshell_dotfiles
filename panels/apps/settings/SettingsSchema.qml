@@ -78,6 +78,31 @@ QtObject {
             icon: "menu",
             sections: [
                 {
+                    title: I18n.t("Style de la barre"),
+                    description: I18n.t("Choisis une barre continue ou des îlots séparés, puis la disposition des blocs.\nAffichage : sélectionne sur quels écrans afficher la barre :\n- all : tous les écrans.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1."),
+                    fields: [
+                        { path: "ui.barStyle", label: I18n.t("Style"), type: "select",
+                          defaultValue: "islands",
+                          options: [
+                              { label: I18n.t("Îlots"), value: "islands" },
+                              { label: I18n.t("Barre pleine"), value: "full" }
+                          ] },
+                        { path: "ui.barLayout", label: I18n.t("Disposition"), type: "select",
+                          defaultValue: "expanded",
+                          options: [
+                              { label: I18n.t("Étendue"), value: "expanded" },
+                              { label: I18n.t("Compacte"), value: "compact" }
+                          ] },
+                        { path: "ui.barScreens", label: I18n.t("Affichage"), type: "choice",
+                          defaultValue: "all",
+                          options: [
+                              { label: I18n.t("Tous les écrans"), value: "all" },
+                              { label: I18n.t("Écran primaire"), value: "primary" }
+                          ],
+                          showInput: true }
+                    ]
+                },
+                {
                     title: I18n.t("Panneau de contrôle"),
                     description: I18n.t("Disposition affichée à l'ouverture du panneau :\n- Performances : suivi matériel en direct.\n- Contrôle : réglages rapides.\n- Les deux : affichage côte à côte."),
                     fields: [
