@@ -33,6 +33,7 @@ mkdir -p ~/.config/hypr/scripts
 cp integrations/hypr/*.lua ~/.config/hypr/
 cp integrations/hypr/hypridle.conf ~/.config/hypr/
 cp integrations/hypr/scripts/*.sh ~/.config/hypr/scripts/
+chmod +x ~/.config/hypr/scripts/*.sh
 ```
 Charge `hyprland.lua` depuis ton config Hyprland, puis `hyprctl reload`.
 
@@ -40,6 +41,7 @@ Charge `hyprland.lua` depuis ton config Hyprland, puis `hyprctl reload`.
 ```sh
 mkdir -p ~/.local/share/kio/servicemenus
 cp integrations/dolphin/matugen-wallpaper.desktop ~/.local/share/kio/servicemenus/
+chmod 644 ~/.local/share/kio/servicemenus/matugen-wallpaper.desktop
 ```
 
 ## Configuration
