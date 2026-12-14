@@ -3,6 +3,7 @@ import "../../../components/action"
 import "../../../components/info"
 import "../../../services"
 import "../../../theme"
+import "."
 
 Item {
     id: root
@@ -16,10 +17,12 @@ Item {
     property real minRowHeight: 40
 
     readonly property bool stacked: root.field.layout === "stacked"
+    readonly property bool hideLabel: root.field.type === "tabs"
     readonly property bool choice:
         root.field.type === "choice" || root.field.type === "select"
     readonly property bool wideControl:
         root.stacked || root.choice || root.field.type === "slider"
+        || root.field.type === "tabs"
 
     function enabledConditionMatches(condition) {
         if (typeof condition === "string")
@@ -38,10 +41,11 @@ Item {
     height: root.field.type === "separator"
         ? 13
         : root.stacked
-            ? labelText.implicitHeight + controlGap + fieldLoader.implicitHeight
-                + (root.choice ? 0 : 12)
+            ? (root.hideLabel ? 0 : labelText.implicitHeight + controlGap)
+                + fieldLoader.implicitHeight + (root.choice ? 0 : 12)
             : Math.max(minRowHeight, labelText.implicitHeight + 12,
                        root.choice || root.field.type === "slider"
+                           || root.field.type === "color"
                            ? fieldLoader.implicitHeight + 4 : 0)
     opacity: locked ? 0.4 : 1
     enabled: !locked
@@ -63,7 +67,7 @@ Item {
     Text {
         id: labelText
 
-        visible: root.field.type !== "separator"
+        visible: root.field.type !== "separator" && !root.hideLabel
         anchors {
             left: parent.left
             top: root.stacked ? parent.top : undefined
@@ -89,7 +93,9 @@ Item {
         anchors {
             left: parent.left
             right: root.wideControl ? parent.right : undefined
-            top: root.stacked ? labelText.bottom + root.controlGap : undefined
+            top: root.stacked
+                 ? (root.hideLabel ? parent.top : labelText.bottom + root.controlGap)
+                 : undefined
             leftMargin: root.stacked ? 0 : root.labelWidth + root.controlGap
             verticalCenter: root.stacked ? undefined : parent.verticalCenter
         }
@@ -103,6 +109,7 @@ Item {
             case "color": return colorField
             case "choice": return choiceField
             case "select": return selectField
+            case "tabs": return tabsField
             case "slider": return sliderField
             case "notificationPosition": return notificationPositionField
             case "button": return buttonField
@@ -159,6 +166,54 @@ Item {
             path: root.field.path
             options: root.field.options || []
             defaultValue: root.field.defaultValue ?? ""
+        }
+    }
+    Component {
+        id: tabsField
+        Column {
+            id: tabsView
+            width: parent ? parent.width : implicitWidth
+            spacing: 8
+            readonly property var tabs: root.field.tabs || []
+            property int selectedTabIndex: root.field.tabState
+                ? (root.field.tabState.selectedIndex ?? 0) : 0
+
+            TabBar {
+                width: parent.width
+                height: 40
+                tabs: tabsView.tabs.map(tab => ({
+                    label: tab.label,
+                    icon: tab.icon || ""
+                }))
+                selectedIndex: tabsView.selectedTabIndex
+                onSelected: index => {
+                    const selectedTab = tabsView.tabs[index]
+                    if (!selectedTab)
+                        return
+
+                    tabsView.selectedTabIndex = index
+                    if (root.field.tabState)
+                        root.field.tabState.selectedIndex = index
+                    if (selectedTab.onSelect)
+                        ConfigStore.setValues(selectedTab.onSelect)
+                }
+            }
+
+            Repeater {
+                model: {
+                    const selectedTab = tabsView.tabs[tabsView.selectedTabIndex]
+                    return selectedTab ? selectedTab.elements || [] : []
+                }
+
+                delegate: SettingsFieldElement {
+                    required property var modelData
+                    width: tabsView.width
+                    labelWidth: root.labelWidth
+                    controlGap: root.controlGap
+                    field: modelData
+                    onActionTriggered: action => root.actionTriggered(action)
+                }
+            }
         }
     }
     Component {

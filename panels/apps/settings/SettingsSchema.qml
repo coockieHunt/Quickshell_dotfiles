@@ -3,6 +3,32 @@ import "../../../theme"
 
 QtObject {
     property var languageOptions: []
+    property var tabStates: ({})
+
+    function getTabState(key) {
+        if (!tabStates[key])
+            tabStates[key] = { selectedIndex: 0 }
+        return tabStates[key]
+    }
+
+    function colorThemeOption(option) {
+        const colors = Theme.colorPalettes[option.value]
+        const values = {
+            "theme.useWallpaperColors": false,
+            "theme.reduceBackGroundAccent": false
+        }
+        for (const key of Object.keys(colors))
+            values["theme." + key] = colors[key]
+        return {
+            label: option.label,
+            colors: colors,
+            values: values
+        }
+    }
+
+    readonly property var colorThemeOptions: Theme.colorThemeOptions.map(
+        option => colorThemeOption(option)
+    )
 
     readonly property string appVersion: "1.0.0"
     readonly property string repoUrl: "https://github.com/coockieHunt/Quickshell_dotfiles"
@@ -15,22 +41,90 @@ QtObject {
             sections: [
                 {
                     title: I18n.t("Couleurs"),
+                    tabLabel: I18n.t("Couleurs"),
                     description: I18n.t("Choisis une palette prête à l'emploi, les couleurs du fond d'écran ou le mode personnalisé pour régler chaque couleur. Le choix est enregistré dans la configuration."),
                     fields: [
-                        { path: "theme.preset", label: I18n.t("Palette"), type: "select",
-                          options: Theme.presetOptions },
-                        { path: "theme.bg", label: I18n.t("Fond"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { path: "theme.surface", label: I18n.t("Surface"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { path: "theme.text", label: I18n.t("Texte"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { path: "theme.accent", label: I18n.t("Accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { path: "theme.textOnAccent", label: I18n.t("Texte sur accent"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { path: "theme.buttonHover", label: I18n.t("Survol des boutons"), type: "color", enabledWhen: { path: "theme.preset", value: "custom" } },
-                        { type: "separator" },
-                        { path: "theme.reduceBackGroundAccent", label: I18n.t("Réduire l'accent du fond"), type: "bool", enabledWhen: { path: "theme.preset", value: "wallpaper" } }
+                        {
+                            type: "tabs",
+                            label: "",
+                            layout: "stacked",
+                            tabState: getTabState("theme-colors"),
+                            tabs: [
+                                {
+                                    label: I18n.t("Fond d'écran"),
+                                    icon: "wallpaper",
+                                    onSelect: ({
+                                        "theme.useWallpaperColors": true
+                                    }),
+                                    elements: [
+                                        {
+                                            type: "wallpaperPalette",
+                                            preview: true,
+                                            labels: Theme.wallpaperPaletteLabels,
+                                            colors: [
+                                                { key: "background", themeProperty: "bg" },
+                                                { key: "surface", themeProperty: "surface" },
+                                                { key: "primary", themeProperty: "accent" },
+                                                { key: "secondary", themeProperty: "buttonHover" },
+                                                { key: "tertiary", themeProperty: "text" }
+                                            ]
+                                        },
+                                        { type: "separator" },
+                                        {
+                                            type: "bool",
+                                            path: "theme.reduceBackGroundAccent",
+                                            label: I18n.t("Réduire l'accent du fond")
+                                        }
+                                    ]
+                                },
+                                {
+                                    label: I18n.t("Thèmes"),
+                                    icon: "palette",
+                                    onSelect: ({
+                                        "theme.useWallpaperColors": false
+                                    }),
+                                    elements: [
+                                        {
+                                            type: "themeCards",
+                                            options: colorThemeOptions
+                                        }
+                                    ]
+                                },
+                                {
+                                    label: I18n.t("Personnalisé"),
+                                    icon: "tune",
+                                    onSelect: ({
+                                        "theme.useWallpaperColors": false
+                                    }),
+                                    elements: [
+                                        {
+                                            type: "colorGrid",
+                                            columns: 2,
+                                            colors: [
+                                                { path: "theme.bg", label: I18n.t("Fond") },
+                                                { path: "theme.surface", label: I18n.t("Surface") },
+                                                { path: "theme.text", label: I18n.t("Texte") },
+                                                { path: "theme.accent", label: I18n.t("Accent") },
+                                                { path: "theme.textOnAccent", label: I18n.t("Texte sur accent") },
+                                                { path: "theme.buttonHover", label: I18n.t("Survol des boutons") }
+                                            ]
+                                        },
+                                        {
+                                            type: "button",
+                                            alignRight: true,
+                                            buttonLabel: I18n.t("Réinitialiser les couleurs"),
+                                            buttonIcon: "restart_alt",
+                                            action: "resetCustomThemeColors"
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
                     ]
                 },
                 {
                     title: I18n.t("Style"),
+                    tabLabel: I18n.t("Style"),
                     description: I18n.t("Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent."),
                     fields: [
                         { path: "ui.cornerRadius", label: I18n.t("Rayon des coins"), type: "select",
@@ -44,6 +138,7 @@ QtObject {
                 },
                 {
                     title: I18n.t("Écran des fenêtres"),
+                    tabLabel: I18n.t("Écran"),
                     description: I18n.t("Écran sur lequel s'ouvrent les fenêtres de paramètres et du sélecteur de fond d'écran :\n- focused : l'écran actuellement actif dans Hyprland.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1.\nPS : si le nom saisi est introuvable, le premier écran est utilisé."),
                     fields: [
                         { path: "display.settingsScreen", label: I18n.t("Écran (focused, primary ou nom)"), type: "string" }
@@ -51,6 +146,7 @@ QtObject {
                 },
                 {
                     title: I18n.t("Surbrillance de la touche Super"),
+                    tabLabel: I18n.t("Super"),
                     description: I18n.t("Met visuellement la barre en évidence tant que la touche Super reste maintenue."),
                     fields: [
                         { path: "superHighlight.enabled", label: I18n.t("Activée"), type: "bool" }
@@ -58,6 +154,7 @@ QtObject {
                 },
                 {
                     title: I18n.t("Polices et tailles"),
+                    tabLabel: I18n.t("Polices"),
                     description: I18n.t("Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes)."),
                     fields: [
                         { path: "fonts.text", label: I18n.t("Texte"), type: "string" },

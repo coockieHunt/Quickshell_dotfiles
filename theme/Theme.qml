@@ -17,17 +17,21 @@ Singleton {
     property bool useWallpaperColors: true
     property bool reduceBackGroundAccent: false
 
-    readonly property var presetOptions: [
-        { label: I18n.t("Fond d'écran"), value: "wallpaper" },
+    readonly property var colorThemeOptions: [
         { label: "Gruvbox", value: "gruvbox" },
         { label: "Nord", value: "nord" },
         { label: "Dracula", value: "dracula" },
         { label: "Catppuccin Mocha", value: "catppuccin" },
         { label: "Tokyo Night", value: "tokyoNight" },
-        { label: I18n.t("Personnalisé"), value: "custom" }
+        { label: "Solarized Dark", value: "solarizedDark" },
+        { label: "One Dark", value: "oneDark" },
+        { label: "Everforest", value: "everforest" },
+        { label: "Rosé Pine", value: "rosePine" },
+        { label: "Kanagawa", value: "kanagawa" },
+        { label: "Ayu Dark", value: "ayuDark" }
     ]
 
-    readonly property var colorPresets: ({
+    readonly property var colorPalettes: ({
         gruvbox: {
             bg: "#282828",
             surface: "#3c3836",
@@ -67,6 +71,54 @@ Singleton {
             accent: "#7aa2f7",
             textOnAccent: "#1a1b26",
             buttonHover: "#414868"
+        },
+        solarizedDark: {
+            bg: "#002b36",
+            surface: "#073642",
+            text: "#93a1a1",
+            accent: "#268bd2",
+            textOnAccent: "#fdf6e3",
+            buttonHover: "#586e75"
+        },
+        oneDark: {
+            bg: "#282c34",
+            surface: "#21252b",
+            text: "#abb2bf",
+            accent: "#61afef",
+            textOnAccent: "#282c34",
+            buttonHover: "#3e4451"
+        },
+        everforest: {
+            bg: "#2d353b",
+            surface: "#343f44",
+            text: "#d3c6aa",
+            accent: "#a7c080",
+            textOnAccent: "#2d353b",
+            buttonHover: "#3d484d"
+        },
+        rosePine: {
+            bg: "#191724",
+            surface: "#1f1d2e",
+            text: "#e0def4",
+            accent: "#c4a7e7",
+            textOnAccent: "#191724",
+            buttonHover: "#26233a"
+        },
+        kanagawa: {
+            bg: "#1f1f28",
+            surface: "#2a2a37",
+            text: "#dcd7ba",
+            accent: "#7e9cd8",
+            textOnAccent: "#1f1f28",
+            buttonHover: "#363646"
+        },
+        ayuDark: {
+            bg: "#0b0e14",
+            surface: "#11151c",
+            text: "#bfbdb6",
+            accent: "#e6b450",
+            textOnAccent: "#0b0e14",
+            buttonHover: "#1c212b"
         }
     })
 
@@ -216,17 +268,6 @@ Singleton {
         return themeValidator.isValidTheme(theme)
     }
 
-    function themePreset(theme) {
-        const preset = theme.preset
-        if (preset === "wallpaper" || preset === "custom"
-                || (typeof preset === "string" && root.colorPresets[preset]))
-            return preset
-
-        if (preset !== undefined)
-            console.warn("Unknown theme preset:", preset)
-        return theme.useWallpaperColors === false ? "custom" : "wallpaper"
-    }
-
     function applyThemeColors(theme) {
         if (!isValidTheme(theme)) {
             console.warn(
@@ -281,12 +322,11 @@ Singleton {
         return true
     }
 
-    function previewThemeOptions(theme) {
+    function previewTheme(theme) {
         if (!isValidTheme(theme))
             return false
 
-        const preset = root.themePreset(theme)
-        root.useWallpaperColors = preset === "wallpaper"
+        root.useWallpaperColors = theme.useWallpaperColors !== false
         root.reduceBackGroundAccent =
             root.useWallpaperColors
                 && typeof theme.reduceBackGroundAccent === "boolean"
@@ -295,8 +335,6 @@ Singleton {
 
         if (root.useWallpaperColors)
             colorsFile.reload()
-        else if (preset !== "custom")
-            root.applyThemeColors(root.colorPresets[preset])
         else
             root.applyThemeColors(theme)
 
@@ -338,17 +376,14 @@ Singleton {
 
         const wasWallpaper = root.useWallpaperColors
         const wasReducedBackgroundAccent = root.reduceBackGroundAccent
-        const preset = root.themePreset(c)
-        root.useWallpaperColors = preset === "wallpaper"
+        root.useWallpaperColors = c.useWallpaperColors !== false
         root.reduceBackGroundAccent = root.useWallpaperColors
             && typeof c.reduceBackGroundAccent === "boolean"
             ? c.reduceBackGroundAccent
             : false
 
         if (!root.useWallpaperColors) {
-            root.applyThemeColors(
-                preset === "custom" ? c : root.colorPresets[preset]
-            )
+            root.applyThemeColors(c)
 
             if (!root.themeReady) {
                 root.themeReady = true

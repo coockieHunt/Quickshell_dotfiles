@@ -52,7 +52,10 @@ Singleton {
         return (o === undefined || o === null) ? def : o
     }
 
-    function setVal(path, v) {
+    function setVal(path, v, updateThemePreview) {
+        if (updateThemePreview === undefined)
+            updateThemePreview = true
+
         if (val(path, undefined) === v)
             return
 
@@ -76,12 +79,6 @@ Singleton {
             }
         }
 
-        if (path === "theme.preset"
-                && !Theme.presetOptions.some(option => option.value === v)) {
-            console.warn("Unknown theme preset:", v)
-            return
-        }
-
         const parts = path.split(".")
         let o = cfg
         for (let i = 0; i < parts.length - 1; i++) {
@@ -91,45 +88,56 @@ Singleton {
         }
         o[parts[parts.length - 1]] = v
 
-        if (path === "theme.preset") {
-            const theme = root.cfg.theme
-            theme.useWallpaperColors = v === "wallpaper"
-            theme.reduceBackGroundAccent =
-                v === "wallpaper" && theme.reduceBackGroundAccent === true
-
-            const presetColors = Theme.colorPresets[v]
-            if (presetColors) {
-                for (const key of Object.keys(presetColors))
-                    theme[key] = presetColors[key]
-            }
-        }
-
         if (path === "floatingWindows.toggleFloating" && v === false) {
             const floatingWindows = root.cfg.floatingWindows
             floatingWindows.snapOnDrag = false
             floatingWindows.snapCorners = false
         }
 
-        if (path === "theme.useWallpaperColors"
-                && v === false
-                && val("theme.reduceBackGroundAccent", false) === true) {
-            root.cfg.theme.reduceBackGroundAccent = false
-        }
-
         dirty = true
         status = "Modifications non enregistrées"
         rev++
 
-        const isCustomColor = path.startsWith("theme.")
-            && ["bg", "surface", "text", "accent", "textOnAccent", "buttonHover"]
-                .includes(path.slice("theme.".length))
-            && val("theme.preset", "wallpaper") === "custom"
-        if (path === "theme.preset"
-                || path === "theme.useWallpaperColors"
-                || path === "theme.reduceBackGroundAccent"
-                || isCustomColor) {
-            Theme.previewThemeOptions(root.cfg.theme)
+        if (updateThemePreview && path.startsWith("theme."))
+            Theme.previewTheme(root.cfg.theme)
+    }
+
+    function setValues(values) {
+        let themeChanged = false
+        for (const path of Object.keys(values || {})) {
+            if (path.startsWith("theme.")
+                    && val(path, undefined) !== values[path])
+                themeChanged = true
+            setVal(path, values[path], false)
         }
+        if (themeChanged)
+            Theme.previewTheme(root.cfg.theme)
+    }
+
+    function resetCustomThemeColors() {
+        const colors = Theme.colorPalettes.gruvbox
+        if (!root.cfg.theme || typeof root.cfg.theme !== "object")
+            root.cfg.theme = {}
+
+        const theme = root.cfg.theme
+        let changed = theme.useWallpaperColors !== false
+            || theme.reduceBackGroundAccent !== false
+        theme.useWallpaperColors = false
+        theme.reduceBackGroundAccent = false
+
+        for (const key of Object.keys(colors)) {
+            if (theme[key] !== colors[key])
+                changed = true
+            theme[key] = colors[key]
+        }
+
+        if (!changed)
+            return
+
+        dirty = true
+        status = "Modifications non enregistrées"
+        rev++
+        Theme.previewTheme(theme)
     }
 
     function serialize() {
@@ -187,19 +195,6 @@ Singleton {
                 root.cfg = parser.parse(text())
                 root.savedLanguage = root.cfg.ui && root.cfg.ui.language
                     ? root.cfg.ui.language : "en"
-                if (root.cfg.theme) {
-                    const preset = root.cfg.theme.preset
-                    const knownPreset = Theme.presetOptions.some(
-                        option => option.value === preset
-                    )
-                    if (!knownPreset) {
-                        root.cfg.theme.preset =
-                            root.cfg.theme.useWallpaperColors === false
-                            ? "custom" : "wallpaper"
-                    }
-                    if (root.cfg.theme.preset !== "wallpaper")
-                        root.cfg.theme.reduceBackGroundAccent = false
-                }
                 if (!root.cfg.notifications)
                     root.cfg.notifications = {}
                 if (root.cfg.notifications.position === undefined)

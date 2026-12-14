@@ -59,7 +59,9 @@ Item {
                             width: 30
                             height: 18
                             radius: Theme.cornerRadius
-                            color: modelData.color
+                            color: modelData.themeProperty
+                                ? Theme[modelData.themeProperty]
+                                : modelData.color
                             border.width: 1
                             border.color: Qt.rgba(
                                 Theme.text.r,

@@ -1,7 +1,6 @@
 {
     // Defines the main interface colors.
     "theme": {
-        "preset": "wallpaper",
         "useWallpaperColors": true,
         "reduceBackGroundAccent": true,
         "bg": "#0f1417",

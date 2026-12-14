@@ -36,10 +36,14 @@ PanelWindow {
     property var controller: null
 
     property int page: 0
+    property int themeSectionIndex: 0
     readonly property var visibleSections: {
         const desktop = hasDesktop
         return visibleSectionsFor(schema.pages[page], desktop)
     }
+    readonly property var displayedSections: page === 0 && visibleSections.length > 0
+        ? [visibleSections[Math.min(themeSectionIndex, visibleSections.length - 1)]]
+        : visibleSections
     readonly property var visiblePages: {
         const desktop = hasDesktop
         const pages = []
@@ -66,12 +70,14 @@ PanelWindow {
     }
 
     function toggle() {
-        if (!visible) {
-            Hyprland.refreshMonitors()
-            screen = screenService.pickScreen()
+        if (visible) {
+            requestClose()
+            return
         }
 
-        visible = !visible
+        Hyprland.refreshMonitors()
+        screen = screenService.pickScreen()
+        visible = true
     }
 
     function requestSave() {
@@ -106,6 +112,11 @@ PanelWindow {
     function isVisible(item, desktopAvailable) {
         const cond = item ? item.visibleWhen : undefined
         if (!cond)
+            return true
+
+        if (typeof cond === "object" && cond.path)
+            return ConfigStore.val(cond.path, undefined) === cond.value
+        if (typeof cond !== "string")
             return true
 
         if (cond.startsWith("@power.")) {
@@ -671,13 +682,50 @@ PanelWindow {
             }
         }
 
+        Item {
+            id: themeTabsContainer
+
+            visible: win.page === 0 && win.visibleSections.length > 1
+            anchors {
+                left: win.navRight ? parent.left : sidebar.right
+                right: win.navRight ? sidebar.left : parent.right
+                top: header.bottom
+            }
+            height: visible ? 52 : 0
+
+            TabBar {
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    verticalCenter: parent.verticalCenter
+                }
+                width: Math.min(
+                    themeTabsContainer.width - win.s5 * 2,
+                    win.width * 0.6
+                )
+                height: 40
+                tabs: win.visibleSections.length > 0
+                    ? win.visibleSections.map(section => ({
+                        label: section.tabLabel || section.title
+                    }))
+                    : [{ label: "" }]
+                selectedIndex: win.visibleSections.length > 0
+                    ? Math.min(
+                        win.themeSectionIndex,
+                        win.visibleSections.length - 1
+                    )
+                    : 0
+                onSelected: index => win.themeSectionIndex = index
+            }
+        }
+
         Flickable {
             id: flick
 
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
-                top: header.bottom
+                top: themeTabsContainer.visible
+                     ? themeTabsContainer.bottom : header.bottom
                 bottom: footer.top
             }
 
@@ -705,7 +753,7 @@ PanelWindow {
                 spacing: win.s4
 
                 Repeater {
-                    model: win.visibleSections
+                    model: win.displayedSections
 
                     delegate: Rectangle {
                         id: sec
@@ -781,6 +829,8 @@ PanelWindow {
                                     onActionTriggered: action => {
                                         if (action === "testNotification") {
                                             NotificationService.notify("testNotification")
+                                        } else if (action === "resetCustomThemeColors") {
+                                            ConfigStore.resetCustomThemeColors()
                                         }
                                     }
                                 }
