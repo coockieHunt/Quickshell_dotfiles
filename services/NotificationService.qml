@@ -29,6 +29,13 @@ Singleton {
             urgency: "critical"
         },
         {
+            id: "criticalBatteryActionFailed",
+            appName: "Système",
+            title: "Action batterie critique impossible",
+            body: "L’action {action} a échoué. Branche le chargeur et vérifie la configuration du système.",
+            urgency: "critical"
+        },
+        {
             id: "usbConnected",
             appName: "Système",
             title: "USB branché",

@@ -137,6 +137,9 @@
         "batteryFallbackEnabled": true,
         "batteryFallbackThresholdPercent": 20,
         "batteryFallbackProfile": "balanced",
+        "criticalBatteryActionEnabled": true,
+        "criticalBatteryThresholdPercent": 5,
+        "criticalBatteryAction": "hibernate", // "hibernate" or "poweroff"
         "reduceBrightnessInEco": true,
         "tlpChargeModes": {
             "deplacement": {

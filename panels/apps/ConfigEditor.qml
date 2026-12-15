@@ -56,6 +56,7 @@ PanelWindow {
     readonly property int aboutPageIndex: schema.pages.length - 1
 
     property string pendingAction: ""
+    property string pendingExternalLink: ""
     readonly property bool confirming: pendingAction !== ""
 
     readonly property bool hasDesktop: controller ? !!controller.hasDesktop : false
@@ -97,6 +98,20 @@ PanelWindow {
             pendingAction = "close"
         else
             visible = false
+    }
+
+    function openExternalLink(link) {
+        if (!Qt.openUrlExternally(link))
+            console.warn("Opening hibernation documentation failed:", link)
+    }
+
+    function requestOpenLink(link) {
+        pendingExternalLink = link
+        requestClose()
+        if (!confirming) {
+            pendingExternalLink = ""
+            openExternalLink(link)
+        }
     }
 
     function translatedStatus() {
@@ -752,6 +767,12 @@ PanelWindow {
                 bottomPadding: win.s5
                 spacing: win.s4
 
+                WarningMessage {
+                    width: parent.width
+                    visible: !!schema.pages[win.page].warning
+                    message: schema.pages[win.page].warning || ""
+                }
+
                 Repeater {
                     model: win.displayedSections
 
@@ -814,6 +835,14 @@ PanelWindow {
                                     font.family: Theme.fontFamily
                                     font.pixelSize: Theme.fontSize - 1
                                 }
+                            }
+
+                            WarningMessage {
+                                width: parent.width
+                                visible: !!sec.modelData.warning
+                                message: sec.modelData.warning || ""
+                                link: sec.modelData.warningLink || ""
+                                onLinkActivated: link => win.requestOpenLink(link)
                             }
 
                             Repeater {
@@ -1003,10 +1032,18 @@ PanelWindow {
                 } else if (action === "close") {
                     ConfigStore.reload()
                     win.visible = false
+                    if (win.pendingExternalLink !== "") {
+                        const link = win.pendingExternalLink
+                        win.pendingExternalLink = ""
+                        win.openExternalLink(link)
+                    }
                 }
             }
 
-            onCancelled: win.pendingAction = ""
+            onCancelled: {
+                win.pendingAction = ""
+                win.pendingExternalLink = ""
+            }
         }
     }
 }

@@ -28,7 +28,7 @@ Item {
         if (typeof condition === "string")
             return ConfigStore.val(condition, false) === true
         if (condition && typeof condition === "object")
-            return ConfigStore.val(condition.path, undefined) === condition.value
+            return ConfigStore.val(condition.path, condition.defaultValue) === condition.value
         return true
     }
 

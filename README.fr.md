@@ -60,6 +60,9 @@ Clés principales:
 - `watchers.autoSleepEnabled`: active la veille automatique après verrouillage
 - `watchers.autoSleepTimeoutMinutes`: délai après verrouillage (minutes)
 - `watchers.autoSleepAction`: `suspend` ou `hibernate`
+- `powerProfile.criticalBatteryActionEnabled`: action automatique sur batterie critique (activée par défaut en mode mobile)
+- `powerProfile.criticalBatteryThresholdPercent`: seuil de batterie en pourcentage (5 par défaut)
+- `powerProfile.criticalBatteryAction`: `hibernate` (défaut) ou `poweroff` ; l'hibernation doit être configurée sur le système
 
 ```sh
 qs ipc call config toggle  # ouvre le menu depuis terminal

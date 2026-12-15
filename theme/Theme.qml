@@ -130,6 +130,7 @@ Singleton {
     property color textOnAccent: "#282828"
     property color buttonHover: "#504945"
     property color danger: "#fb4934"
+    property color warning: "#fe8019"
 
     property real cornerRadius: 2
     property bool accentBorders: true
@@ -162,6 +163,9 @@ Singleton {
     property bool batteryPerformanceFallbackEnabled: true
     property int batteryPerformanceFallbackThresholdPercent: 20
     property string batteryFallbackProfile: "balanced"
+    property bool criticalBatteryActionEnabled: true
+    property int criticalBatteryThresholdPercent: 5
+    property string criticalBatteryAction: "hibernate"
     property string deviceMode: "auto"
 
     property var tlpChargeModes: ({
@@ -431,6 +435,9 @@ Singleton {
         root.batteryPerformanceFallbackThresholdPercent =
             powerProfile.batteryFallbackThresholdPercent
         root.batteryFallbackProfile = powerProfile.batteryFallbackProfile
+        root.criticalBatteryActionEnabled = powerProfile.criticalBatteryActionEnabled ?? true
+        root.criticalBatteryThresholdPercent = powerProfile.criticalBatteryThresholdPercent ?? 5
+        root.criticalBatteryAction = powerProfile.criticalBatteryAction ?? "hibernate"
         root.tlpChargeModes = powerProfile.tlpChargeModes || root.tlpChargeModes
         root.reduceBrightnessInEco = powerProfile.reduceBrightnessInEco
         root.deviceMode = device?.mode || "auto"

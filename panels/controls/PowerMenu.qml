@@ -234,7 +234,7 @@ PanelWindow {
                                 icon: "logout",
                                 key: "L",
                                 action: "logout",
-                                color: "#fe8019"
+                                color: Theme.warning
                             },
                             {
                                 label: I18n.t("Verrouiller"),

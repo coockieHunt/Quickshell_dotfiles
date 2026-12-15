@@ -22,6 +22,8 @@ Item {
 
     property bool batteryPerformanceFallbackRunning: false
     property bool batteryPerformanceFallbackTriggered: false
+    property bool criticalBatteryActionTriggered: false
+    property string criticalBatterySettings: ""
     property bool batteryEcoBrightnessPending: false
     property bool batteryEcoBrightnessHandled: false
     property bool batteryEcoBrightnessApplied: false
@@ -135,6 +137,38 @@ Item {
         batteryProfileStatus.running = true
     }
 
+    function checkCriticalBattery() {
+        if (Theme.configRevision === 0)
+            return
+        const settings = JSON.stringify([
+            Theme.criticalBatteryActionEnabled,
+            Theme.criticalBatteryThresholdPercent,
+            Theme.criticalBatteryAction
+        ])
+        if (settings !== criticalBatterySettings) {
+            criticalBatterySettings = settings
+            criticalBatteryActionTriggered = false
+        }
+        if (hasDesktop || !Theme.criticalBatteryActionEnabled || !UPower.onBattery) {
+            criticalBatteryActionTriggered = false
+            return
+        }
+        const battery = UPower.displayDevice
+        if (!battery || !battery.ready || !battery.isPresent
+                || !Number.isFinite(battery.percentage)
+                || battery.percentage < 0 || battery.percentage > 1)
+            return
+        if (battery.percentage > Theme.criticalBatteryThresholdPercent / 100) {
+            criticalBatteryActionTriggered = false
+            return
+        }
+        if (criticalBatteryActionTriggered || criticalBatteryProcess.running)
+            return
+        criticalBatteryActionTriggered = true
+        criticalBatteryProcess.command = ["systemctl", Theme.criticalBatteryAction]
+        criticalBatteryProcess.running = true
+    }
+
     function refresh() {
         if (hasDesktop) return
         if (!activePowerProfileStatus.running)
@@ -142,12 +176,15 @@ Item {
         refreshTlpChargeMode()
     }
 
+    Component.onCompleted: checkCriticalBattery()
+
     onEcoModeActiveChanged: checkEcoBrightness()
     onPowerProfileChanged: checkEcoBrightness()
 
     Connections {
         target: UPower
         function onOnBatteryChanged() {
+            root.checkCriticalBattery()
             if (root.hasDesktop) return
             root.checkBatteryPerformanceFallback()
             if (!UPower.onBattery && root.ecoModeActive)
@@ -157,7 +194,12 @@ Item {
 
     Connections {
         target: UPower.displayDevice
-        function onPercentageChanged() { root.checkBatteryPerformanceFallback() }
+        function onPercentageChanged() {
+            root.checkBatteryPerformanceFallback()
+            root.checkCriticalBattery()
+        }
+        function onReadyChanged() { root.checkCriticalBattery() }
+        function onIsPresentChanged() { root.checkCriticalBattery() }
     }
 
     Connections {
@@ -168,6 +210,7 @@ Item {
             else root.checkEcoBrightness()
         }
         function onConfigRevisionChanged() {
+            root.checkCriticalBattery()
             if (root.hasDesktop) return
             root.batteryPerformanceFallbackTriggered = false
             root.batteryEcoBrightnessHandled = false
@@ -200,10 +243,25 @@ Item {
     Connections {
         target: root.deviceInfo
         function onHasDesktopChanged() {
+            root.checkCriticalBattery()
             if (root.hasDesktop)
                 return
             root.checkBatteryPerformanceFallback()
             root.refresh()
+        }
+    }
+
+    Process {
+        id: criticalBatteryProcess
+        stderr: SplitParser { onRead: line => console.warn("Critical battery action:", line) }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.warn("Critical battery action failed:", exitCode, exitStatus)
+                NotificationService.notify("criticalBatteryActionFailed", {
+                    action: I18n.t(criticalBatteryProcess.command[1] === "hibernate"
+                        ? "Hibernation" : "Éteindre")
+                })
+            }
         }
     }
 

@@ -60,6 +60,9 @@ Main options:
 - `watchers.autoSleepEnabled`: enable automatic sleep after locking
 - `watchers.autoSleepTimeoutMinutes`: delay after locking (minutes)
 - `watchers.autoSleepAction`: `suspend` or `hibernate`
+- `powerProfile.criticalBatteryActionEnabled`: enable critical-battery action (enabled by default in mobile mode)
+- `powerProfile.criticalBatteryThresholdPercent`: battery threshold in percent (default: 5)
+- `powerProfile.criticalBatteryAction`: `hibernate` (default) or `poweroff`; hibernation must be configured on the system
 
 ```sh
 qs ipc call config toggle  # open settings from terminal

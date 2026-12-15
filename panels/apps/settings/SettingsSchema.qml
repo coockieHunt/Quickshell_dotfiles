@@ -33,6 +33,8 @@ QtObject {
     readonly property string appVersion: "1.0.0"
     readonly property string repoUrl: "https://github.com/coockieHunt/Quickshell_dotfiles"
     readonly property string authorName: "Jonathan Gleyze (coockieHunt)"
+    readonly property string hibernationWarning: I18n.t("L’hibernation nécessite un espace swap adapté à la mémoire utilisée et une configuration de reprise (resume). Vérifie les prérequis système avant de l’activer.")
+    readonly property string hibernationDocsUrl: "https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Hibernation"
 
     readonly property var pages: [
         {
@@ -326,6 +328,8 @@ QtObject {
                 {
                     title: I18n.t("Veille automatique"),
                     description: I18n.t("Après le verrouillage automatique, lance la mise en veille ou l’hibernation au terme du délai choisi. Si le verrouillage automatique est désactivé, le délai commence à la dernière activité."),
+                    warning: hibernationWarning,
+                    warningLink: hibernationDocsUrl,
                     fields: [
                         { path: "watchers.autoSleepEnabled", label: I18n.t("Activer la veille automatique"), type: "bool", defaultValue: false },
                         { path: "watchers.autoSleepTimeoutMinutes", label: I18n.t("Délai après verrouillage (min)"), type: "int", defaultValue: 10, enabledWhen: "watchers.autoSleepEnabled" },
@@ -335,6 +339,25 @@ QtObject {
                               { label: I18n.t("Hibernation"), value: "hibernate" }
                           ],
                           enabledWhen: "watchers.autoSleepEnabled" }
+                    ]
+                },
+                {
+                    title: I18n.t("Batterie critique"),
+                    visibleWhen: "@power.!hasDesktop",
+                    description: I18n.t("Sur batterie, lance l’action choisie lorsque le niveau atteint le seuil. L’hibernation doit être configurée et prise en charge par le système."),
+                    warning: hibernationWarning,
+                    warningLink: hibernationDocsUrl,
+                    fields: [
+                        { path: "powerProfile.criticalBatteryActionEnabled", label: I18n.t("Action automatique activée"), type: "bool", defaultValue: true },
+                        { path: "powerProfile.criticalBatteryThresholdPercent", label: I18n.t("Seuil critique (%)"), type: "slider",
+                          minimumValue: 1, maximumValue: 100, unit: "%", defaultValue: 5,
+                          enabledWhen: { path: "powerProfile.criticalBatteryActionEnabled", value: true, defaultValue: true } },
+                        { path: "powerProfile.criticalBatteryAction", label: I18n.t("Action"), type: "select", defaultValue: "hibernate",
+                          options: [
+                              { label: I18n.t("Hibernation"), value: "hibernate" },
+                              { label: I18n.t("Éteindre"), value: "poweroff" }
+                          ],
+                          enabledWhen: { path: "powerProfile.criticalBatteryActionEnabled", value: true, defaultValue: true } }
                     ]
                 },
                 {
@@ -443,6 +466,7 @@ QtObject {
         {
             name: I18n.t("Avancé"),
             icon: "settings",
+            warning: I18n.t("Ces réglages avancés peuvent modifier le comportement du système. Vérifie les valeurs avant de les enregistrer."),
             sections: [
                 {
                     title: I18n.t("Mode de l’appareil"),

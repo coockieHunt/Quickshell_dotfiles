@@ -184,6 +184,12 @@ QtObject {
             && typeof pp.batteryFallbackEnabled === "boolean"
             && intInRange(pp.batteryFallbackThresholdPercent, 1, 100)
             && ["eco", "balanced"].includes(pp.batteryFallbackProfile)
+            && (pp.criticalBatteryActionEnabled === undefined
+                || typeof pp.criticalBatteryActionEnabled === "boolean")
+            && (pp.criticalBatteryThresholdPercent === undefined
+                || intInRange(pp.criticalBatteryThresholdPercent, 1, 100))
+            && (pp.criticalBatteryAction === undefined
+                || ["hibernate", "poweroff"].includes(pp.criticalBatteryAction))
             && typeof pp.reduceBrightnessInEco === "boolean"
             && validateChargeModes(modes)
     }
