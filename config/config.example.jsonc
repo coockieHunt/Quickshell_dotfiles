@@ -31,10 +31,13 @@
         "file": "~/.config/hypr/keybinding.lua"
     },
 
-    // Defines system sounds and inactivity auto-lock settings.
+    // Defines system sounds, inactivity locking, and automatic sleep settings.
     "watchers": {
         "autoLockEnabled": true,
-        "autoLockTimeoutMinutes": 10,
+        "autoLockTimeoutMinutes": 20,
+        "autoSleepEnabled": false,
+        "autoSleepTimeoutMinutes": 10,
+        "autoSleepAction": "suspend", // "suspend" or "hibernate"
         "soundDir": "/usr/share/sounds/freedesktop/stereo",
         "soundExt": "oga",
         "sounds": {

@@ -57,6 +57,9 @@ Clés principales:
 - `macros.file`: chemin du fichier keybinding.lua Hyprland
 - `watchers.autoLockEnabled`: active verrouillage à l'inactivité
 - `watchers.autoLockTimeoutMinutes`: délai avant verrouillage
+- `watchers.autoSleepEnabled`: active la veille automatique après verrouillage
+- `watchers.autoSleepTimeoutMinutes`: délai après verrouillage (minutes)
+- `watchers.autoSleepAction`: `suspend` ou `hibernate`
 
 ```sh
 qs ipc call config toggle  # ouvre le menu depuis terminal

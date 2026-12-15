@@ -320,7 +320,21 @@ QtObject {
                     description: I18n.t("Verrouiller l’écran après une période d’inactivité détectée par le système."),
                     fields: [
                         { path: "watchers.autoLockEnabled", label: I18n.t("Verrouiller après inactivité"), type: "bool", defaultValue: true },
-                        { path: "watchers.autoLockTimeoutMinutes", label: I18n.t("Délai avant verrouillage (min)"), type: "int", defaultValue: 10 }
+                        { path: "watchers.autoLockTimeoutMinutes", label: I18n.t("Délai avant verrouillage (min)"), type: "int", defaultValue: 20 }
+                    ]
+                },
+                {
+                    title: I18n.t("Veille automatique"),
+                    description: I18n.t("Après le verrouillage automatique, lance la mise en veille ou l’hibernation au terme du délai choisi. Si le verrouillage automatique est désactivé, le délai commence à la dernière activité."),
+                    fields: [
+                        { path: "watchers.autoSleepEnabled", label: I18n.t("Activer la veille automatique"), type: "bool", defaultValue: false },
+                        { path: "watchers.autoSleepTimeoutMinutes", label: I18n.t("Délai après verrouillage (min)"), type: "int", defaultValue: 10, enabledWhen: "watchers.autoSleepEnabled" },
+                        { path: "watchers.autoSleepAction", label: I18n.t("Action"), type: "select", defaultValue: "suspend",
+                          options: [
+                              { label: I18n.t("Mise en veille"), value: "suspend" },
+                              { label: I18n.t("Hibernation"), value: "hibernate" }
+                          ],
+                          enabledWhen: "watchers.autoSleepEnabled" }
                     ]
                 },
                 {

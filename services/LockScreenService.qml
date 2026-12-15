@@ -7,8 +7,11 @@ Scope {
     id: root
 
     required property var lockScreen
-    property int timeout: 600
+    property int timeout: 1200
     property bool autoLockEnabled: true
+    property bool autoSleepEnabled: false
+    property int sleepTimeout: 600
+    property string sleepAction: "suspend"
     property bool hypridleStarted: false
     property bool hypridleRestartPending: false
 
@@ -23,13 +26,26 @@ listener {
 }`
         }
 
+        let sleepListener = ""
+        if (root.autoSleepEnabled) {
+            const timeout = root.sleepTimeout
+                + (root.autoLockEnabled ? root.timeout : 0)
+            const action = root.sleepAction === "hibernate" ? "hibernate" : "suspend"
+            sleepListener = `
+
+listener {
+    timeout = ${timeout}
+    on-timeout = systemctl ${action}
+}`
+        }
+
         return `general {
     lock_cmd = qs ipc call lockscreen lock
     before_sleep_cmd = qs ipc call lockscreen lock
     after_sleep_cmd = hyprctl dispatch dpms on
     ignore_dbus_inhibit = false
     ignore_systemd_inhibit = false
-}${listener}
+}${listener}${sleepListener}
 `
     }
 
@@ -59,6 +75,9 @@ listener {
 
     onTimeoutChanged: scheduleConfigUpdate()
     onAutoLockEnabledChanged: scheduleConfigUpdate()
+    onAutoSleepEnabledChanged: scheduleConfigUpdate()
+    onSleepTimeoutChanged: scheduleConfigUpdate()
+    onSleepActionChanged: scheduleConfigUpdate()
 
     Timer {
         id: configUpdateTimer

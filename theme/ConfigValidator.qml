@@ -103,7 +103,17 @@ QtObject {
                         watchers.autoLockTimeoutMinutes,
                         1,
                         2147483647
-                    )))
+                    ))
+                && (watchers.autoSleepEnabled === undefined
+                    || typeof watchers.autoSleepEnabled === "boolean")
+                && (watchers.autoSleepTimeoutMinutes === undefined
+                    || intInRange(
+                        watchers.autoSleepTimeoutMinutes,
+                        1,
+                        2147483647
+                    ))
+                && (watchers.autoSleepAction === undefined
+                    || ["suspend", "hibernate"].includes(watchers.autoSleepAction)))
     }
 
     function validatePanel(panel) {

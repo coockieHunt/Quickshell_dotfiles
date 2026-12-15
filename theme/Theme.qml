@@ -142,7 +142,10 @@ Singleton {
 
     property string settingsScreen: "focused"
     property bool autoLockEnabled: true
-    property int autoLockTimeoutMinutes: 10
+    property int autoLockTimeoutMinutes: 20
+    property bool autoSleepEnabled: false
+    property int autoSleepTimeoutMinutes: 10
+    property string autoSleepAction: "suspend"
 
     readonly property color componentBackground: root.bg
     readonly property color componentSurface: root.surface
@@ -372,7 +375,21 @@ Singleton {
                 && watchers.autoLockTimeoutMinutes >= 1
                 && watchers.autoLockTimeoutMinutes <= 2147483647
                 ? watchers.autoLockTimeoutMinutes
+                : 20
+        root.autoSleepEnabled =
+            typeof watchers?.autoSleepEnabled === "boolean"
+                ? watchers.autoSleepEnabled
+                : false
+        root.autoSleepTimeoutMinutes =
+            Number.isInteger(watchers?.autoSleepTimeoutMinutes)
+                && watchers.autoSleepTimeoutMinutes >= 1
+                && watchers.autoSleepTimeoutMinutes <= 2147483647
+                ? watchers.autoSleepTimeoutMinutes
                 : 10
+        root.autoSleepAction =
+            ["suspend", "hibernate"].includes(watchers?.autoSleepAction)
+                ? watchers.autoSleepAction
+                : "suspend"
 
         const wasWallpaper = root.useWallpaperColors
         const wasReducedBackgroundAccent = root.reduceBackGroundAccent

@@ -23,6 +23,9 @@ Scope {
         lockScreen: lockscreen
         timeout: Theme.autoLockTimeoutMinutes * 60
         autoLockEnabled: Theme.autoLockEnabled
+        autoSleepEnabled: Theme.autoSleepEnabled
+        sleepTimeout: Theme.autoSleepTimeoutMinutes * 60
+        sleepAction: Theme.autoSleepAction
     }
     Launcher { id: launcher }
     WallpaperPicker { id: picker }

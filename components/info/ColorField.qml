@@ -61,6 +61,17 @@ Row {
         updateDraftFromSpectrum()
     }
 
+    // Enregistre la couleur choisie et ferme le popup (bouton Appliquer ou Entrée)
+    function applyDraft() {
+        if (!colorPicker.opened)
+            return
+        const selected = normalize(draftHex)
+        if (selected === "")
+            return
+        ConfigStore.setVal(path, selected)
+        colorPicker.close()
+    }
+
     spacing: 8
 
     Rectangle {
@@ -107,14 +118,28 @@ Row {
 
     Popup {
         id: colorPicker
-        parent: root
-        x: (root.width - width) / 2
-        y: root.height + 8
-        width: 340
-        padding: 20
+
+        // Ancré à la fenêtre (et non au Row) pour ne jamais sortir de l'écran
+        parent: Overlay.overlay
+        readonly property real winW: parent ? parent.width : 400
+        readonly property real winH: parent ? parent.height : 600
+
         modal: true
         focus: true
+        padding: 20
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+        width: Math.min(340, winW - 24)
+        height: Math.min(implicitHeight, winH - 24)
+        x: Math.round((winW - width) / 2)
+        y: Math.round((winH - height) / 2)
+
+        // Entrée / Entrée du pavé numérique = Appliquer
+        Shortcut {
+            sequences: ["Return", "Enter"]
+            enabled: colorPicker.opened
+            onActivated: root.applyDraft()
+        }
 
         background: Rectangle {
             radius: Theme.cornerRadius
@@ -123,172 +148,187 @@ Row {
             border.color: Theme.componentBorder
         }
 
-        contentItem: Column {
-            spacing: 14
+        contentItem: Flickable {
+            id: flick
+            clip: true
+            implicitHeight: content.implicitHeight
+            contentWidth: width
+            contentHeight: content.implicitHeight
+            boundsBehavior: Flickable.StopAtBounds
 
-            Text {
-                text: I18n.t("Choisir une couleur")
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSize + 4
-                font.weight: Font.DemiBold
+            ScrollBar.vertical: ScrollBar {
+                policy: flick.contentHeight > flick.height
+                        ? ScrollBar.AlwaysOn : ScrollBar.AlwaysOff
             }
 
-            Rectangle {
-                width: parent.width
-                height: 20
-                radius: Theme.cornerRadius
+            Column {
+                id: content
+                width: flick.width
+                spacing: 14
 
-                gradient: Gradient {
-                    orientation: Gradient.Horizontal
-                    GradientStop { position: 0.00; color: "#ff0000" }
-                    GradientStop { position: 0.17; color: "#ffff00" }
-                    GradientStop { position: 0.33; color: "#00ff00" }
-                    GradientStop { position: 0.50; color: "#00ffff" }
-                    GradientStop { position: 0.67; color: "#0000ff" }
-                    GradientStop { position: 0.83; color: "#ff00ff" }
-                    GradientStop { position: 1.00; color: "#ff0000" }
+                Text {
+                    text: I18n.t("Choisir une couleur")
+                    color: Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSize + 4
+                    font.weight: Font.DemiBold
                 }
 
                 Rectangle {
-                    x: parent.width * root.draftHue / 360 - width / 2
-                    y: -2
-                    width: 8
-                    height: parent.height + 4
-                    radius: 4
-                    color: "transparent"
-                    border.width: 2
-                    border.color: "white"
-                }
+                    width: parent.width
+                    height: 20
+                    radius: Theme.cornerRadius
 
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onPressed: mouse => root.updateHueFromX(mouse.x, width)
-                    onPositionChanged: mouse => {
-                        if (pressed)
-                            root.updateHueFromX(mouse.x, width)
-                    }
-                }
-            }
-
-            Rectangle {
-                width: parent.width
-                height: 180
-                radius: Theme.cornerRadius
-                clip: true
-                color: Qt.hsva(root.draftHue / 360, 1, 1, 1)
-
-                Rectangle {
-                    anchors.fill: parent
                     gradient: Gradient {
                         orientation: Gradient.Horizontal
-                        GradientStop { position: 0; color: "white" }
-                        GradientStop { position: 1; color: "transparent" }
+                        GradientStop { position: 0.00; color: "#ff0000" }
+                        GradientStop { position: 0.17; color: "#ffff00" }
+                        GradientStop { position: 0.33; color: "#00ff00" }
+                        GradientStop { position: 0.50; color: "#00ffff" }
+                        GradientStop { position: 0.67; color: "#0000ff" }
+                        GradientStop { position: 0.83; color: "#ff00ff" }
+                        GradientStop { position: 1.00; color: "#ff0000" }
                     }
-                }
 
-                Rectangle {
-                    anchors.fill: parent
-                    gradient: Gradient {
-                        GradientStop { position: 0; color: "transparent" }
-                        GradientStop { position: 1; color: "black" }
+                    Rectangle {
+                        x: parent.width * root.draftHue / 360 - width / 2
+                        y: -2
+                        width: 8
+                        height: parent.height + 4
+                        radius: 4
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "white"
                     }
-                }
 
-                Rectangle {
-                    x: root.draftSaturation * width - 6
-                    y: (1 - root.draftValue) * height - 6
-                    width: 12
-                    height: 12
-                    radius: 6
-                    color: "transparent"
-                    border.width: 2
-                    border.color: "white"
-                }
-
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.CrossCursor
-                    onPressed: mouse => root.updateSpectrumFromPoint(
-                        mouse.x, mouse.y, width, height
-                    )
-                    onPositionChanged: mouse => {
-                        if (pressed) {
-                            root.updateSpectrumFromPoint(
-                                mouse.x, mouse.y, width, height
-                            )
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onPressed: mouse => root.updateHueFromX(mouse.x, width)
+                        onPositionChanged: mouse => {
+                            if (pressed)
+                                root.updateHueFromX(mouse.x, width)
                         }
                     }
                 }
-            }
-
-            Row {
-                width: parent.width
-                spacing: 10
 
                 Rectangle {
-                    width: 36
-                    height: hexInput.height
+                    width: parent.width
+                    // Plus petit sur petits écrans : entre 100 et 180 px
+                    height: Math.max(100, Math.min(180, colorPicker.winH * 0.25))
                     radius: Theme.cornerRadius
-                    color: root.normalize(root.draftHex) || "transparent"
-                    border.width: 1
-                    border.color: Theme.componentBorder
-                }
+                    clip: true
+                    color: Qt.hsva(root.draftHue / 360, 1, 1, 1)
 
-                TextField {
-                    id: hexInput
-                    width: parent.width - 46
-                    height: 36
-                    text: root.draftHex
-                    color: Theme.text
-                    font.family: Theme.monoFont
-                    font.pixelSize: Theme.fontSize
-                    maximumLength: 7
-                    selectByMouse: true
-                    placeholderText: "#RRGGBB"
-                    onTextEdited: {
-                        const normalized = root.normalize(text)
-                        if (normalized !== "")
-                            root.setDraftFromHex(normalized)
-                        else
-                            root.draftHex = text
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: "white" }
+                            GradientStop { position: 1; color: "transparent" }
+                        }
                     }
 
-                    background: Rectangle {
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            GradientStop { position: 0; color: "transparent" }
+                            GradientStop { position: 1; color: "black" }
+                        }
+                    }
+
+                    Rectangle {
+                        x: root.draftSaturation * parent.width - 6
+                        y: (1 - root.draftValue) * parent.height - 6
+                        width: 12
+                        height: 12
+                        radius: 6
+                        color: "transparent"
+                        border.width: 2
+                        border.color: "white"
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.CrossCursor
+                        onPressed: mouse => root.updateSpectrumFromPoint(
+                            mouse.x, mouse.y, width, height
+                        )
+                        onPositionChanged: mouse => {
+                            if (pressed) {
+                                root.updateSpectrumFromPoint(
+                                    mouse.x, mouse.y, width, height
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Row {
+                    width: parent.width
+                    spacing: 10
+
+                    Rectangle {
+                        width: 36
+                        height: hexInput.height
                         radius: Theme.cornerRadius
-                        color: Theme.componentSurface
+                        color: root.normalize(root.draftHex) || "transparent"
                         border.width: 1
-                        border.color: root.normalize(hexInput.text) === ""
-                                      ? "#ef4444" : Theme.componentBorder
+                        border.color: Theme.componentBorder
+                    }
+
+                    TextField {
+                        id: hexInput
+                        width: parent.width - 46
+                        height: 36
+                        text: root.draftHex
+                        color: Theme.text
+                        font.family: Theme.monoFont
+                        font.pixelSize: Theme.fontSize
+                        maximumLength: 7
+                        selectByMouse: true
+                        placeholderText: "#RRGGBB"
+
+                        onTextEdited: {
+                            const normalized = root.normalize(text)
+                            if (normalized !== "")
+                                root.setDraftFromHex(normalized)
+                            else
+                                root.draftHex = text
+                        }
+
+                        // Entrée dans le champ hex = Appliquer
+                        onAccepted: root.applyDraft()
+
+                        background: Rectangle {
+                            radius: Theme.cornerRadius
+                            color: Theme.componentSurface
+                            border.width: 1
+                            border.color: root.normalize(hexInput.text) === ""
+                                          ? "#ef4444" : Theme.componentBorder
+                        }
                     }
                 }
-            }
 
-            Row {
-                width: parent.width
-                spacing: 10
+                Row {
+                    width: parent.width
+                    spacing: 10
 
-                TextButton {
-                    width: (parent.width - parent.spacing) / 2
-                    text: I18n.t("Annuler")
-                    stretched: true
-                    onClicked: colorPicker.close()
-                }
+                    TextButton {
+                        width: (parent.width - parent.spacing) / 2
+                        text: I18n.t("Annuler")
+                        stretched: true
+                        onClicked: colorPicker.close()
+                    }
 
-                TextButton {
-                    width: (parent.width - parent.spacing) / 2
-                    text: I18n.t("Appliquer")
-                    highlighted: true
-                    tint: 1
-                    stretched: true
-                    enabled: root.normalize(root.draftHex) !== ""
-                    onClicked: {
-                        const selected = root.normalize(root.draftHex)
-                        if (selected === "")
-                            return
-                        ConfigStore.setVal(root.path, selected)
-                        colorPicker.close()
+                    TextButton {
+                        width: (parent.width - parent.spacing) / 2
+                        text: I18n.t("Appliquer")
+                        highlighted: true
+                        tint: 1
+                        stretched: true
+                        enabled: root.normalize(root.draftHex) !== ""
+                        onClicked: root.applyDraft()
                     }
                 }
             }

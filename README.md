@@ -57,6 +57,9 @@ Main options:
 - `macros.file`: path to Hyprland keybinding.lua
 - `watchers.autoLockEnabled`: enable idle lock
 - `watchers.autoLockTimeoutMinutes`: idle lock delay (minutes)
+- `watchers.autoSleepEnabled`: enable automatic sleep after locking
+- `watchers.autoSleepTimeoutMinutes`: delay after locking (minutes)
+- `watchers.autoSleepAction`: `suspend` or `hibernate`
 
 ```sh
 qs ipc call config toggle  # open settings from terminal
