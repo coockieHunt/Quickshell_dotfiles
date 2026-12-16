@@ -21,7 +21,24 @@ Scope {
     required property var networkWindow
     required property var notificationController
     property bool superHeld: false
+    property real reveal: 0
     signal hideRequested()
+
+    Timer {
+        id: startupTimer
+        interval: 16
+        running: true
+        onTriggered: {
+            barRoot.reveal = 1
+        }
+    }
+
+    Behavior on reveal {
+        NumberAnimation {
+            duration: barRoot.barVisible ? AnimationService.barShowDuration : AnimationService.barHideDuration
+            easing.type: barRoot.barVisible ? Easing.OutCubic : Easing.InCubic
+        }
+    }
 
     GlobalShortcut {
         name: Theme.superHighlightVar
@@ -62,7 +79,6 @@ Scope {
             property bool calendarOpen: false
             property bool weatherOpen: false
             screen: modelData
-            visible: barRoot.barVisible && Theme.shouldShowBarOn(modelData)
 
             anchors {
                 top: true
@@ -73,79 +89,89 @@ Scope {
             implicitHeight: Theme.barHeight
             color: "transparent"
             WlrLayershell.namespace: "quickshell-bar"
+            visible: barRoot.barVisible && Theme.shouldShowBarOn(modelData) && (barRoot.reveal > 0.001 || Theme.animationMode === "disabled")
 
-            Rectangle {
+            Item {
+                id: barContent
                 anchors.fill: parent
-                anchors.topMargin: -1
-                visible: Theme.barStyle === "full"
-                color: Qt.rgba(Theme.componentBackground.r, Theme.componentBackground.g,
-                               Theme.componentBackground.b, 0.95)
-                border.width: 0.5
-                border.color: Theme.superHighlightEnabled && barRoot.superHeld
-                    ? Theme.accent
-                    : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.1)
-
-                Behavior on border.color {
-                    ColorAnimation { duration: 120 }
+                property real p: barRoot.reveal
+                transform: Translate {
+                    y: -(1 - barContent.p) * Theme.barHeight
                 }
-            }
 
-            BarBlock {
-                x: leftBlock.x
-                width: leftBlock.width + clockBlock.width + rightBlock.width
-                visible: Theme.barLayout === "compact" && Theme.barStyle === "islands"
-                borderColor: clockBlock.borderColor
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.topMargin: -1
+                    visible: Theme.barStyle === "full"
+                    color: Qt.rgba(Theme.componentBackground.r, Theme.componentBackground.g,
+                                   Theme.componentBackground.b, 0.95)
+                    border.width: 0.5
+                    border.color: Theme.superHighlightEnabled && barRoot.superHeld
+                        ? Theme.accent
+                        : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.1)
 
-                Behavior on border.color {
-                    ColorAnimation { duration: 120 }
+                    Behavior on border.color {
+                        ColorAnimation { duration: 120 }
+                    }
                 }
-            }
 
-            BarLeft {
-                id: leftBlock
-                anchors.top: parent.top
-                backgroundEnabled: Theme.barLayout !== "compact"
-                x: Theme.barLayout === "compact"
-                    ? (panelWindow.width - width - clockBlock.width - rightBlock.width) / 2
-                    : 5
-                hostBar: barRoot
-                screenName: modelData.name
-            }
+                BarBlock {
+                    x: leftBlock.x
+                    width: leftBlock.width + clockBlock.width + rightBlock.width
+                    visible: Theme.barLayout === "compact" && Theme.barStyle === "islands"
+                    borderColor: clockBlock.borderColor
 
-            BarCenter {
-                id: clockBlock
-                anchors.verticalCenter: parent.verticalCenter
-                backgroundEnabled: Theme.barLayout !== "compact"
-                x: Theme.barLayout === "compact"
-                    ? leftBlock.x + leftBlock.width
-                    : (panelWindow.width - width) / 2
-                hostBar: barRoot
-                weatherService: weather
-                systemClock: clock
-                weatherOpen: panelWindow.weatherOpen
-                onCalendarClicked: {
-                    panelWindow.weatherOpen = false
-                    panelWindow.calendarOpen = !panelWindow.calendarOpen
+                    Behavior on border.color {
+                        ColorAnimation { duration: 120 }
+                    }
                 }
-                onWeatherClicked: {
-                    panelWindow.calendarOpen = false
-                    panelWindow.weatherOpen = !panelWindow.weatherOpen
-                }
-            }
 
-            BarRight {
-                id: rightBlock
-                anchors.top: parent.top
-                backgroundEnabled: Theme.barLayout !== "compact"
-                x: Theme.barLayout === "compact"
-                    ? clockBlock.x + clockBlock.width
-                    : panelWindow.width - width - 5
-                hostBar: barRoot
-                networkWindow: barRoot.networkWindow
-                trayOpen: panelWindow.trayPopupOpen
-                historyOpen: panelWindow.historyOpen
-                onTrayClicked: panelWindow.trayPopupOpen = !panelWindow.trayPopupOpen
-                onHistoryClicked: panelWindow.historyOpen = !panelWindow.historyOpen
+                BarLeft {
+                    id: leftBlock
+                    anchors.top: parent.top
+                    backgroundEnabled: Theme.barLayout !== "compact"
+                    x: Theme.barLayout === "compact"
+                        ? (panelWindow.width - width - clockBlock.width - rightBlock.width) / 2
+                        : 5
+                    hostBar: barRoot
+                    screenName: modelData.name
+                }
+
+                BarCenter {
+                    id: clockBlock
+                    anchors.verticalCenter: parent.verticalCenter
+                    backgroundEnabled: Theme.barLayout !== "compact"
+                    x: Theme.barLayout === "compact"
+                        ? leftBlock.x + leftBlock.width
+                        : (panelWindow.width - width) / 2
+                    hostBar: barRoot
+                    weatherService: weather
+                    systemClock: clock
+                    weatherOpen: panelWindow.weatherOpen
+                    onCalendarClicked: {
+                        panelWindow.weatherOpen = false
+                        panelWindow.calendarOpen = !panelWindow.calendarOpen
+                    }
+                    onWeatherClicked: {
+                        panelWindow.calendarOpen = false
+                        panelWindow.weatherOpen = !panelWindow.weatherOpen
+                    }
+                }
+
+                BarRight {
+                    id: rightBlock
+                    anchors.top: parent.top
+                    backgroundEnabled: Theme.barLayout !== "compact"
+                    x: Theme.barLayout === "compact"
+                        ? clockBlock.x + clockBlock.width
+                        : panelWindow.width - width - 5
+                    hostBar: barRoot
+                    networkWindow: barRoot.networkWindow
+                    trayOpen: panelWindow.trayPopupOpen
+                    historyOpen: panelWindow.historyOpen
+                    onTrayClicked: panelWindow.trayPopupOpen = !panelWindow.trayPopupOpen
+                    onHistoryClicked: panelWindow.historyOpen = !panelWindow.historyOpen
+                }
             }
 
             SystemTrayPanel {

@@ -251,6 +251,9 @@ Singleton {
     readonly property int workspaceSize: 20
     readonly property int buttonSize: 20
 
+    property string animationMode: "normal"
+    property int animationDuration: 280
+
     property string fontFamily: "sans-serif"
     property string monoFont: "monospace"
     property int fontSize: 13
@@ -425,6 +428,11 @@ Singleton {
         root.barStyle = ui.barStyle ?? "islands"
         root.barLayout = ui.barLayout ?? "expanded"
         root.barScreens = ui.barScreens ?? "all"
+        root.animationMode = ui.animationMode ?? "normal"
+        root.animationDuration = Number.isInteger(ui.animationDuration)
+            && ui.animationDuration >= 0
+            ? ui.animationDuration
+            : 280
 
         root.performanceStatsRefreshSeconds = performance.statsRefreshSeconds
         root.performanceProcessRefreshSeconds = performance.processRefreshSeconds

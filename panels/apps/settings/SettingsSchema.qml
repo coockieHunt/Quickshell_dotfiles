@@ -127,7 +127,7 @@ QtObject {
                 {
                     title: I18n.t("Style"),
                     tabLabel: I18n.t("Style"),
-                    description: I18n.t("Apparence générale des composants : courbure des angles et mise en valeur des contours via la couleur d'accent."),
+                    description: I18n.t("Apparence générale des composants : courbure des angles, mise en valeur des contours via la couleur d'accent et paramètres d'animation."),
                     fields: [
                         { path: "ui.cornerRadius", label: I18n.t("Rayon des coins"), type: "select",
                           options: [
@@ -135,7 +135,17 @@ QtObject {
                               { label: I18n.t("Moyen"), value: 4 },
                               { label: I18n.t("Grand"), value: 8 }
                           ] },
-                        { path: "ui.accentBorders", label: I18n.t("Bordures d'accent"), type: "bool" }
+                        { path: "ui.accentBorders", label: I18n.t("Bordures d'accent"), type: "bool" },
+                        { type: "separator" },
+                        { path: "ui.animationMode", label: I18n.t("Mode d'animation"), type: "select",
+                          options: [
+                              { label: I18n.t("Désactivé"), value: "disabled" },
+                              { label: I18n.t("Normal"), value: "normal" },
+                              { label: I18n.t("Long"), value: "long" },
+                              { label: I18n.t("Personnalisé"), value: "custom" }
+                          ] },
+                        { path: "ui.animationDuration", label: I18n.t("Durée de l'animation (ms)"), type: "number",
+                          defaultValue: 280 }
                     ]
                 },
                 {
