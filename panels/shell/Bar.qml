@@ -26,17 +26,19 @@ Scope {
 
     Timer {
         id: startupTimer
-        interval: 16
+        interval: 100
         running: true
         onTriggered: {
-            barRoot.reveal = 1
+            if (barRoot.barVisible) {
+                barRoot.reveal = 1
+            }
         }
     }
 
     Behavior on reveal {
         NumberAnimation {
-            duration: barRoot.barVisible ? AnimationService.barShowDuration : AnimationService.barHideDuration
-            easing.type: barRoot.barVisible ? Easing.OutCubic : Easing.InCubic
+            duration: barRoot.reveal > 0.5 ? AnimationService.barShowDuration : AnimationService.barHideDuration
+            easing.type: barRoot.reveal > 0.5 ? Easing.OutCubic : Easing.InCubic
         }
     }
 
@@ -45,6 +47,11 @@ Scope {
         description: I18n.t("État d’appui de la touche Super pour la barre")
         onPressed: barRoot.superHeld = Theme.superHighlightEnabled
         onReleased: barRoot.superHeld = false
+    }
+
+    onBarVisibleChanged: {
+        startupTimer.stop()
+        barRoot.reveal = barRoot.barVisible ? 1 : 0
     }
 
     function popup(cmd, size) {
