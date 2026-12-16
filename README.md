@@ -27,6 +27,12 @@ cp -n config/config.example.jsonc config/config.jsonc
 qs -p ~/.config/quickshell
 ```
 
+**Wallpapers:**
+```sh
+mkdir -p ~/Pictures/wallpapers
+cp integrations/wallpaper/*.png ~/Pictures/wallpapers/
+```
+
 **Hyprland:**
 ```sh
 mkdir -p ~/.config/hypr/scripts
