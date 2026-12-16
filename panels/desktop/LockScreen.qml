@@ -9,12 +9,33 @@ import "../../theme"
 WlSessionLock {
     id: sessionLock
     locked: false
-    property string clockTime: Qt.formatDateTime(new Date(), "HH:mm")
-    property string dateText: Qt.formatDateTime(
-        new Date(),
-        "dddd, d MMMM",
-        Qt.locale(I18n.language)
-    )
+    
+    property string clockTime: ""
+    property string dateText: ""
+    
+    function updateDateTime() {
+        const now = new Date()
+        clockTime = now.toLocaleString(Qt.locale("fr_FR"), "hh:mm")
+        
+        const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
+        const months = ["janvier", "février", "mars", "avril", "mai", "juin",
+                        "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+        const day = days[now.getDay()]
+        const date = now.getDate()
+        const month = months[now.getMonth()]
+        dateText = day + ", " + date + " " + month
+    }
+    
+    Component.onCompleted: {
+        updateDateTime()
+    }
+    
+    Timer {
+        interval: 60000
+        running: true
+        repeat: true
+        onTriggered: updateDateTime()
+    }
 
     function lock() {
         sessionLock.locked = true
