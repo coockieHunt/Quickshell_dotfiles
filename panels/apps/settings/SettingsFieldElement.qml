@@ -24,6 +24,7 @@ Item {
             case "bool": return toggleField
             case "button": return buttonField
             case "colorGrid": return colorGridField
+            case "select": return selectField
             case "separator": return separatorField
             case "themeCards": return themeCardsField
             case "wallpaperPalette": return wallpaperPaletteField
@@ -58,6 +59,33 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 path: root.field.path
                 defaultValue: root.field.defaultValue ?? false
+            }
+        }
+    }
+
+    Component {
+        id: selectField
+        Row {
+            width: parent.width
+            spacing: root.controlGap
+
+            Text {
+                width: Math.min(root.labelWidth, Math.max(0, parent.width - parent.spacing))
+                anchors.verticalCenter: parent.verticalCenter
+                text: root.field.label || ""
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+                color: Theme.text
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize
+                elide: Text.ElideRight
+            }
+
+            SelectField {
+                width: Math.max(0, parent.width - root.labelWidth - parent.spacing)
+                path: root.field.path
+                options: root.field.options || []
+                defaultValue: root.field.defaultValue ?? ""
             }
         }
     }

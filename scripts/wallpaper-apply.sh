@@ -3,17 +3,47 @@ set -euo pipefail
 
 wallpaper_dir="${HOME}/Pictures/wallpapers"
 current_file="${HOME}/.cache/qs-wallpaper"
+matugen_scheme="scheme-vibrant"
 
-if [[ "${1:-}" == "--directory" ]]; then
-    if [[ $# -lt 3 || -z "$2" ]]; then
-        printf 'Usage: %s [--directory <directory>] set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
-        exit 2
-    fi
-    wallpaper_dir=$2
-    shift 2
-fi
+usage() {
+    printf 'Usage: %s [--directory <directory>] [--scheme <scheme>] set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --directory)
+            if [[ $# -lt 2 || -z "${2:-}" ]]; then
+                usage
+                exit 2
+            fi
+            wallpaper_dir=$2
+            shift 2
+            ;;
+        --scheme)
+            if [[ $# -lt 2 || -z "${2:-}" ]]; then
+                usage
+                exit 2
+            fi
+            matugen_scheme=$2
+            shift 2
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
 
 action="${1:-}"
+
+case "$matugen_scheme" in
+    scheme-vibrant|scheme-expressive|scheme-fidelity|scheme-content|\
+    scheme-tonal-spot|scheme-fruit-salad|scheme-rainbow|scheme-neutral|\
+    scheme-monochrome|scheme-smart) ;;
+    *)
+        printf 'Invalid Matugen scheme: %s\n' "$matugen_scheme" >&2
+        exit 2
+        ;;
+esac
 
 apply_wallpaper() {
     local wallpaper=$1
@@ -22,7 +52,7 @@ apply_wallpaper() {
         exit 1
     fi
 
-    matugen image "$wallpaper" -m dark --source-color-index 0
+    matugen image "$wallpaper" -m dark -t "$matugen_scheme" -r nearest --prefer saturation
     mkdir -p "${HOME}/.cache"
     printf '%s\n' "$wallpaper" > "$current_file"
 }
@@ -66,21 +96,21 @@ delete_wallpaper() {
 case "$action" in
     set)
         if [[ $# -ne 2 ]]; then
-            printf 'Usage: %s set <wallpaper> | delete <wallpaper> | random\n' "$0" >&2
+            usage
             exit 2
         fi
         apply_wallpaper "$2"
         ;;
     delete)
         if [[ $# -ne 2 ]]; then
-            printf 'Usage: %s set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
+            usage
             exit 2
         fi
         delete_wallpaper "$2"
         ;;
     delete-current)
         if [[ $# -ne 1 ]]; then
-            printf 'Usage: %s set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
+            usage
             exit 2
         fi
 
@@ -94,11 +124,11 @@ case "$action" in
         fi
 
         delete_wallpaper "$current_wallpaper"
-        "$0" --directory "$wallpaper_dir" random
+        "$0" --directory "$wallpaper_dir" --scheme "$matugen_scheme" random
         ;;
     random)
         if [[ $# -ne 1 ]]; then
-            printf 'Usage: %s set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
+            usage
             exit 2
         fi
 
@@ -121,7 +151,7 @@ case "$action" in
         apply_wallpaper "${wallpapers[RANDOM % ${#wallpapers[@]}]}"
         ;;
     *)
-        printf 'Usage: %s set <wallpaper> | delete <wallpaper> | delete-current | random\n' "$0" >&2
+        usage
         exit 2
         ;;
 esac

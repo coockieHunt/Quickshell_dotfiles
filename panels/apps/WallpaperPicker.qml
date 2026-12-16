@@ -24,6 +24,8 @@ PanelWindow {
     property var previewPalette: []
     property real reveal: 0
 
+    readonly property string matugenScheme:
+        ConfigStore.val("wallpaper.matugenScheme", Theme.matugenScheme)
     readonly property var paletteLabels: Theme.wallpaperPaletteLabels
     readonly property var currentPalette: [
         { key: "background", color: Theme.bg },
@@ -72,6 +74,8 @@ PanelWindow {
             Theme.wallpaperScript,
             "--directory",
             Theme.wallpaperDir,
+            "--scheme",
+            root.matugenScheme,
             "set",
             wallpaper
         ])
@@ -176,6 +180,8 @@ PanelWindow {
                         Theme.wallpaperScript,
                         "--directory",
                         Theme.wallpaperDir,
+                        "--scheme",
+                        root.matugenScheme,
                         "random"
                     ])
                 }
@@ -194,7 +200,14 @@ PanelWindow {
     Process {
         id: randomProcess
 
-        command: [Theme.wallpaperScript, "--directory", Theme.wallpaperDir, "random"]
+        command: [
+            Theme.wallpaperScript,
+            "--directory",
+            Theme.wallpaperDir,
+            "--scheme",
+            root.matugenScheme,
+            "random"
+        ]
 
         stderr: SplitParser {
             onRead: line => console.warn("Random wallpaper:", line)
@@ -379,8 +392,12 @@ PanelWindow {
                             "hex",
                             "--mode",
                             "dark",
-                            "--source-color-index",
-                            "0",
+                            "-t",
+                            root.matugenScheme,
+                            "-r",
+                            "nearest",
+                            "--prefer",
+                            "saturation",
                             filePath
                         ]
 

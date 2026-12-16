@@ -163,6 +163,7 @@
     // Sets the wallpaper folder and whether to choose a random wallpaper at startup.
     "wallpaper": {
         "directory": "~/Pictures/wallpapers",
+        "matugenScheme": "scheme-vibrant",
         "randomOnStartup": true,
     },
 

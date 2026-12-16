@@ -240,6 +240,7 @@ Singleton {
 
     property string wallpaper: ""
     property string wallpaperDir: Quickshell.env("HOME") + "/Pictures/wallpapers"
+    property string matugenScheme: "scheme-vibrant"
     property bool randomWallpaperOnStartup: true
     property string macrosFile:
         Quickshell.env("HOME") + "/.config/hypr/keybinding.lua"
@@ -503,6 +504,8 @@ Singleton {
         root.wallpaperDir = wallpaperDirectory.startsWith("~/")
             ? Quickshell.env("HOME") + wallpaperDirectory.slice(1)
             : wallpaperDirectory
+        root.matugenScheme =
+            config.wallpaper?.matugenScheme || "scheme-vibrant"
         root.randomWallpaperOnStartup =
             typeof config.wallpaper?.randomOnStartup === "boolean"
                 ? config.wallpaper.randomOnStartup

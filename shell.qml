@@ -22,7 +22,8 @@ Scope {
         id: bootWallpaper
         command: ["sh", "-c",
             "rm -f ~/.cache/quickshell-theme-colors.json; " +
-            "~/.config/quickshell/scripts/wallpaper-apply.sh random > /tmp/qs-boot.log 2>&1"]
+            "\"$1\" --scheme \"$2\" random > /tmp/qs-boot.log 2>&1",
+            "sh", Theme.wallpaperScript, Theme.matugenScheme]
         running: false
     }
 

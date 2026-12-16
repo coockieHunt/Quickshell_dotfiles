@@ -73,6 +73,24 @@ QtObject {
                                         },
                                         { type: "separator" },
                                         {
+                                            path: "wallpaper.matugenScheme",
+                                            label: I18n.t("Palette Matugen"),
+                                            type: "select",
+                                            defaultValue: "scheme-vibrant",
+                                            options: [
+                                                { label: I18n.t("Vibrante"), value: "scheme-vibrant" },
+                                                { label: I18n.t("Expressive"), value: "scheme-expressive" },
+                                                { label: I18n.t("Fidélité"), value: "scheme-fidelity" },
+                                                { label: I18n.t("Contenu"), value: "scheme-content" },
+                                                { label: I18n.t("Tonalité ciblée"), value: "scheme-tonal-spot" },
+                                                { label: I18n.t("Salade de fruits"), value: "scheme-fruit-salad" },
+                                                { label: I18n.t("Arc-en-ciel"), value: "scheme-rainbow" },
+                                                { label: I18n.t("Neutre"), value: "scheme-neutral" },
+                                                { label: I18n.t("Monochrome"), value: "scheme-monochrome" },
+                                                { label: I18n.t("Intelligente"), value: "scheme-smart" }
+                                            ]
+                                        },
+                                        {
                                             type: "bool",
                                             path: "theme.reduceBackGroundAccent",
                                             label: I18n.t("Réduire l'accent du fond")

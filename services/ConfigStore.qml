@@ -29,7 +29,7 @@ Singleton {
         performance: "Sets system statistics refresh intervals, in seconds.",
         powerProfile: "Configures low-battery power behavior and TLP charge limits.",
         device: "Selects automatic or forced desktop/mobile device mode.",
-        wallpaper: "Sets the wallpaper folder and whether to choose a random wallpaper at startup.",
+        wallpaper: "Sets the wallpaper folder, Matugen color scheme, and random startup behavior.",
         eco: "Defines eco and normal sound and brightness levels.",
         wallpaperPaletteLabels: "Provides labels for wallpaper palette colors.",
         notifications: "Sets the desktop notification position and appearance."

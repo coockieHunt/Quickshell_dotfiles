@@ -53,10 +53,14 @@ BarBlock {
 
             onClicked: root.hostBar.wallpaperPicker.toggle()
             onRightClicked: Quickshell.execDetached([
-                Theme.wallpaperScript, "--directory", Theme.wallpaperDir, "random"
+                Theme.wallpaperScript, "--directory", Theme.wallpaperDir,
+                "--scheme", ConfigStore.val(
+                    "wallpaper.matugenScheme", Theme.matugenScheme), "random"
             ])
             onMiddleClicked: Quickshell.execDetached([
-                Theme.wallpaperScript, "--directory", Theme.wallpaperDir, "delete-current"
+                Theme.wallpaperScript, "--directory", Theme.wallpaperDir,
+                "--scheme", ConfigStore.val(
+                    "wallpaper.matugenScheme", Theme.matugenScheme), "delete-current"
             ])
         }
 

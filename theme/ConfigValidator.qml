@@ -160,7 +160,20 @@ QtObject {
         return !wallpaper
             || (pathOk(wallpaper.directory)
                 && (wallpaper.randomOnStartup === undefined
-                    || typeof wallpaper.randomOnStartup === "boolean"))
+                    || typeof wallpaper.randomOnStartup === "boolean")
+                && (wallpaper.matugenScheme === undefined
+                    || [
+                        "scheme-vibrant",
+                        "scheme-expressive",
+                        "scheme-fidelity",
+                        "scheme-content",
+                        "scheme-tonal-spot",
+                        "scheme-fruit-salad",
+                        "scheme-rainbow",
+                        "scheme-neutral",
+                        "scheme-monochrome",
+                        "scheme-smart"
+                    ].includes(wallpaper.matugenScheme)))
     }
 
     function validateKeybindings(keybindings) {
