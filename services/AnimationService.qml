@@ -8,13 +8,15 @@ QtObject {
     property int barHideDuration: calculateHideDuration()
 
     function calculateShowDuration() {
+        let duration
         switch(Theme.animationMode) {
-            case "disabled": return 0
-            case "long": return 420
-            case "custom": return Theme.animationDuration
+            case "disabled": duration = 0; break
+            case "long": duration = 420; break
+            case "custom": duration = Theme.animationDuration; break
             case "normal":
-            default: return 280
+            default: duration = 280; break
         }
+        return duration
     }
 
     function calculateHideDuration() {

@@ -429,9 +429,10 @@ Singleton {
         root.barLayout = ui.barLayout ?? "expanded"
         root.barScreens = ui.barScreens ?? "all"
         root.animationMode = ui.animationMode ?? "normal"
-        root.animationDuration = Number.isInteger(ui.animationDuration)
-            && ui.animationDuration >= 0
-            ? ui.animationDuration
+        const animDur = Number(ui.animationDuration)
+        root.animationDuration = Number.isInteger(animDur)
+            && animDur >= 0
+            ? animDur
             : 280
 
         root.performanceStatsRefreshSeconds = performance.statsRefreshSeconds

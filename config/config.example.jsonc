@@ -71,7 +71,9 @@
         "barScreens": "all", // "all", "primary", or screen name like "DP-1"
         "barHeight": 30,
         "spacing": 8,
-        "language": "en"
+        "language": "en",
+        "animationMode": "normal", // "disabled", "normal", "long", or "custom"
+        "animationDuration": 280 // milliseconds, used when animationMode is "custom"
     },
 
     // Chooses the default control panel view.
