@@ -252,7 +252,6 @@ Singleton {
     readonly property int buttonSize: 20
 
     property string animationMode: "normal"
-    property int animationDuration: 280
 
     property string fontFamily: "sans-serif"
     property string monoFont: "monospace"
@@ -429,11 +428,6 @@ Singleton {
         root.barLayout = ui.barLayout ?? "expanded"
         root.barScreens = ui.barScreens ?? "all"
         root.animationMode = ui.animationMode ?? "normal"
-        const animDur = Number(ui.animationDuration)
-        root.animationDuration = Number.isInteger(animDur)
-            && animDur >= 0
-            ? animDur
-            : 280
 
         root.performanceStatsRefreshSeconds = performance.statsRefreshSeconds
         root.performanceProcessRefreshSeconds = performance.processRefreshSeconds

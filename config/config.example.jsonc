@@ -72,8 +72,7 @@
         "barHeight": 30,
         "spacing": 8,
         "language": "en",
-        "animationMode": "normal", // "disabled", "normal", "long", or "custom"
-        "animationDuration": 280 // milliseconds, used when animationMode is "custom"
+        "animationMode": "normal" // "disabled", "normal", or "long"
     },
 
     // Chooses the default control panel view.

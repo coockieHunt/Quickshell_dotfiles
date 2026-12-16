@@ -141,11 +141,8 @@ QtObject {
                           options: [
                               { label: I18n.t("Désactivé"), value: "disabled" },
                               { label: I18n.t("Normal"), value: "normal" },
-                              { label: I18n.t("Long"), value: "long" },
-                              { label: I18n.t("Personnalisé"), value: "custom" }
-                          ] },
-                        { path: "ui.animationDuration", label: I18n.t("Durée de l'animation (ms)"), type: "number",
-                          defaultValue: 280 }
+                              { label: I18n.t("Long"), value: "long" }
+                          ] }
                     ]
                 },
                 {
