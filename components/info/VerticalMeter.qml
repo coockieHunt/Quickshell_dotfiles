@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Item {
@@ -62,7 +63,7 @@ Item {
             clip: true
 
             Behavior on height {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: AnimationService.duration(180); easing.type: Easing.OutCubic }
             }
 
             Labels {

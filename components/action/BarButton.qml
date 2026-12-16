@@ -1,6 +1,7 @@
 import QtQuick
 import "../info"
 import "../tooltip"
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -38,7 +39,7 @@ Rectangle {
         font.pixelSize: root.iconSize
 
         Behavior on color {
-            ColorAnimation { duration: 120 }
+            ColorAnimation { duration: AnimationService.duration(120) }
         }
     }
 

@@ -1,6 +1,7 @@
 import QtQuick
 import "../../../components/info"
 import "../../../components/tooltip"
+import "../../../services"
 import "../../../theme"
 
 Item {
@@ -34,7 +35,7 @@ Item {
         opacity: mouse.containsMouse ? 0.7 : 0.35
 
         Behavior on opacity {
-            NumberAnimation { duration: 120 }
+            NumberAnimation { duration: AnimationService.duration(120) }
         }
     }
 
@@ -47,7 +48,7 @@ Item {
         opacity: mouse.containsMouse ? 0.7 : 0.35
 
         Behavior on opacity {
-            NumberAnimation { duration: 120 }
+            NumberAnimation { duration: AnimationService.duration(120) }
         }
     }
 

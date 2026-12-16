@@ -4,6 +4,7 @@ import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
 import "../../components/action"
+import "../../services"
 import "../../theme"
 
 PopupWindow {
@@ -288,7 +289,7 @@ PopupWindow {
                             opacity: rowHover.hovered ? 1 : 0
                             enabled: opacity > 0
                             Behavior on opacity {
-                                NumberAnimation { duration: 120 }
+                                NumberAnimation { duration: AnimationService.duration(120) }
                             }
 
                             color: closeMouse.containsMouse

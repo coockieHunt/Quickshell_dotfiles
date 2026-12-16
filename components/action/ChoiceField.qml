@@ -49,7 +49,7 @@ Flow {
             border.width: 1
             border.color: selected ? Theme.accent : Theme.componentBorder
 
-            Behavior on color { ColorAnimation { duration: 100 } }
+            Behavior on color { ColorAnimation { duration: AnimationService.duration(100) } }
 
             Text {
                 id: chipText

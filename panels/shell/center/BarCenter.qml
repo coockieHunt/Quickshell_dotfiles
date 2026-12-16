@@ -2,6 +2,7 @@ import QtQuick
 import "../../../components"
 import "../../../components/action"
 import "../../../components/info"
+import "../../../services"
 import "../../../theme"
 import "../../apps"
 
@@ -25,7 +26,7 @@ BarBlock {
         : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.1)
 
     Behavior on border.color {
-        ColorAnimation { duration: 120 }
+        ColorAnimation { duration: AnimationService.duration(120) }
     }
 
     MouseArea {

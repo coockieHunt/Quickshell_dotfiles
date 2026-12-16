@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Services.Notifications
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -25,7 +26,7 @@ Rectangle {
     border.color: critical ? Theme.danger : (hover.hovered ? Theme.accent : Theme.componentBorder)
     clip: true
 
-    Behavior on border.color { ColorAnimation { duration: 150 } }
+    Behavior on border.color { ColorAnimation { duration: AnimationService.duration(150) } }
 
     opacity: 0
     transform: Translate { id: slide; x: 30 }
@@ -33,8 +34,8 @@ Rectangle {
 
     ParallelAnimation {
         id: appear
-        NumberAnimation { target: root; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutCubic }
-        NumberAnimation { target: slide; property: "x"; to: 0; duration: 250; easing.type: Easing.OutCubic }
+        NumberAnimation { target: root; property: "opacity"; to: 1; duration: AnimationService.duration(200); easing.type: Easing.OutCubic }
+        NumberAnimation { target: slide; property: "x"; to: 0; duration: AnimationService.duration(250); easing.type: Easing.OutCubic }
     }
 
     NumberAnimation {
@@ -172,8 +173,8 @@ Rectangle {
         font.pixelSize: root.compact_notify ? Theme.fontSize : Theme.fontSize + 6
         font.bold: true
 
-        Behavior on color { ColorAnimation { duration: 120 } }
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: AnimationService.duration(120) } }
+        Behavior on opacity { NumberAnimation { duration: AnimationService.duration(120) } }
 
         MouseArea {
             id: closeArea

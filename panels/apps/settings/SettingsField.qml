@@ -50,7 +50,7 @@ Item {
     opacity: locked ? 0.4 : 1
     enabled: !locked
 
-    Behavior on opacity { NumberAnimation { duration: 120 } }
+    Behavior on opacity { NumberAnimation { duration: AnimationService.duration(120) } }
 
     Rectangle {
         visible: root.field.type === "separator"

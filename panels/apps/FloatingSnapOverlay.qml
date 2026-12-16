@@ -208,10 +208,10 @@ PanelWindow {
         border.width: 2
         border.color: Theme.accent
 
-        Behavior on x { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-        Behavior on y { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-        Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: AnimationService.duration(120); easing.type: Easing.OutCubic } }
+        Behavior on y { NumberAnimation { duration: AnimationService.duration(120); easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: AnimationService.duration(120); easing.type: Easing.OutCubic } }
+        Behavior on height { NumberAnimation { duration: AnimationService.duration(120); easing.type: Easing.OutCubic } }
     }
 
     Repeater {
@@ -234,7 +234,7 @@ PanelWindow {
             border.color: hovered ? Theme.accent : Theme.componentBorder
             scale: hovered ? 1.04 : 1.0
 
-            Behavior on scale { NumberAnimation { duration: 100 } }
+            Behavior on scale { NumberAnimation { duration: AnimationService.duration(100) } }
 
             Column {
                 anchors.centerIn: parent
@@ -294,7 +294,7 @@ PanelWindow {
                 border.color: hovered ? Theme.accent : Theme.componentBorder
                 scale: hovered ? 1.04 : 1.0
 
-                Behavior on scale { NumberAnimation { duration: 100 } }
+                Behavior on scale { NumberAnimation { duration: AnimationService.duration(100) } }
 
                 Column {
                     anchors.centerIn: parent

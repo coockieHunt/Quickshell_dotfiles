@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -29,7 +30,7 @@ Rectangle {
                 : Theme.componentBorder
 
     Behavior on border.color {
-        ColorAnimation { duration: 100 }
+        ColorAnimation { duration: AnimationService.duration(100) }
     }
 
     HoverHandler {

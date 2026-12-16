@@ -61,7 +61,6 @@ Row {
         updateDraftFromSpectrum()
     }
 
-    // Enregistre la couleur choisie et ferme le popup (bouton Appliquer ou Entrée)
     function applyDraft() {
         if (!colorPicker.opened)
             return
@@ -119,7 +118,6 @@ Row {
     Popup {
         id: colorPicker
 
-        // Ancré à la fenêtre (et non au Row) pour ne jamais sortir de l'écran
         parent: Overlay.overlay
         readonly property real winW: parent ? parent.width : 400
         readonly property real winH: parent ? parent.height : 600
@@ -134,7 +132,6 @@ Row {
         x: Math.round((winW - width) / 2)
         y: Math.round((winH - height) / 2)
 
-        // Entrée / Entrée du pavé numérique = Appliquer
         Shortcut {
             sequences: ["Return", "Enter"]
             enabled: colorPicker.opened
@@ -214,7 +211,6 @@ Row {
 
                 Rectangle {
                     width: parent.width
-                    // Plus petit sur petits écrans : entre 100 et 180 px
                     height: Math.max(100, Math.min(180, colorPicker.winH * 0.25))
                     radius: Theme.cornerRadius
                     clip: true
@@ -297,7 +293,6 @@ Row {
                                 root.draftHex = text
                         }
 
-                        // Entrée dans le champ hex = Appliquer
                         onAccepted: root.applyDraft()
 
                         background: Rectangle {

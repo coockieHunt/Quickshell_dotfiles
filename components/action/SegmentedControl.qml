@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -41,7 +42,7 @@ Rectangle {
             x: track.width / root.options.length * root.currentIndex
 
             Behavior on x {
-                NumberAnimation { duration: 180; easing.type: Easing.OutCubic }
+                NumberAnimation { duration: AnimationService.duration(180); easing.type: Easing.OutCubic }
             }
         }
 
@@ -67,7 +68,7 @@ Rectangle {
                         color: root.currentIndex === index ? Theme.textOnAccent : Theme.text
                         font.family: Theme.iconFont
                         font.pixelSize: Theme.iconSize - 2
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: AnimationService.duration(120) } }
                     }
 
                     Text {
@@ -77,7 +78,7 @@ Rectangle {
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSize - 2
                         font.weight: root.currentIndex === index ? Font.DemiBold : Font.Normal
-                        Behavior on color { ColorAnimation { duration: 120 } }
+                        Behavior on color { ColorAnimation { duration: AnimationService.duration(120) } }
                     }
                 }
 

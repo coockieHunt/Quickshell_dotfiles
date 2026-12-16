@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pam
 import "../../components/action"
+import "../../services"
 import "../../theme"
 
 WlSessionLock {
@@ -235,7 +236,7 @@ WlSessionLock {
                                     : Theme.componentBorder
 
                             Behavior on border.color {
-                                ColorAnimation { duration: 100 }
+                                ColorAnimation { duration: AnimationService.duration(100) }
                             }
 
                             HoverHandler {

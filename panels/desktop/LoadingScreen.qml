@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Variants {
@@ -43,7 +44,7 @@ Variants {
 
         Behavior on fade {
             NumberAnimation {
-                duration: 350
+                duration: AnimationService.duration(350)
                 easing.type: Easing.OutQuad
             }
         }
@@ -162,8 +163,12 @@ Variants {
             onTriggered: {
                 splash.elapsedMs += 30
 
-                if (splash.isPrimaryScreen)
-                    splash.p += (splash.target - splash.p) * 0.15
+                if (splash.isPrimaryScreen) {
+                    const duration = AnimationService.duration(200)
+                    splash.p = duration === 0 ? splash.target
+                        : splash.p + (splash.target - splash.p)
+                            * (1 - Math.pow(0.85, 200 / duration))
+                }
 
                 if (Theme.splashDone
                         && splash.elapsedMs >= splash.minDurationMs) {

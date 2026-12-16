@@ -137,13 +137,10 @@ QtObject {
                           ] },
                         { path: "ui.accentBorders", label: I18n.t("Bordures d'accent"), type: "bool" },
                         { type: "separator" },
-                        // Animation mode selector: controls bar reveal animation duration
-                        // - disabled: instant, no animation
-                        // - normal: 280ms smooth slide (recommended)
-                        // - long: 420ms slower slide for better visibility
                         { path: "ui.animationMode", label: I18n.t("Mode d'animation"), type: "select",
                           options: [
                               { label: I18n.t("Désactivé"), value: "disabled" },
+                              { label: I18n.t("Court"), value: "short" },
                               { label: I18n.t("Normal"), value: "normal" },
                               { label: I18n.t("Long"), value: "long" }
                           ] }

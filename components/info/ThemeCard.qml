@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -172,8 +173,8 @@ Rectangle {
         onClicked: root.themeSelected()
     }
 
-    Behavior on border.color { ColorAnimation { duration: 150 } }
-    Behavior on scale { NumberAnimation { duration: 100 } }
+    Behavior on border.color { ColorAnimation { duration: AnimationService.duration(150) } }
+    Behavior on scale { NumberAnimation { duration: AnimationService.duration(100) } }
 
     scale: mouseArea.pressed ? 0.96 : 1.0
 }

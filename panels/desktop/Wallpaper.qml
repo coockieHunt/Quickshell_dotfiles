@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Variants {
@@ -92,7 +93,7 @@ Variants {
             id: fadeIn
             property: "opacity"
             to: 1
-            duration: 450
+            duration: AnimationService.duration(450)
             easing.type: Easing.InOutCubic
         }
 
@@ -100,7 +101,7 @@ Variants {
             id: fadeOut
             property: "opacity"
             to: 0
-            duration: 450
+            duration: AnimationService.duration(450)
             easing.type: Easing.InOutCubic
         }
 

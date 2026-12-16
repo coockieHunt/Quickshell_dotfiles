@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import QtQuick
 import "../../../components"
 import "../../../components/action"
+import "../../../services"
 import "../../../theme"
 import "."
 
@@ -128,7 +129,7 @@ PanelWindow {
         border.width: 1
 
         Behavior on width {
-            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: AnimationService.duration(140); easing.type: Easing.OutCubic }
         }
 
         Rectangle {

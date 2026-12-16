@@ -72,7 +72,8 @@
         "barHeight": 30,
         "spacing": 8,
         "language": "en",
-        "animationMode": "normal" // "disabled", "normal", or "long"
+        // Controls Quickshell animation speed, not functional timeouts or Hyprland animations.
+        "animationMode": "normal" // "disabled", "short", "normal", or "long"
     },
 
     // Chooses the default control panel view.

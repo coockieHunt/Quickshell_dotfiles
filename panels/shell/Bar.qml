@@ -24,7 +24,6 @@ Scope {
     property real reveal: 0
     signal hideRequested()
 
-    // Trigger bar reveal animation on startup after brief delay
     Timer {
         id: startupTimer
         interval: 100
@@ -36,11 +35,9 @@ Scope {
         }
     }
 
-    // Smooth slide animation: duration varies based on animation mode (disabled/normal/long)
-    // Easing: OutCubic for show (smooth deceleration), InCubic for hide
     Behavior on reveal {
         NumberAnimation {
-            duration: barRoot.reveal > 0.5 ? AnimationService.barShowDuration : AnimationService.barHideDuration
+            duration: barRoot.reveal > 0.5 ? AnimationService.showDuration : AnimationService.hideDuration
             easing.type: barRoot.reveal > 0.5 ? Easing.OutCubic : Easing.InCubic
         }
     }
@@ -99,15 +96,12 @@ Scope {
             implicitHeight: Theme.barHeight
             color: "transparent"
             WlrLayershell.namespace: "quickshell-bar"
-            // Keep window visible during animation to allow smooth slide effect
             visible: barRoot.barVisible && Theme.shouldShowBarOn(modelData) && (barRoot.reveal > 0.001 || Theme.animationMode === "disabled")
 
-            // Bar content with slide-in/out transform animation
             Item {
                 id: barContent
                 anchors.fill: parent
                 property real p: barRoot.reveal
-                // Translate Y: when p=0 (hidden), bar is above screen; when p=1 (shown), bar is at normal position
                 transform: Translate {
                     y: -(1 - barContent.p) * Theme.barHeight
                 }
@@ -124,7 +118,7 @@ Scope {
                         : Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.1)
 
                     Behavior on border.color {
-                        ColorAnimation { duration: 120 }
+                        ColorAnimation { duration: AnimationService.duration(120) }
                     }
                 }
 
@@ -135,7 +129,7 @@ Scope {
                     borderColor: clockBlock.borderColor
 
                     Behavior on border.color {
-                        ColorAnimation { duration: 120 }
+                        ColorAnimation { duration: AnimationService.duration(120) }
                     }
                 }
 

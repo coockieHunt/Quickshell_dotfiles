@@ -18,6 +18,7 @@ PanelWindow {
 
     visible: false
 
+    property real reveal: 0
     readonly property real cardAlpha: 1.0
     readonly property bool navRight: false
     property bool navCollapsed: false
@@ -60,6 +61,23 @@ PanelWindow {
     readonly property bool confirming: pendingAction !== ""
 
     readonly property bool hasDesktop: controller ? !!controller.hasDesktop : false
+
+    onVisibleChanged: {
+        revealAnimation.stop()
+        reveal = 0
+        if (visible)
+            revealAnimation.start()
+    }
+
+    NumberAnimation {
+        id: revealAnimation
+        target: win
+        property: "reveal"
+        from: 0
+        to: 1
+        duration: AnimationService.showDuration
+        easing.type: Easing.OutCubic
+    }
 
     onVisiblePagesChanged: {
         if (page !== aboutPageIndex && !visiblePages.some(entry => entry.index === page))
@@ -269,6 +287,9 @@ PanelWindow {
         radius: Theme.cornerRadius
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, win.cardAlpha)
         clip: true
+        transform: Translate {
+            y: -(1 - win.reveal) * (win.height + card.height) / 2
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -301,7 +322,7 @@ PanelWindow {
 
             Behavior on width {
                 NumberAnimation {
-                    duration: 150
+                    duration: AnimationService.duration(150)
                     easing.type: Easing.OutCubic
                 }
             }

@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Services.Pipewire
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Scope {
@@ -105,7 +106,7 @@ Scope {
                         height: parent.height
                         radius: Theme.cornerRadius
                         color: Theme.accent
-                        Behavior on width { NumberAnimation { duration: 80 } }
+                        Behavior on width { NumberAnimation { duration: AnimationService.duration(80) } }
                     }
                 }
 

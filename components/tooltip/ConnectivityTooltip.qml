@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import "../../services"
 import "../../theme"
 
 PopupWindow {
@@ -179,7 +180,7 @@ PopupWindow {
                         radius: 2
                         color: Theme.accent
 
-                        Behavior on width { NumberAnimation { duration: 150 } }
+                        Behavior on width { NumberAnimation { duration: AnimationService.duration(150) } }
                     }
                 }
 

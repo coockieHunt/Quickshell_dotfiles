@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import "../../services"
 import "../../theme"
 
 Row {
@@ -44,7 +45,7 @@ Row {
             horizontalAlignment: Text.AlignHCenter
 
             Behavior on opacity {
-                NumberAnimation { duration: 120 }
+                NumberAnimation { duration: AnimationService.duration(120) }
             }
         }
 

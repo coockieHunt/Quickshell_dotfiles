@@ -211,7 +211,7 @@ Item {
             property: "opacity"
             from: 0
             to: 1
-            duration: 140
+            duration: AnimationService.duration(140)
             easing.type: Easing.OutCubic
         }
 
@@ -220,7 +220,7 @@ Item {
             property: "y"
             from: -6
             to: 0
-            duration: 160
+            duration: AnimationService.duration(160)
             easing.type: Easing.OutCubic
         }
     }
@@ -336,7 +336,7 @@ Item {
                                     : "transparent"
 
                             Behavior on color {
-                                ColorAnimation { duration: 120 }
+                                ColorAnimation { duration: AnimationService.duration(120) }
                             }
 
                             Rectangle {
@@ -356,7 +356,7 @@ Item {
                                 )
 
                                 Behavior on color {
-                                    ColorAnimation { duration: 120 }
+                                    ColorAnimation { duration: AnimationService.duration(120) }
                                 }
 
                                 Text {
@@ -381,7 +381,7 @@ Item {
                                     : Font.Normal
 
                                 Behavior on color {
-                                    ColorAnimation { duration: 120 }
+                                    ColorAnimation { duration: AnimationService.duration(120) }
                                 }
                             }
 
@@ -399,13 +399,13 @@ Item {
 
                                 Behavior on rotation {
                                     NumberAnimation {
-                                        duration: 160
+                                        duration: AnimationService.duration(160)
                                         easing.type: Easing.OutCubic
                                     }
                                 }
 
                                 Behavior on opacity {
-                                    NumberAnimation { duration: 120 }
+                                    NumberAnimation { duration: AnimationService.duration(120) }
                                 }
                             }
 
@@ -435,13 +435,13 @@ Item {
 
                             Behavior on height {
                                 NumberAnimation {
-                                    duration: 170
+                                    duration: AnimationService.duration(170)
                                     easing.type: Easing.OutCubic
                                 }
                             }
 
                             Behavior on opacity {
-                                NumberAnimation { duration: 140 }
+                                NumberAnimation { duration: AnimationService.duration(140) }
                             }
 
                             Rectangle {
@@ -480,7 +480,7 @@ Item {
                                             : "transparent"
 
                                         Behavior on color {
-                                            ColorAnimation { duration: 100 }
+                                            ColorAnimation { duration: AnimationService.duration(100) }
                                         }
 
                                         Text {
@@ -495,7 +495,7 @@ Item {
                                             font.pixelSize: Theme.fontSize
 
                                             Behavior on color {
-                                                ColorAnimation { duration: 100 }
+                                                ColorAnimation { duration: AnimationService.duration(100) }
                                             }
                                         }
 
@@ -579,7 +579,7 @@ Item {
                             )
 
                             Behavior on color {
-                                ColorAnimation { duration: 120 }
+                                ColorAnimation { duration: AnimationService.duration(120) }
                             }
 
                             Text {

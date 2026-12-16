@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Hyprland
+import "../../../services"
 import "../../../theme"
 
 Item {
@@ -32,7 +33,7 @@ Item {
     visible: width > 0
     clip: true
 
-    Behavior on width { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
+    Behavior on width { NumberAnimation { duration: AnimationService.duration(140); easing.type: Easing.OutCubic } }
 
     Rectangle {
         anchors.centerIn: parent
@@ -41,7 +42,7 @@ Item {
         radius: height / 2
         color: root.active ? Theme.accent : "transparent"
 
-        Behavior on color { ColorAnimation { duration: 140 } }
+        Behavior on color { ColorAnimation { duration: AnimationService.duration(140) } }
     }
 
     Rectangle {

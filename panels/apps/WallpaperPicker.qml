@@ -22,6 +22,7 @@ PanelWindow {
     property bool deletingCurrentWallpaper: false
     property bool keyboardNavigation: false
     property var previewPalette: []
+    property real reveal: 0
 
     readonly property var paletteLabels: Theme.wallpaperPaletteLabels
     readonly property var currentPalette: [
@@ -100,7 +101,10 @@ PanelWindow {
     }
 
     onVisibleChanged: {
+        revealAnimation.stop()
+        reveal = 0
         if (visible) {
+            revealAnimation.start()
             keyboardNavigation = false
             randomError = ""
             grid.currentIndex = -1
@@ -113,6 +117,16 @@ PanelWindow {
             selectedWallpaper = ""
             previewPalette = []
         }
+    }
+
+    NumberAnimation {
+        id: revealAnimation
+        target: root
+        property: "reveal"
+        from: 0
+        to: 1
+        duration: AnimationService.showDuration
+        easing.type: Easing.OutCubic
     }
 
     Timer {
@@ -219,6 +233,8 @@ PanelWindow {
     }
 
     Rectangle {
+        id: pickerCard
+
         anchors.centerIn: parent
         width: Math.min(1000, root.screen.width * 0.88)
         height: Math.min(760, root.screen.height * 0.88)
@@ -226,6 +242,9 @@ PanelWindow {
         color: Theme.componentBackground
         border.color: Theme.componentBorder
         clip: true
+        transform: Translate {
+            y: -(1 - root.reveal) * (root.height + pickerCard.height) / 2
+        }
 
         MouseArea {
             anchors.fill: parent
@@ -489,7 +508,7 @@ PanelWindow {
                             : 0
 
                         Behavior on opacity {
-                            NumberAnimation { duration: 120 }
+                            NumberAnimation { duration: AnimationService.duration(120) }
                         }
 
                         icon: filePath === Theme.wallpaper ? "check" : ""

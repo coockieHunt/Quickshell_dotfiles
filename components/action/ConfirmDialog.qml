@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Item {
@@ -46,7 +47,7 @@ Item {
         opacity: root.opened ? 1 : 0
 
         Behavior on opacity {
-            NumberAnimation { duration: 160 }
+            NumberAnimation { duration: AnimationService.duration(160) }
         }
 
         MouseArea {
@@ -69,12 +70,12 @@ Item {
         scale: root.opened ? 1 : 0.94
 
         Behavior on opacity {
-            NumberAnimation { duration: 160 }
+            NumberAnimation { duration: AnimationService.duration(160) }
         }
 
         Behavior on scale {
             NumberAnimation {
-                duration: 180
+                duration: AnimationService.duration(180)
                 easing.type: Easing.OutCubic
             }
         }

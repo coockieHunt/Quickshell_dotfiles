@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell.Services.UPower
 import "../../../components/tooltip"
+import "../../../services"
 import "../../../theme"
 import "services"
 
@@ -51,7 +52,7 @@ Row {
         y: (parent.height - implicitHeight) / 2
 
         Behavior on color {
-            ColorAnimation { duration: 200 }
+            ColorAnimation { duration: AnimationService.duration(200) }
         }
     }
 

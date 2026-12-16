@@ -24,7 +24,7 @@ Rectangle {
         x: root.on ? 23 : 3
         color: root.on ? Theme.textOnAccent : Theme.text
 
-        Behavior on x { NumberAnimation { duration: 120 } }
+        Behavior on x { NumberAnimation { duration: AnimationService.duration(120) } }
     }
 
     MouseArea {

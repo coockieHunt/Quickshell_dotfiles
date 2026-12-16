@@ -1,4 +1,5 @@
 import QtQuick
+import "../../services"
 import "../../theme"
 
 Rectangle {
@@ -49,8 +50,8 @@ Rectangle {
         return mouse.containsMouse ? root.hoverColor : Theme.componentSurface
     }
 
-    Behavior on color { ColorAnimation { duration: 120 } }
-    Behavior on border.color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: AnimationService.duration(120) } }
+    Behavior on border.color { ColorAnimation { duration: AnimationService.duration(120) } }
 
     Row {
         id: contentRow

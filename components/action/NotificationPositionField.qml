@@ -67,8 +67,8 @@ Item {
                     border.color: positionPoint.modelData.value === root.currentPosition
                         ? Theme.accent : Theme.text
 
-                    Behavior on width { NumberAnimation { duration: 100 } }
-                    Behavior on color { ColorAnimation { duration: 100 } }
+                    Behavior on width { NumberAnimation { duration: AnimationService.duration(100) } }
+                    Behavior on color { ColorAnimation { duration: AnimationService.duration(100) } }
                 }
 
                 MouseArea {
