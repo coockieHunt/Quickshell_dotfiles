@@ -2,6 +2,9 @@ pragma Singleton
 import QtQuick
 import "../theme"
 
+// Animation service: manages animation durations based on Theme.animationMode
+// Modes: disabled (0ms), normal (280ms), long (420ms)
+// Used by Bar.qml for smooth slide-in/out animations
 QtObject {
     id: root
     property int barShowDuration: calculateShowDuration()
