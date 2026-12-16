@@ -432,6 +432,18 @@ QtObject {
                     fields: [
                         { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" }
                     ]
+                },
+                {
+                    title: I18n.t("Démarrage"),
+                    description: I18n.t("Change le fond d’écran aléatoirement au lancement de Quickshell."),
+                    fields: [
+                        {
+                            path: "wallpaper.randomOnStartup",
+                            label: I18n.t("Fond aléatoire au démarrage"),
+                            type: "bool",
+                            defaultValue: true
+                        }
+                    ]
                 }
             ]
         },

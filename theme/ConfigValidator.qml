@@ -157,7 +157,10 @@ QtObject {
     }
 
     function validateWallpaper(wallpaper) {
-        return !wallpaper || pathOk(wallpaper.directory)
+        return !wallpaper
+            || (pathOk(wallpaper.directory)
+                && (wallpaper.randomOnStartup === undefined
+                    || typeof wallpaper.randomOnStartup === "boolean"))
     }
 
     function validateKeybindings(keybindings) {

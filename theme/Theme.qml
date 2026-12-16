@@ -240,6 +240,7 @@ Singleton {
 
     property string wallpaper: ""
     property string wallpaperDir: Quickshell.env("HOME") + "/Pictures/wallpapers"
+    property bool randomWallpaperOnStartup: true
     property string macrosFile:
         Quickshell.env("HOME") + "/.config/hypr/keybinding.lua"
 
@@ -499,6 +500,10 @@ Singleton {
         root.wallpaperDir = wallpaperDirectory.startsWith("~/")
             ? Quickshell.env("HOME") + wallpaperDirectory.slice(1)
             : wallpaperDirectory
+        root.randomWallpaperOnStartup =
+            typeof config.wallpaper?.randomOnStartup === "boolean"
+                ? config.wallpaper.randomOnStartup
+                : true
 
         const macrosPath = config.macros?.file || "~/.config/hypr/keybinding.lua"
         root.macrosFile = macrosPath.startsWith("~/")

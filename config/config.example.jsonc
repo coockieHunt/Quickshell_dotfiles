@@ -158,9 +158,10 @@
         "mode": "auto",
     },
 
-    // Sets the folder used by the wallpaper picker and wallpaper actions.
+    // Sets the wallpaper folder and whether to choose a random wallpaper at startup.
     "wallpaper": {
         "directory": "~/Pictures/wallpapers",
+        "randomOnStartup": true,
     },
 
     // Defines eco and normal sound and brightness levels.

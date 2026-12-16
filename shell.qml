@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import QtQuick
 import "panels/apps"
 import "panels/controls"
 import "panels/controls/ControlCenter"
@@ -12,8 +13,29 @@ import "panels/shell"
 import "./theme"
 
 
+
+
 Scope {
     id: root
+
+    Process {
+        id: bootWallpaper
+        command: ["sh", "-c",
+            "rm -f ~/.cache/quickshell-theme-colors.json; " +
+            "~/.config/quickshell/scripts/wallpaper-apply.sh random > /tmp/qs-boot.log 2>&1"]
+        running: false
+    }
+
+    Timer {
+        interval: 1
+        repeat: false
+        running: Theme.configRevision > 0
+        onTriggered: {
+            if (Theme.randomWallpaperOnStartup)
+                bootWallpaper.running = true
+        }
+    }
+
     property bool barVisible: true
     LoadingScreen {}
     Wallpaper {}
