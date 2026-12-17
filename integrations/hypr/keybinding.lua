@@ -13,7 +13,7 @@ local vars = {
   terminal    = "kitty",
   fileManager = "dolphin",
   menu        = "hyprlauncher",
-  scripts     = cfg .. "/scripts/",
+  scripts     = "~/.config/quickshell/scripts/",
 }
 local function expand(s)
   return (s:gsub("%${(%w+)}", function(k) return vars[k] or "" end))
