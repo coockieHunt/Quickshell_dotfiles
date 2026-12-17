@@ -104,6 +104,39 @@ Adjust path in [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profile.sh) 
 - `integrations/` — Hyprland, Dolphin, scripts
 - `screen/` — screenshots
 
+
+## IPC commands
+
+<details>
+<summary>Show available IPC commands</summary>
+
+| Target | Command |
+| --- | --- |
+| `osd` | `qs ipc call osd brightness` |
+| `launcher` | `qs ipc call launcher toggle` |
+| `network` | `qs ipc call network toggle` |
+| `wallpaper` | `qs ipc call wallpaper toggle` |
+| `notifications` | `qs ipc call notifications colorCopied "<color>"` |
+| `control-panel` | `qs ipc call control-panel toggle` |
+| `control-panel` | `qs ipc call control-panel hide` |
+| `control-panel` | `qs ipc call control-panel show` |
+| `config` | `qs ipc call config toggle` |
+| `clipboard` | `qs ipc call clipboard toggle` |
+| `drift-backdrop` | `qs ipc call drift-backdrop hide` |
+| `drift-backdrop` | `qs ipc call drift-backdrop show` |
+| `power` | `qs ipc call power toggle` |
+| `floatingDrag` | `qs ipc call floatingDrag start` |
+| `floatingDrag` | `qs ipc call floatingDrag end` |
+| `bar` | `qs ipc call bar toggle` |
+| `bar` | `qs ipc call bar hide` |
+| `bar` | `qs ipc call bar show` |
+| `lockscreen` | `qs ipc call lockscreen lock` |
+
+Replace `<color>` with a color value, for example `"#ff0000"`.
+
+</details>
+
+
 ## Screenshots
 
 ![Desktop overview](./screen/color.webp)
