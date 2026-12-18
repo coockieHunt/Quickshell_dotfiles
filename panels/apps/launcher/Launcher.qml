@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import Quickshell.Hyprland
 import "../../../components"
 import "../../../components/action"
 import "../../../services"
@@ -24,6 +25,41 @@ PanelWindow {
 
     function toggle() { visible = !visible }
 
+    function launchEntry(entry, newWorkspace) {
+        if (!entry) return
+        if (newWorkspace) {
+            if (workspaceProcess.running) {
+                console.warn("Launcher: a workspace change is already in progress")
+                return
+            }
+            workspaceProcess.entry = entry
+            workspaceProcess.running = true
+        } else {
+            entry.execute()
+            root.visible = false
+        }
+    }
+
+    Process {
+        id: workspaceProcess
+        property var entry: null
+        command: ["hyprctl", "dispatch", Hyprland.usingLua
+            ? 'hl.dsp.focus({ workspace = "empty" })'
+            : "workspace empty"]
+        stdout: StdioCollector { id: workspaceOutput }
+        stderr: SplitParser { onRead: line => console.warn("Launcher workspace:", line) }
+        onExited: (exitCode, exitStatus) => {
+            const pendingEntry = entry
+            entry = null
+            if (exitCode !== 0 || exitStatus !== 0) {
+                console.warn("Launcher workspace change failed:", exitCode, exitStatus, workspaceOutput.text)
+                return
+            }
+            if (pendingEntry) pendingEntry.execute()
+            root.visible = false
+        }
+    }
+
     function toggleApplet(applet) {
         root.activeApplet = (root.activeApplet === applet) ? null : applet
         list.currentIndex = 0
@@ -41,6 +77,10 @@ PanelWindow {
 
     property bool detailsVisible: false
     readonly property int detailsWidth: 280
+    readonly property real launcherWidth: Math.min(
+        Math.max(0, width - 32 - (detailsVisible ? detailsWidth : 0)),
+        Math.max(560, Math.round(width * 0.35))
+    )
     readonly property var selectedEntry: list.currentIndex >= 0
         && list.currentIndex < results.length ? results[list.currentIndex] : null
 
@@ -116,7 +156,7 @@ PanelWindow {
 
     Rectangle {
         anchors.centerIn: parent
-        width: root.implicitWidth + (root.detailsVisible ? root.detailsWidth : 0)
+        width: root.launcherWidth + (root.detailsVisible ? root.detailsWidth : 0)
         height: root.implicitHeight
         radius: Theme.cornerRadius
         color: Qt.rgba(
@@ -134,7 +174,7 @@ PanelWindow {
 
         Rectangle {
             id: launcherPanel
-            width: root.implicitWidth
+            width: root.launcherWidth
             height: root.implicitHeight
             anchors.left: parent.left
             color: "transparent"
@@ -243,12 +283,14 @@ PanelWindow {
                                 }
                             }
                         }
-                        Keys.onReturnPressed: {
+                        Keys.onReturnPressed: function(event) {
                             if (root.activeApplet) {
                                 root.activeApplet.submit()
                             } else if (root.selectedEntry) {
-                                root.selectedEntry.execute()
-                                root.visible = false
+                                root.launchEntry(
+                                    root.selectedEntry,
+                                    (event.modifiers & Qt.ControlModifier) !== 0
+                                )
                             } else {
                                 webApplet.search()
                             }
@@ -424,27 +466,64 @@ PanelWindow {
                                 ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.14)
                                 : "transparent"
 
-                            Row {
-                                anchors.fill: parent
+                            Image {
+                                id: appIcon
+                                anchors.left: parent.left
                                 anchors.leftMargin: 10
-                                spacing: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: 22
+                                height: 22
+                                source: Quickshell.iconPath(
+                                    modelData.icon,
+                                    "application-x-executable"
+                                )
+                            }
 
-                                Image {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    width: 22
+                            Text {
+                                anchors.left: appIcon.right
+                                anchors.leftMargin: 10
+                                anchors.right: selected ? workspaceHint.left : parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: modelData.name
+                                color: Theme.text
+                                font.family: Theme.fontFamily
+                                font.pixelSize: Theme.fontSize
+                                elide: Text.ElideRight
+                            }
+
+                            Row {
+                                id: workspaceHint
+                                visible: selected
+                                anchors.right: parent.right
+                                anchors.rightMargin: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: 4
+
+                                KeyCap {
+                                    keyText: "Ctrl"
                                     height: 22
-                                    source: Quickshell.iconPath(
-                                        modelData.icon,
-                                        "application-x-executable"
-                                    )
                                 }
-
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
-                                    text: modelData.name
-                                    color: Theme.text
+                                    text: "+"
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
+                                    font.family: Theme.monoFont
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "[" + I18n.t("Lancer") + "]"
+                                    color: Theme.accent
+                                    font.family: Theme.monoFont
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: I18n.t("Nouveau workspace")
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
                                     font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fontSize
+                                    font.pixelSize: Theme.fontSize - 2
                                 }
                             }
 
@@ -454,10 +533,12 @@ PanelWindow {
 
                                 onEntered: list.currentIndex = index
 
-                                onClicked: {
+                                onClicked: function(mouse) {
                                     list.currentIndex = index
-                                    modelData.execute()
-                                    root.visible = false
+                                    root.launchEntry(
+                                        modelData,
+                                        (mouse.modifiers & Qt.ControlModifier) !== 0
+                                    )
                                 }
                             }
                         }
