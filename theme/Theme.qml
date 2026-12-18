@@ -144,6 +144,7 @@ Singleton {
     property string settingsScreen: "focused"
     property bool autoLockEnabled: true
     property int autoLockTimeoutMinutes: 20
+    property bool lockScreenParticlesEnabled: true
     property bool autoSleepEnabled: false
     property int autoSleepTimeoutMinutes: 10
     property string autoSleepAction: "suspend"
@@ -384,6 +385,10 @@ Singleton {
                 && watchers.autoLockTimeoutMinutes <= 2147483647
                 ? watchers.autoLockTimeoutMinutes
                 : 20
+        root.lockScreenParticlesEnabled =
+            typeof watchers?.lockScreenParticlesEnabled === "boolean"
+                ? watchers.lockScreenParticlesEnabled
+                : true
         root.autoSleepEnabled =
             typeof watchers?.autoSleepEnabled === "boolean"
                 ? watchers.autoSleepEnabled

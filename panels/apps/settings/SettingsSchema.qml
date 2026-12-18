@@ -161,7 +161,8 @@ QtObject {
                               { label: I18n.t("Court"), value: "short" },
                               { label: I18n.t("Normal"), value: "normal" },
                               { label: I18n.t("Long"), value: "long" }
-                          ] }
+                          ] },
+                        { path: "watchers.lockScreenParticlesEnabled", label: I18n.t("Particules de l'écran de verrouillage"), type: "bool", defaultValue: true }
                     ]
                 },
                 {
@@ -475,7 +476,7 @@ QtObject {
         },
         {
             name: I18n.t("Fenêtres flottantes"),
-            icon: "wallpaper",
+            icon: "picture_in_picture_alt",
             sections: [
                 {
                     title: I18n.t("Fenêtres flottantes"),

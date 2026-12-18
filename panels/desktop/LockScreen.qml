@@ -3,6 +3,7 @@ import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Pam
+import "../../components"
 import "../../components/action"
 import "../../services"
 import "../../theme"
@@ -10,32 +11,16 @@ import "../../theme"
 WlSessionLock {
     id: sessionLock
     locked: false
-    
+
     property string clockTime: ""
     property string dateText: ""
-    
+
     function updateDateTime() {
         const now = new Date()
-        clockTime = now.toLocaleString(Qt.locale("fr_FR"), "hh:mm")
-        
-        const days = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"]
-        const months = ["janvier", "février", "mars", "avril", "mai", "juin",
-                        "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-        const day = days[now.getDay()]
-        const date = now.getDate()
-        const month = months[now.getMonth()]
-        dateText = day + ", " + date + " " + month
-    }
-    
-    Component.onCompleted: {
-        updateDateTime()
-    }
-    
-    Timer {
-        interval: 60000
-        running: true
-        repeat: true
-        onTriggered: updateDateTime()
+        clockTime = Qt.formatDateTime(now, "HH:mm")
+        dateText = Qt.formatDateTime(
+            now, "dddd, d MMMM", Qt.locale(I18n.language)
+        )
     }
 
     function lock() {
@@ -48,8 +33,42 @@ WlSessionLock {
         Item {
             id: surface
             anchors.fill: parent
+
             property string authMessage: ""
             property string authMessageSource: "qs"
+
+            property real intro: 0
+            property real introLeft: 0
+            property real introRight: 0
+
+            readonly property int idleDelay: 5000
+            readonly property real idleOpacity: 0.4
+            readonly property int fadeOutDuration: 3200
+            readonly property int fadeInDuration: 450
+            property bool idle: false
+            property real formOpacity: idle ? idleOpacity : 1.0
+
+            Behavior on formOpacity {
+                NumberAnimation {
+                    duration: AnimationService.duration(
+                        surface.idle
+                            ? surface.fadeOutDuration
+                            : surface.fadeInDuration
+                    )
+                    easing.type: surface.idle
+                        ? Easing.InOutQuad
+                        : Easing.OutCubic
+                }
+            }
+
+            function textAlpha(alpha) {
+                return Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, alpha)
+            }
+
+            function wake() {
+                idle = false
+                idleTimer.restart()
+            }
 
             function authenticate() {
                 if (pam.active)
@@ -69,6 +88,69 @@ WlSessionLock {
                     pam.respond(password.text)
             }
 
+            Component.onCompleted: introAnim.start()
+
+            ParallelAnimation {
+                id: introAnim
+
+                NumberAnimation {
+                    target: surface; property: "intro"; to: 1
+                    duration: AnimationService.duration(500)
+                    easing.type: Easing.OutCubic
+                }
+
+                SequentialAnimation {
+                    PauseAnimation { duration: AnimationService.duration(120) }
+                    NumberAnimation {
+                        target: surface; property: "introLeft"; to: 1
+                        duration: AnimationService.duration(600)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                SequentialAnimation {
+                    PauseAnimation { duration: AnimationService.duration(220) }
+                    NumberAnimation {
+                        target: surface; property: "introRight"; to: 1
+                        duration: AnimationService.duration(600)
+                        easing.type: Easing.OutCubic
+                    }
+                }
+            }
+
+            Timer {
+                id: idleTimer
+                interval: surface.idleDelay
+                running: true
+                onTriggered: {
+                    if (!pam.active)
+                        surface.idle = true
+                }
+            }
+
+            Timer {
+                interval: 1000
+                repeat: true
+                running: true
+                triggeredOnStart: true
+                onTriggered: sessionLock.updateDateTime()
+            }
+
+            HoverHandler {
+                property real lastX: -100
+                property real lastY: -100
+
+                onPointChanged: {
+                    const x = point.position.x
+                    const y = point.position.y
+                    if (Math.abs(x - lastX) + Math.abs(y - lastY) > 4) {
+                        lastX = x
+                        lastY = y
+                        surface.wake()
+                    }
+                }
+            }
+
             Image {
                 anchors.fill: parent
                 visible: Theme.wallpaper !== ""
@@ -76,10 +158,12 @@ WlSessionLock {
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
                 cache: false
+                opacity: surface.intro
             }
 
             Rectangle {
                 anchors.fill: parent
+                opacity: surface.intro
                 gradient: Gradient {
                     GradientStop { position: 0.0; color: "#b3000000" }
                     GradientStop { position: 0.5; color: "#99000000" }
@@ -87,21 +171,11 @@ WlSessionLock {
                 }
             }
 
-            Timer {
-                id: clock
-                interval: 1000
-                repeat: true
-                running: true
-                onTriggered: {
-                    sessionLock.clockTime =
-                        Qt.formatDateTime(new Date(), "HH:mm")
-                    sessionLock.dateText =
-                        Qt.formatDateTime(
-                            new Date(),
-                            "dddd, d MMMM",
-                            Qt.locale(I18n.language)
-                        )
-                }
+            ParticleField {
+                anchors.fill: parent
+                opacity: surface.intro
+                visible: Theme.lockScreenParticlesEnabled
+                    && AnimationService.showDuration > 0
             }
 
             Row {
@@ -118,6 +192,8 @@ WlSessionLock {
                         lockInfo.implicitHeight,
                         cardContent.implicitHeight
                     )
+                    opacity: surface.introLeft
+                    transform: Translate { x: (1 - surface.introLeft) * -24 }
 
                     Column {
                         id: lockInfo
@@ -164,14 +240,15 @@ WlSessionLock {
                                 color: Theme.text
                                 font.family: Theme.fontFamily
                                 font.pixelSize: Math.min(84, lockInfo.width * 0.2)
-                                font.weight: Font.Light
+                                font.bold: false
+                                font.weight: Font.ExtraLight
                                 horizontalAlignment: Text.AlignRight
                             }
 
                             Text {
                                 width: parent.width
                                 text: sessionLock.dateText
-                                color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.78)
+                                color: surface.textAlpha(0.78)
                                 font.family: Theme.fontFamily
                                 font.pixelSize: 16
                                 horizontalAlignment: Text.AlignRight
@@ -184,6 +261,7 @@ WlSessionLock {
                     id: separator
                     width: 1
                     height: leftBlock.height
+                    opacity: surface.introLeft
 
                     Rectangle {
                         anchors.centerIn: parent
@@ -199,6 +277,8 @@ WlSessionLock {
                     width: (lockLayout.width - lockLayout.spacing * 2
                         - separator.width) * 0.54
                     height: leftBlock.height
+                    opacity: surface.introRight
+                    transform: Translate { x: (1 - surface.introRight) * 24 }
 
                     Column {
                         id: cardContent
@@ -222,17 +302,13 @@ WlSessionLock {
                             width: parent.width
                             height: 48
                             radius: Theme.cornerRadius
+                            opacity: surface.formOpacity
                             color: Theme.componentSurface
                             border.width: 1
                             border.color: password.activeFocus
                                 ? Theme.accent
                                 : passwordHover.hovered
-                                    ? Qt.rgba(
-                                        Theme.text.r,
-                                        Theme.text.g,
-                                        Theme.text.b,
-                                        0.4
-                                    )
+                                    ? surface.textAlpha(0.4)
                                     : Theme.componentBorder
 
                             Behavior on border.color {
@@ -260,6 +336,7 @@ WlSessionLock {
                                 focus: true
                                 clip: true
                                 onAccepted: surface.authenticate()
+                                onTextChanged: surface.wake()
 
                                 Text {
                                     anchors.fill: parent
@@ -267,12 +344,7 @@ WlSessionLock {
                                     verticalAlignment: Text.AlignVCenter
                                     horizontalAlignment: Text.AlignLeft
                                     text: I18n.t("Mot de passe")
-                                    color: Qt.rgba(
-                                        Theme.text.r,
-                                        Theme.text.g,
-                                        Theme.text.b,
-                                        0.42
-                                    )
+                                    color: surface.textAlpha(0.42)
                                     font: password.font
                                     visible: password.text.length === 0
                                 }
@@ -290,6 +362,7 @@ WlSessionLock {
                             stretched: true
                             highlighted: true
                             tint: 1
+                            opacity: surface.formOpacity
                             onClicked: surface.authenticate()
                         }
 
@@ -300,16 +373,11 @@ WlSessionLock {
                                     + surface.authMessage
                                 : pam.message !== ""
                                     ? "[pam] " + pam.message
-                                    : I18n.t("Appuyez sur Entrée pour déverrouiller")
+                                    : "standby"
                             color: surface.authMessage !== ""
                                 || pam.messageIsError
                                 ? Theme.danger
-                                : Qt.rgba(
-                                    Theme.text.r,
-                                    Theme.text.g,
-                                    Theme.text.b,
-                                    0.58
-                                )
+                                : surface.textAlpha(0.58)
                             font.family: Theme.fontFamily
                             font.pixelSize: 12
                             horizontalAlignment: Text.AlignLeft
@@ -336,23 +404,25 @@ WlSessionLock {
                 }
 
                 onCompleted: result => {
-                    if (result === PamResult.Success)
-                        sessionLock.locked = false
-                    else {
-                        surface.authMessageSource = "pam"
-                        password.clear()
-                        password.forceActiveFocus()
+                    surface.wake()
 
-                        if (result === PamResult.Failed)
-                            surface.authMessage =
-                                I18n.t("Mot de passe incorrect.")
-                        else if (result === PamResult.MaxTries)
-                            surface.authMessage =
-                                I18n.t("Nombre maximal de tentatives atteint.")
-                        else if (surface.authMessage === "")
-                            surface.authMessage =
-                                I18n.t("Échec de l'authentification PAM.")
+                    if (result === PamResult.Success) {
+                        sessionLock.locked = false
+                        return
                     }
+
+                    surface.authMessageSource = "pam"
+                    password.clear()
+                    password.forceActiveFocus()
+
+                    if (result === PamResult.Failed)
+                        surface.authMessage = I18n.t("Mot de passe incorrect.")
+                    else if (result === PamResult.MaxTries)
+                        surface.authMessage =
+                            I18n.t("Nombre maximal de tentatives atteint.")
+                    else if (surface.authMessage === "")
+                        surface.authMessage =
+                            I18n.t("Échec de l'authentification PAM.")
                 }
             }
         }

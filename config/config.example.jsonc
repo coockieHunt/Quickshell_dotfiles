@@ -11,12 +11,11 @@
         "buttonHover": "#262b2e",
     },
 
-
     // "focused" = screen where the cursor/active window is
     // "primary" = main screen, if your compositor exposes it
     // otherwise, enter an output name, e.g. "DP-1"
     "display": {
-        "settingsScreen": "focused"
+        "settingsScreen": "focused",
     },
 
     // Highlights the central island border while the Super key is held.
@@ -28,13 +27,14 @@
 
     // Sets the Hyprland Lua file read by the keyboard shortcuts panel.
     "macros": {
-        "file": "~/.config/hypr/keybinding.lua"
+        "file": "~/.config/hypr/keybinding.lua",
     },
 
     // Defines system sounds, inactivity locking, and automatic sleep settings.
     "watchers": {
         "autoLockEnabled": true,
         "autoLockTimeoutMinutes": 20,
+        "lockScreenParticlesEnabled": true,
         "autoSleepEnabled": false,
         "autoSleepTimeoutMinutes": 10,
         "autoSleepAction": "suspend", // "suspend" or "hibernate"
@@ -72,8 +72,7 @@
         "barHeight": 30,
         "spacing": 8,
         "language": "en",
-        // Controls Quickshell animation speed, not functional timeouts or Hyprland animations.
-        "animationMode": "normal" // "disabled", "short", "normal", or "long"
+        "animationMode": "normal", // "disabled", "short", "normal", or "long"
     },
 
     // Chooses the default control panel view.
@@ -85,7 +84,7 @@
     "notifications": {
         "position": "top-right",
         "margin": 16,
-        "compact_notify": false
+        "compact_notify": false,
     },
 
     // Sets the web search URL and launcher mode prefixes, including emoji.
@@ -94,7 +93,7 @@
         "webPrefix": "?",
         "termPrefix": ">",
         "calcPrefix": "=",
-        "emojiPrefix": ":"
+        "emojiPrefix": ":",
     },
 
     // Sets the weather shown in the bar (Open-Meteo, no API key needed).
@@ -184,16 +183,15 @@
         "tertiary": "Tertiary",
     },
 
-
     // Toggles the floating/tiled button in the bar.
     "floatingWindows": {
         "toggleFloating": true,
         "snapOnDrag": true,
-        "snapCorners": false
+        "snapCorners": false,
     },
 
     // Workspace settings.
     "workspaceIndicator": {
-        "showInactive": true
-    }
+        "showInactive": true,
+    },
 }

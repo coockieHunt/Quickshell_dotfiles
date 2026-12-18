@@ -104,6 +104,8 @@ QtObject {
                         1,
                         2147483647
                     ))
+                && (watchers.lockScreenParticlesEnabled === undefined
+                    || typeof watchers.lockScreenParticlesEnabled === "boolean")
                 && (watchers.autoSleepEnabled === undefined
                     || typeof watchers.autoSleepEnabled === "boolean")
                 && (watchers.autoSleepTimeoutMinutes === undefined
