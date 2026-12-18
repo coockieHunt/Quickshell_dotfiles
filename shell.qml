@@ -105,6 +105,11 @@ Scope {
     }
 
     IpcHandler {
+        target: "macro"
+        function toggle(): void { macro.panelOpen = !macro.panelOpen }
+    }
+
+    IpcHandler {
         target: "notifications"
         function colorCopied(color: string): void {
             NotificationService.notify("colorCopied", { color: color })

@@ -130,6 +130,8 @@ Ajuste le chemin dans [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profi
 | `bar` | `qs ipc call bar hide` |
 | `bar` | `qs ipc call bar show` |
 | `lockscreen` | `qs ipc call lockscreen lock` |
+| `macro` | `qs ipc call macro toggle` |
+
 
 Replace `<color>` with a color value, for example `"#ff0000"`.
 

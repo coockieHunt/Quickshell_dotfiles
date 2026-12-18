@@ -52,7 +52,6 @@ local macros = {
         { desc = "Terminal plein écran", keys = "SUPER + SHIFT + T", action = "exec", arg = "${terminal} --start-as=fullscreen" },
         { desc = "Gestionnaire de fichiers", keys = "SUPER + E", action = "exec", arg = "${fileManager}" },
         { desc = "Sélecteur de couleur", keys = "SUPER + C", action = "exec", arg = "${scripts}pick-color.sh" },
-        { desc = "Historique du presse-papiers", keys = "SUPER + SHIFT + V", action = "exec", arg = "${QS}clipboard toggle" },
       },
     },
     {
@@ -63,6 +62,8 @@ local macros = {
         { desc = "Panneau de contrôle", keys = "SUPER + N", action = "exec", arg = "${QS}control-panel toggle" },
         { desc = "Afficher / masquer la barre", keys = "SUPER + B", action = "exec", arg = "${QS}bar toggle" },
         { desc = "Menu d'alimentation", keys = "SUPER + X", action = "exec", arg = "${QS}power toggle" },
+        { desc = "Afficher les raccourcis clavier", keys = "SUPER + K",action = "exec", arg = "${QS}macro toggle" },
+        { desc = "Historique du presse-papiers", keys = "SUPER + SHIFT + v", action = "exec", arg = "${QS}clipboard toggle" },
       },
     },
     {
