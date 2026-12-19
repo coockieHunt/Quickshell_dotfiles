@@ -508,6 +508,16 @@ QtObject {
             warning: I18n.t("Ces réglages avancés peuvent modifier le comportement du système. Vérifie les valeurs avant de les enregistrer."),
             sections: [
                 {
+                    title: I18n.t("Lanceur"),
+                    fields: [
+                        { path: "launcher.fullscreenDelayMs",
+                          label: I18n.t("Délai avant le plein écran"),
+                          type: "slider", minimumValue: 0, maximumValue: 10000,
+                          stepSize: 100, unit: " ms",
+                          defaultValue: Theme.launcherFullscreenDelayMs }
+                    ]
+                },
+                {
                     title: I18n.t("Mode de l’appareil"),
                     description: I18n.t("Automatique détecte le châssis et les batteries système. Desktop masque les contrôles mobiles ; Mobile les force si la détection automatique est incorrecte."),
                     fields: [

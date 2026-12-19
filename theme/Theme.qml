@@ -183,6 +183,7 @@ Singleton {
     property string launcherTermPrefix: ">"
     property string launcherCalcPrefix: "="
     property string launcherEmojiPrefix: ":"
+    property int launcherFullscreenDelayMs: 1500
 
     property var weather: ({
         enabled: true,
@@ -464,6 +465,7 @@ Singleton {
             root.launcherWebPrefix = launcher.webPrefix ?? "?"
             root.launcherTermPrefix = launcher.termPrefix ?? ">"
             root.launcherCalcPrefix = launcher.calcPrefix ?? "="
+            root.launcherFullscreenDelayMs = launcher.fullscreenDelayMs ?? 1500
             const configuredPrefixes = [
                 root.launcherWebPrefix,
                 root.launcherTermPrefix,

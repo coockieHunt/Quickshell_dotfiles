@@ -16,6 +16,9 @@ PanelWindow {
     property var activeApplet: null
     readonly property bool appMode: activeApplet === null
 
+    property bool ctrlHeld: false
+    property bool altHeld: false
+
     readonly property var applets: [webApplet, termApplet, calcApplet, emojiApplet]
 
     readonly property string activePrefix: activeApplet ? activeApplet.prefix + " " : ""
@@ -25,7 +28,13 @@ PanelWindow {
 
     function toggle() { visible = !visible }
 
-    function launchEntry(entry, newWorkspace) {
+    function runEntry(entry, fullscreen) {
+        entry.execute()
+        root.visible = false
+        if (fullscreen)
+            fullscreenTimer.restart()
+    }
+    function launchEntry(entry, newWorkspace, fullscreen) {
         if (!entry) return
         if (newWorkspace) {
             if (workspaceProcess.running) {
@@ -33,16 +42,17 @@ PanelWindow {
                 return
             }
             workspaceProcess.entry = entry
+            workspaceProcess.fullscreen = fullscreen === true
             workspaceProcess.running = true
         } else {
-            entry.execute()
-            root.visible = false
+            runEntry(entry, fullscreen === true)
         }
     }
 
     Process {
         id: workspaceProcess
         property var entry: null
+        property bool fullscreen: false
         command: ["hyprctl", "dispatch", Hyprland.usingLua
             ? 'hl.dsp.focus({ workspace = "empty" })'
             : "workspace empty"]
@@ -50,13 +60,37 @@ PanelWindow {
         stderr: SplitParser { onRead: line => console.warn("Launcher workspace:", line) }
         onExited: (exitCode, exitStatus) => {
             const pendingEntry = entry
+            const pendingFullscreen = fullscreen
             entry = null
+            fullscreen = false
             if (exitCode !== 0 || exitStatus !== 0) {
                 console.warn("Launcher workspace change failed:", exitCode, exitStatus, workspaceOutput.text)
                 return
             }
-            if (pendingEntry) pendingEntry.execute()
-            root.visible = false
+            if (pendingEntry) root.runEntry(pendingEntry, pendingFullscreen)
+            else root.visible = false
+        }
+    }
+
+    Timer {
+        id: fullscreenTimer
+        interval: Theme.launcherFullscreenDelayMs
+        repeat: false
+        onTriggered: fullscreenProcess.running = true
+    }
+
+    Process {
+        id: fullscreenProcess
+        command: Hyprland.usingLua
+            ? ["hyprctl", "dispatch", 'hl.dsp.window.fullscreen({ action = "set", mode = "fullscreen" })']
+            : ["hyprctl", "dispatch", "fullscreen", "0"]
+        stdout: StdioCollector { id: fullscreenOutput }
+        stderr: SplitParser { onRead: line => console.warn("Launcher fullscreen:", line) }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || exitStatus !== 0)
+                console.warn("Launcher fullscreen failed:", exitCode, exitStatus, fullscreenOutput.text)
+            else if (fullscreenOutput.text.trim().startsWith("warning:"))
+                console.warn("Launcher fullscreen:", fullscreenOutput.text.trim())
         }
     }
 
@@ -87,6 +121,8 @@ PanelWindow {
     onVisibleChanged: {
         if (visible) {
             root.activeApplet = null
+            root.ctrlHeld = false
+            root.altHeld = false
             search.text = ""
             list.currentIndex = 0
             search.forceActiveFocus()
@@ -259,6 +295,9 @@ PanelWindow {
                                 root.activeApplet.handleNavigation(Qt.Key_Right, 1)
                         }
                         Keys.onPressed: function(event) {
+                            if (event.key === Qt.Key_Control) root.ctrlHeld = true
+                            if (event.key === Qt.Key_Alt) root.altHeld = true
+
                             if (event.key === Qt.Key_Backspace
                                 && !root.appMode
                                 && search.text.length === 0) {
@@ -283,13 +322,18 @@ PanelWindow {
                                 }
                             }
                         }
+                        Keys.onReleased: function(event) {
+                            if (event.key === Qt.Key_Control) root.ctrlHeld = false
+                            if (event.key === Qt.Key_Alt) root.altHeld = false
+                        }
                         Keys.onReturnPressed: function(event) {
                             if (root.activeApplet) {
                                 root.activeApplet.submit()
                             } else if (root.selectedEntry) {
                                 root.launchEntry(
                                     root.selectedEntry,
-                                    (event.modifiers & Qt.ControlModifier) !== 0
+                                    (event.modifiers & Qt.ControlModifier) !== 0,
+                                    (event.modifiers & Qt.AltModifier) !== 0
                                 )
                             } else {
                                 webApplet.search()
@@ -342,7 +386,7 @@ PanelWindow {
                         }
 
                         Text {
-                            text: "information"
+                            text: I18n.t("Informations")
                             anchors.verticalCenter: parent.verticalCenter
                             color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
                             font.family: Theme.fontFamily
@@ -494,16 +538,50 @@ PanelWindow {
 
                             Row {
                                 id: workspaceHint
-                                visible: selected
+                                visible: selected && root.appMode
                                 anchors.right: parent.right
                                 anchors.rightMargin: 10
                                 anchors.verticalCenter: parent.verticalCenter
                                 spacing: 4
 
-                                KeyCap {
-                                    keyText: "Ctrl"
-                                    height: 22
+                                Text {
+                                    visible: root.ctrlHeld || root.altHeld
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: root.altHeld
+                                        ? I18n.t("Plein écran")
+                                        : I18n.t("Nouveau workspace")
+                                    color: Theme.accent
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: Theme.fontSize - 2
                                 }
+
+                                KeyCap {
+                                    visible: root.ctrlHeld || !root.altHeld
+                                    keyText: "Ctrl"
+                                    height: 20
+                                    accentColor: root.ctrlHeld
+                                        ? Theme.accent
+                                        : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
+                                }
+
+                                Text {
+                                    visible: !root.ctrlHeld && !root.altHeld
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: "·"
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.4)
+                                    font.family: Theme.monoFont
+                                    font.pixelSize: Theme.fontSize - 2
+                                }
+
+                                KeyCap {
+                                    visible: root.altHeld || !root.ctrlHeld
+                                    keyText: "Alt"
+                                    height: 20
+                                    accentColor: root.altHeld
+                                        ? Theme.accent
+                                        : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
+                                }
+
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "+"
@@ -511,20 +589,15 @@ PanelWindow {
                                     font.family: Theme.monoFont
                                     font.pixelSize: Theme.fontSize - 2
                                 }
+
                                 Text {
                                     anchors.verticalCenter: parent.verticalCenter
                                     text: "[" + I18n.t("Lancer") + "]"
-                                    color: Theme.accent
+                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
                                     font.family: Theme.monoFont
                                     font.pixelSize: Theme.fontSize - 2
                                 }
-                                Text {
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    text: I18n.t("Nouveau workspace")
-                                    color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
-                                    font.family: Theme.fontFamily
-                                    font.pixelSize: Theme.fontSize - 2
-                                }
+
                             }
 
                             MouseArea {
@@ -537,13 +610,13 @@ PanelWindow {
                                     list.currentIndex = index
                                     root.launchEntry(
                                         modelData,
-                                        (mouse.modifiers & Qt.ControlModifier) !== 0
+                                        (mouse.modifiers & Qt.ControlModifier) !== 0,
+                                        (mouse.modifiers & Qt.AltModifier) !== 0
                                     )
                                 }
                             }
                         }
                     }
-
                     Column {
                         id: emojiPicker
                         anchors.fill: parent
