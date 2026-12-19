@@ -3,3 +3,7 @@ WebApplet 1.0 applets/web/WebApplet.qml
 TermApplet 1.0 applets/term/TermApplet.qml
 CalcApplet 1.0 applets/calc/CalcApplet.qml
 EmojiApplet 1.0 applets/emoji/EmojiApplet.qml
+LauncherSearchBox 1.0 LauncherSearchBox.qml
+LauncherResultsArea 1.0 LauncherResultsArea.qml
+LauncherFooter 1.0 LauncherFooter.qml
+LauncherDetailsPanel 1.0 LauncherDetailsPanel.qml

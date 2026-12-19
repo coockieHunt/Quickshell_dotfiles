@@ -7,7 +7,10 @@ Item {
     function filterApplications(applications, query) {
         const normalizedQuery = query.trim().toLowerCase()
         return applications
-            .filter(entry => entry.name.toLowerCase().includes(normalizedQuery))
+            .filter(entry => entry.name.toLowerCase().includes(normalizedQuery)
+                || (entry.keywords || []).some(
+                    keyword => keyword.toLowerCase().includes(normalizedQuery)
+                ))
             .sort((a, b) => a.name.localeCompare(b.name))
     }
 
