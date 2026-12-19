@@ -69,8 +69,8 @@ QtObject {
                 && validPrefix(launcher.termPrefix)
                 && validPrefix(launcher.calcPrefix)
                 && validPrefix(launcher.emojiPrefix)
-                && (launcher.fullscreenDelayMs === undefined
-                    || intInRange(launcher.fullscreenDelayMs, 0, 10000))
+                && (launcher.floatingSizePercent === undefined
+                    || intInRange(launcher.floatingSizePercent, 20, 100))
                 && new Set(prefixes).size === prefixes.length)
     }
 

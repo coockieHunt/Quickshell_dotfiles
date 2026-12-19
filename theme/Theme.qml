@@ -183,7 +183,7 @@ Singleton {
     property string launcherTermPrefix: ">"
     property string launcherCalcPrefix: "="
     property string launcherEmojiPrefix: ":"
-    property int launcherFullscreenDelayMs: 1500
+    property int launcherFloatingSizePercent: 80
 
     property var weather: ({
         enabled: true,
@@ -459,13 +459,13 @@ Singleton {
                 : controlPanel.defaultMode
         root.notificationPosition = notifications?.position || "top-right"
         root.notificationCompact = notifications?.compact_notify ?? false
+        root.launcherFloatingSizePercent = launcher?.floatingSizePercent ?? 80
 
         if (launcher) {
             root.launcherSearchUrl = launcher.searchUrl
             root.launcherWebPrefix = launcher.webPrefix ?? "?"
             root.launcherTermPrefix = launcher.termPrefix ?? ">"
             root.launcherCalcPrefix = launcher.calcPrefix ?? "="
-            root.launcherFullscreenDelayMs = launcher.fullscreenDelayMs ?? 1500
             const configuredPrefixes = [
                 root.launcherWebPrefix,
                 root.launcherTermPrefix,

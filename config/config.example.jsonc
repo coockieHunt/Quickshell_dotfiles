@@ -87,13 +87,14 @@
         "compact_notify": false,
     },
 
-    // Sets the web search URL and launcher mode prefixes, including emoji.
+    // Sets the web search URL, mode prefixes, and floating window size.
     "launcher": {
         "searchUrl": "https://duckduckgo.com/?q={query}",
         "webPrefix": "?",
         "termPrefix": ">",
         "calcPrefix": "=",
         "emojiPrefix": ":",
+        "floatingSizePercent": 80,
     },
 
     // Sets the weather shown in the bar (Open-Meteo, no API key needed).

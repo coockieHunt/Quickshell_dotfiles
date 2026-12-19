@@ -116,7 +116,7 @@ Item {
                 Text {
                     visible: launcher.ctrlHeld || launcher.altHeld
                     anchors.verticalCenter: parent.verticalCenter
-                    text: launcher.altHeld ? I18n.t("Plein écran") : I18n.t("Nouveau workspace")
+                    text: launcher.altHeld ? I18n.t("Mode flottant") : I18n.t("Nouveau workspace")
                     color: Theme.accent
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize - 2

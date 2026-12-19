@@ -21,7 +21,7 @@ Singleton {
         fonts: "Defines global fonts and sizes.",
         ui: "Sets shared corner and border styles.",
         controlPanel: "Chooses the default control panel view.",
-        launcher: "Sets the launcher search URL, mode prefixes, and fullscreen delay.",
+        launcher: "Sets the launcher search URL, mode prefixes, and floating window size.",
         weather: "Sets the weather shown in the bar (Open-Meteo, no API key needed).",
         apps: "Sets the network managers, terminal, and file-opening applications.",
         panel: "Sets bar actions. Use \"none\" to disable a right-click action.",

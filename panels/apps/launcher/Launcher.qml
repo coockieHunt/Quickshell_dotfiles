@@ -27,13 +27,42 @@ PanelWindow {
 
     function toggle() { visible = !visible }
 
-    function runEntry(entry, fullscreen) {
-        entry.execute()
+    function runEntry(entry, floating) {
+        if (floating) {
+            if (floatingProcess.running) {
+                console.warn("Launcher: a floating launch is already in progress")
+                return
+            }
+            const args = Array.from(entry.command)
+            if (args.length === 0) {
+                console.warn("Launcher: application has no command:", entry.id)
+                return
+            }
+            const quoteShell = value => "'" + value.replace(/'/g, "'\\''") + "'"
+            const command = (entry.workingDirectory
+                ? "cd " + quoteShell(entry.workingDirectory) + " && " : "")
+                + "exec " + args.map(quoteShell).join(" ")
+            const fraction = Theme.launcherFloatingSizePercent / 100
+            const size = "monitor_w*" + fraction + " monitor_h*" + fraction
+            if (Hyprland.usingLua) {
+                const luaCommand = '"' + command.replace(/[\x00-\x1f\x7f\\"]/g, char => {
+                    if (char === "\\" || char === '"')
+                        return "\\" + char
+                    return "\\" + String(char.charCodeAt(0)).padStart(3, "0")
+                }) + '"'
+                floatingProcess.command = ["hyprctl", "dispatch",
+                    "hl.dsp.exec_cmd(" + luaCommand + ", { float = true, center = true, size = \"" + size + "\", max_size = \"" + size + "\" })"]
+            } else {
+                floatingProcess.command = ["hyprctl", "dispatch", "exec",
+                    "[float;center;size " + size + ";max_size " + size + "] " + command]
+            }
+            floatingProcess.running = true
+        } else {
+            entry.execute()
+        }
         root.visible = false
-        if (fullscreen)
-            fullscreenTimer.restart()
     }
-    function launchEntry(entry, newWorkspace, fullscreen) {
+    function launchEntry(entry, newWorkspace, floating) {
         if (!entry) return
         if (newWorkspace) {
             if (workspaceProcess.running) {
@@ -41,17 +70,17 @@ PanelWindow {
                 return
             }
             workspaceProcess.entry = entry
-            workspaceProcess.fullscreen = fullscreen === true
+            workspaceProcess.floating = floating === true
             workspaceProcess.running = true
         } else {
-            runEntry(entry, fullscreen === true)
+            runEntry(entry, floating === true)
         }
     }
 
     Process {
         id: workspaceProcess
         property var entry: null
-        property bool fullscreen: false
+        property bool floating: false
         command: ["hyprctl", "dispatch", Hyprland.usingLua
             ? 'hl.dsp.focus({ workspace = "empty" })'
             : "workspace empty"]
@@ -59,37 +88,27 @@ PanelWindow {
         stderr: SplitParser { onRead: line => console.warn("Launcher workspace:", line) }
         onExited: (exitCode, exitStatus) => {
             const pendingEntry = entry
-            const pendingFullscreen = fullscreen
+            const pendingFloating = floating
             entry = null
-            fullscreen = false
+            floating = false
             if (exitCode !== 0 || exitStatus !== 0) {
                 console.warn("Launcher workspace change failed:", exitCode, exitStatus, workspaceOutput.text)
                 return
             }
-            if (pendingEntry) root.runEntry(pendingEntry, pendingFullscreen)
+            if (pendingEntry) root.runEntry(pendingEntry, pendingFloating)
             else root.visible = false
         }
     }
 
-    Timer {
-        id: fullscreenTimer
-        interval: Theme.launcherFullscreenDelayMs
-        repeat: false
-        onTriggered: fullscreenProcess.running = true
-    }
-
     Process {
-        id: fullscreenProcess
-        command: Hyprland.usingLua
-            ? ["hyprctl", "dispatch", 'hl.dsp.window.fullscreen({ action = "set", mode = "fullscreen" })']
-            : ["hyprctl", "dispatch", "fullscreen", "0"]
-        stdout: StdioCollector { id: fullscreenOutput }
-        stderr: SplitParser { onRead: line => console.warn("Launcher fullscreen:", line) }
+        id: floatingProcess
+        stdout: StdioCollector { id: floatingOutput }
+        stderr: SplitParser { onRead: line => console.warn("Launcher floating:", line) }
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0 || exitStatus !== 0)
-                console.warn("Launcher fullscreen failed:", exitCode, exitStatus, fullscreenOutput.text)
-            else if (fullscreenOutput.text.trim().startsWith("warning:"))
-                console.warn("Launcher fullscreen:", fullscreenOutput.text.trim())
+                console.warn("Launcher floating launch failed:", exitCode, exitStatus, floatingOutput.text)
+            else if (floatingOutput.text.trim() !== "ok")
+                console.warn("Launcher floating launch:", floatingOutput.text.trim())
         }
     }
 
