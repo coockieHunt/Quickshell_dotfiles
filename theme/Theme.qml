@@ -205,6 +205,7 @@ Singleton {
     property bool toggleFloating: true
     property bool snapOnDrag: true
     property bool snapCorners: true
+    property int hiddenWorkspaceId: 999
 
     readonly property string configFilePath: Quickshell.env("HOME")
         + "/.config/quickshell/config/config.jsonc"
@@ -566,6 +567,8 @@ Singleton {
             typeof config.workspaceIndicator?.showInactive === "boolean"
                 ? config.workspaceIndicator.showInactive
                 : false
+
+        root.hiddenWorkspaceId = config.hiddenWindows?.workspaceId ?? 999
 
         root.barHeight = 
             config.ui?.barHeight === undefined

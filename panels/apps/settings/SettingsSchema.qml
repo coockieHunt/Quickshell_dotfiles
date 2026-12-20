@@ -518,6 +518,15 @@ QtObject {
             warning: I18n.t("Ces réglages avancés peuvent modifier le comportement du système. Vérifie les valeurs avant de les enregistrer."),
             sections: [
                 {
+                    title: I18n.t("Fenêtres cachées"),
+                    description: I18n.t("Numéro du workspace réservé aux fenêtres cachées (1 à 2147483647). Restaure les fenêtres cachées avant de changer ce numéro."),
+                    fields: [
+                        { path: "hiddenWindows.workspaceId", label: I18n.t("Numéro du workspace"),
+                          type: "int", defaultValue: 999, minimumValue: 1,
+                          maximumValue: 2147483647, strictInteger: true }
+                    ]
+                },
+                {
                     title: I18n.t("Mode de l’appareil"),
                     description: I18n.t("Automatique détecte le châssis et les batteries système. Desktop masque les contrôles mobiles ; Mobile les force si la détection automatique est incorrecte."),
                     fields: [

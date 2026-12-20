@@ -22,6 +22,8 @@ end
 local actions = {
   exec           = function(a) return hl.dsp.exec_cmd(expand(a.arg)) end,
   close          = function()  return hl.dsp.global("quickshell:closeActiveWindow") end,
+  hide           = function()  return hl.dsp.global("quickshell:hideActiveWindow") end,
+  hidden_ws      = function()  return hl.dsp.global("quickshell:showHiddenWorkspace") end,
   float          = function()  return hl.dsp.window.float({ action = "toggle" }) end,
   pseudo         = function()  return hl.dsp.window.pseudo() end,
   layout         = function(a) return hl.dsp.layout(a.arg) end,
@@ -107,6 +109,14 @@ local macros = {
       binds = {
         { desc = "Afficher / masquer l'espace spécial", keys = "SUPER + S", action = "special_toggle", arg = "special" },
         { desc = "Envoyer la fenêtre vers l'espace spécial", keys = "SUPER + SHIFT + S", action = "special_move", arg = "special" },
+      },
+    },
+    {
+      title = "Apps cachées",
+      binds = {
+        { desc = "Cacher la fenêtre", keys = "SUPER + H", action = "hide" },
+        { desc = "Aller au workspace des fenêtres cachées", keys = "SUPER + CTRL + H", action = "hidden_ws" },
+        { desc = "Liste des apps cachées", keys = "SUPER + SHIFT + H", action = "exec", arg = "${QS}hidden toggle" },
       },
     },
     {

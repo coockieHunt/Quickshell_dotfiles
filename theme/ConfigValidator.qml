@@ -48,6 +48,15 @@ QtObject {
                     || ["auto", "desktop", "mobile"].includes(device.mode)))
     }
 
+    function validateHiddenWindows(hiddenWindows) {
+        return hiddenWindows === undefined
+            || (hiddenWindows !== null
+                && typeof hiddenWindows === "object"
+                && !Array.isArray(hiddenWindows)
+                && (hiddenWindows.workspaceId === undefined
+                    || intInRange(hiddenWindows.workspaceId, 1, 2147483647)))
+    }
+
     function validateLauncher(launcher) {
         const validPrefix = prefix =>
             prefix === undefined
@@ -267,6 +276,7 @@ QtObject {
         return validateUi(config.ui)
             && validateDisplay(config.display)
             && validateDevice(config.device)
+            && validateHiddenWindows(config.hiddenWindows)
             && validateLauncher(config.launcher)
             && validateWeather(config.weather)
             && validateWatchers(config.watchers)

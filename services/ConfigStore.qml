@@ -32,13 +32,14 @@ Singleton {
         wallpaper: "Sets the wallpaper folder, Matugen color scheme, and random startup behavior.",
         eco: "Defines eco and normal sound and brightness levels.",
         wallpaperPaletteLabels: "Provides labels for wallpaper palette colors.",
-        notifications: "Sets the desktop notification position and appearance."
+        notifications: "Sets the desktop notification position and appearance.",
+        hiddenWindows: "Sets the workspace ID reserved for hidden windows."
     })
 
     readonly property var sectionOrder: [
         "theme", "superHighlight", "watchers", "fonts", "ui", "controlPanel", "launcher",
         "weather", "notifications", "apps", "panel", "keybindings", "performance", "powerProfile",
-        "device", "wallpaper", "eco", "wallpaperPaletteLabels"
+        "device", "wallpaper", "eco", "wallpaperPaletteLabels", "hiddenWindows"
     ]
 
     function val(path, def) {

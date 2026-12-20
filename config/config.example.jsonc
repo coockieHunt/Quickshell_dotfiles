@@ -196,4 +196,9 @@
     "workspaceIndicator": {
         "showInactive": true,
     },
+
+    // Restore hidden windows before changing this workspace ID.
+    "hiddenWindows": {
+        "workspaceId": 999,
+    },
 }

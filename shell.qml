@@ -42,6 +42,7 @@ Scope {
     Wallpaper {}
     DriftBackdrop {}
     LockScreen { id: lockscreen }
+    HiddenWindows { id: hiddenWindows }
     LockScreenService {
         lockScreen: lockscreen
         timeout: Theme.autoLockTimeoutMinutes * 60
@@ -83,6 +84,26 @@ Scope {
         }
     }
 
+    GlobalShortcut {
+        name: "hideActiveWindow"
+        description: I18n.t("Cacher la fenêtre active")
+        onPressed: {
+            if (!ModalService.modalActive)
+                Hyprland.dispatch("hl.dsp.window.move({ workspace = "
+                    + Theme.hiddenWorkspaceId + ", follow = false })")
+        }
+    }
+
+    GlobalShortcut {
+        name: "showHiddenWorkspace"
+        description: I18n.t("Aller au workspace des fenêtres cachées")
+        onPressed: {
+            if (!ModalService.modalActive)
+                Hyprland.dispatch("hl.dsp.focus({ workspace = "
+                    + Theme.hiddenWorkspaceId + ", on_current_monitor = true })")
+        }
+    }
+
     Bar {
         id: bar
         barVisible: root.barVisible && !mainController.panelOpen
@@ -115,5 +136,10 @@ Scope {
         function colorCopied(color: string): void {
             NotificationService.notify("colorCopied", { color: color })
         }
+    }
+
+    IpcHandler {
+        target: "hidden"
+        function toggle(): void { hiddenWindows.shown = !hiddenWindows.shown }
     }
 }

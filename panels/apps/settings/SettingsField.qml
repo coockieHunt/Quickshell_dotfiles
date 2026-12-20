@@ -148,6 +148,9 @@ Item {
             path: root.field.path
             integer: root.field.type === "int"
             defaultValue: root.field.defaultValue ?? 0
+            minimumValue: root.field.minimumValue ?? -Infinity
+            maximumValue: root.field.maximumValue ?? Infinity
+            strictInteger: root.field.strictInteger ?? false
         }
     }
     Component {

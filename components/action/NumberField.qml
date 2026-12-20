@@ -5,6 +5,9 @@ InputBox {
     required property string path
     property bool integer: true
     property var defaultValue: 0
+    property real minimumValue: -Infinity
+    property real maximumValue: Infinity
+    property bool strictInteger: false
 
     width: 140
     value: String(ConfigStore.val(path, root.defaultValue))
@@ -13,6 +16,8 @@ InputBox {
         const trimmed = entry.trim()
         const n = Number(trimmed.replace(",", "."))
         const ok = trimmed !== "" && isFinite(n)
+            && n >= minimumValue && n <= maximumValue
+            && (!integer || !strictInteger || Number.isInteger(n))
 
         invalid = !ok
 
