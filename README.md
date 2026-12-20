@@ -13,8 +13,9 @@ Personal desktop environment with Quickshell and Hyprland.
 **Requirements:** Wayland, Hyprland 0.55+, Quickshell, Material Symbols font.
 
 **Optional tools by feature:**
-- Network/Bluetooth: `nmcli`, `bluetoothctl`
-- Audio: `wpctl`
+
+- Network/Bluetooth: `nmcli`, `nmtui`, `bluetoothctl`, `bluetuith`
+- Audio: `wpctl`, `wiremix`
 - Brightness: `brightnessctl`
 - Idle lock: `hypridle`, `hyprctl`, `systemctl`
 - Screenshots: `grim`, `slurp`, `satty`, `wl-clipboard`
@@ -22,18 +23,26 @@ Personal desktop environment with Quickshell and Hyprland.
 - Clipboard: `cliphist`, `wl-clipboard`
 - Power: TLP, `pkexec`, Polkit agent
 
+**Arch Linux:** Install the packages below in one command. `bluetuith` is in the AUR, so this requires the `paru` AUR helper.
+
+```sh
+sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix brightnessctl hypridle grim slurp satty wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
+```
+
 ```sh
 cp -n config/config.example.jsonc config/config.jsonc
 qs -p ~/.config/quickshell
 ```
 
 **Wallpapers:**
+
 ```sh
 mkdir -p ~/Pictures/wallpapers
 cp integrations/wallpaper/*.png ~/Pictures/wallpapers/
 ```
 
 **Hyprland:**
+
 ```sh
 mkdir -p ~/.config/hypr/scripts
 cp integrations/hypr/*.lua ~/.config/hypr/
@@ -41,9 +50,18 @@ cp integrations/hypr/hypridle.conf ~/.config/hypr/
 cp integrations/hypr/scripts/*.sh ~/.config/hypr/scripts/
 chmod +x ~/.config/hypr/scripts/*.sh
 ```
+
 Load `hyprland.lua` from your Hyprland config, then `hyprctl reload`.
 
+**Wiremix configuration** (preserves an existing configuration):
+
+```sh
+mkdir -p ~/.config/wiremix
+cp -n integrations/wiremix/wiremix.toml ~/.config/wiremix/wiremix.toml
+```
+
 **Dolphin (wallpaper context menu):**
+
 ```sh
 mkdir -p ~/.local/share/kio/servicemenus
 cp integrations/dolphin/matugen-wallpaper.desktop ~/.local/share/kio/servicemenus/
@@ -55,9 +73,13 @@ chmod 644 ~/.local/share/kio/servicemenus/matugen-wallpaper.desktop
 Edit `config/config.jsonc` or use the settings panel.
 
 Main options:
+
 - `ui.barStyle`: `islands` or `full`
 - `ui.barLayout`: `expanded` or `compact`
 - `ui.barScreens`: `all`, `primary`, or screen name (`DP-1`, etc.)
+- `apps.wifi`: network manager launched from the network panel (default: `nmtui`, opened in the configured terminal)
+- `apps.bluetooth`: Bluetooth manager launched from the bar (default: `bluetuith`, opened in the configured terminal)
+- `apps.sound`: audio manager launched from the sound popup (default: `wiremix`, opened in the configured terminal)
 - `wallpaper.directory`: wallpaper folder path (default: `~/Pictures/wallpapers`)
 - `device.mode`: `auto`, `desktop`, or `mobile`
 - `macros.file`: path to Hyprland keybinding.lua
@@ -104,46 +126,44 @@ Adjust path in [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profile.sh) 
 - `integrations/` — Hyprland, Dolphin, scripts
 - `screen/` — screenshots
 
-
 ## IPC commands
 
 <details>
 <summary>Show available IPC commands</summary>
 
-| Target | Command |
-| --- | --- |
-| `osd` | `qs ipc call osd brightness` |
-| `launcher` | `qs ipc call launcher toggle` |
-| `network` | `qs ipc call network toggle` |
-| `wallpaper` | `qs ipc call wallpaper toggle` |
-| `notifications` | `qs ipc call notifications colorCopied "<color>"` |
-| `control-panel` | `qs ipc call control-panel toggle` |
-| `control-panel` | `qs ipc call control-panel hide` |
-| `control-panel` | `qs ipc call control-panel show` |
-| `config` | `qs ipc call config toggle` |
-| `clipboard` | `qs ipc call clipboard toggle` |
-| `drift-backdrop` | `qs ipc call drift-backdrop hide` |
-| `drift-backdrop` | `qs ipc call drift-backdrop show` |
-| `power` | `qs ipc call power toggle` |
-| `floatingDrag` | `qs ipc call floatingDrag start` |
-| `floatingDrag` | `qs ipc call floatingDrag end` |
-| `bar` | `qs ipc call bar toggle` |
-| `bar` | `qs ipc call bar hide` |
-| `bar` | `qs ipc call bar show` |
-| `lockscreen` | `qs ipc call lockscreen lock` |
-| `macro` | `qs ipc call macro toggle` |
+| Target           | Command                                           |
+| ---------------- | ------------------------------------------------- |
+| `osd`            | `qs ipc call osd brightness`                      |
+| `launcher`       | `qs ipc call launcher toggle`                     |
+| `network`        | `qs ipc call network toggle`                      |
+| `wallpaper`      | `qs ipc call wallpaper toggle`                    |
+| `notifications`  | `qs ipc call notifications colorCopied "<color>"` |
+| `control-panel`  | `qs ipc call control-panel toggle`                |
+| `control-panel`  | `qs ipc call control-panel hide`                  |
+| `control-panel`  | `qs ipc call control-panel show`                  |
+| `config`         | `qs ipc call config toggle`                       |
+| `clipboard`      | `qs ipc call clipboard toggle`                    |
+| `drift-backdrop` | `qs ipc call drift-backdrop hide`                 |
+| `drift-backdrop` | `qs ipc call drift-backdrop show`                 |
+| `power`          | `qs ipc call power toggle`                        |
+| `floatingDrag`   | `qs ipc call floatingDrag start`                  |
+| `floatingDrag`   | `qs ipc call floatingDrag end`                    |
+| `bar`            | `qs ipc call bar toggle`                          |
+| `bar`            | `qs ipc call bar hide`                            |
+| `bar`            | `qs ipc call bar show`                            |
+| `lockscreen`     | `qs ipc call lockscreen lock`                     |
+| `macro`          | `qs ipc call macro toggle`                        |
 
 Replace `<color>` with a color value, for example `"#ff0000"`.
 
 </details>
 
-
 ## Screenshots
 
 ![Desktop overview](./screen/color.webp)
 
-| Control Center | Launcher | Wallpaper |
-| --- | --- | --- |
+| Control Center                | Launcher                       | Wallpaper                      |
+| ----------------------------- | ------------------------------ | ------------------------------ |
 | ![Panel](./screen/panel.webp) | ![Launcher](./screen/app.webp) | ![Wallpaper](./screen/wp.webp) |
 
 More images: [`screen/`](./screen/)

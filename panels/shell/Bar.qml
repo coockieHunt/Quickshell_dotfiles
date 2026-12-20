@@ -60,6 +60,12 @@ Scope {
             'hl.dsp.exec_cmd("' + cmd + '", { float = true, center = true, size = "' + s + '" })'])
     }
 
+    function popupManager(cmd) {
+        popup(/^(?:\S*\/)?(?:wiremix|bluetuith|nmtui)(?:\s|$)/.test(cmd)
+            ? Theme.terminalApplication + " -e " + cmd
+            : cmd)
+    }
+
     SystemClock {
         id: clock
         precision: SystemClock.Minutes

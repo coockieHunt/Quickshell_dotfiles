@@ -64,7 +64,7 @@ BarBlock {
                 ? root.hostBar.controller.wifiSignal : -1
             dbm: root.hostBar.controller.wifiSignalDbm
             emptyDetail: I18n.t("Non connecté")
-            onClicked: root.hostBar.popup(Theme.wifiApplication)
+            onClicked: root.hostBar.popupManager(Theme.wifiApplication)
             onRightClicked: {
                 if (Theme.barWifiRightClick === "toggle")
                     root.hostBar.controller.toggleWifi()
@@ -83,7 +83,7 @@ BarBlock {
                 battery: d.battery
             }))
             emptyDetail: I18n.t("Aucun appareil")
-            onClicked: root.hostBar.popup(Theme.bluetoothApplication)
+            onClicked: root.hostBar.popupManager(Theme.bluetoothApplication)
             onRightClicked: root.hostBar.controller.toggleBluetooth()
         }
 
@@ -133,6 +133,10 @@ BarBlock {
                     audioService: root.hostBar.controller.audioService
                     shown: audioButton.open
                     onCloseRequested: audioButton.open = false
+                    onManagerRequested: {
+                        audioButton.open = false
+                        root.hostBar.popupManager(Theme.soundManagerApplication)
+                    }
                 }
             }
         }

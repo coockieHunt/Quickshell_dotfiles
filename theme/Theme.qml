@@ -192,11 +192,12 @@ Singleton {
         refreshMinutes: 30
     })
 
-    property string wifiApplication: "nm-connection-editor"
+    property string wifiApplication: "nmtui"
     property string barWifiRightClick: "toggle"
-    property string bluetoothApplication: "blueman-manager"
+    property string bluetoothApplication: "bluetuith"
     property string barBluetoothRightClick: "toggle"
     property string barSoundRightClick: "toggle"
+    property string soundManagerApplication: "wiremix"
     property string terminalApplication: "kitty"
     property string fileManagerApplication: "dolphin"
     property string textEditorApplication: "kate"
@@ -493,17 +494,18 @@ Singleton {
         }
 
         root.wifiApplication =
-            apps?.wifi || wifiPanel?.application || "nm-connection-editor"
+            apps?.wifi || wifiPanel?.application || "nmtui"
         root.barWifiRightClick = wifiPanel?.rightClick || "toggle"
 
         root.bluetoothApplication =
-            apps?.bluetooth || bluetoothPanel?.application || "blueman-manager"
+            apps?.bluetooth || bluetoothPanel?.application || "bluetuith"
         root.barBluetoothRightClick =
             bluetoothPanel?.rightClick || "toggle"
         root.barSoundRightClick = soundPanel?.rightClick || "toggle"
 
         root.terminalApplication = apps?.terminal || "kitty"
         root.fileManagerApplication = apps?.fileManager || "dolphin"
+        root.soundManagerApplication = apps?.sound?.trim() || "wiremix"
         root.textEditorApplication = apps?.textEditor || "kate"
 
         const wallpaperDirectory =

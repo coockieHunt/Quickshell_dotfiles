@@ -14,6 +14,8 @@ DialogWindow {
     property string statusMessage: ""
     property string errorMessage: ""
 
+    signal managerRequested()
+
     dialogWidth: 560
     dialogHeight: 480
     waylandNamespace: "quickshell-network"
@@ -226,7 +228,7 @@ DialogWindow {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        text: I18n.t("Gérer les réseaux avec NetworkManager")
+                        text: I18n.t("Ouvrir le gestionnaire réseau")
                         color: Theme.accent
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSize - 1
@@ -237,13 +239,8 @@ DialogWindow {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                Quickshell.execDetached([
-                                    "hyprctl",
-                                    "dispatch",
-                                    'hl.dsp.exec_cmd("' + Theme.wifiApplication
-                                        + '", { float = true, center = true, size = "700 500" })'
-                                ])
                                 root.visible = false
+                                root.managerRequested()
                             }
                         }
                     }

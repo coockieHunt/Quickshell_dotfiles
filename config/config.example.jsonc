@@ -105,10 +105,11 @@
         "refreshMinutes": 30,
     },
 
-    // Sets the network managers, terminal, and file-opening applications.
+    // Sets the network and sound managers, terminal, and file-opening applications.
     "apps": {
-        "wifi": "nm-connection-editor",
-        "bluetooth": "blueman-manager",
+        "wifi": "nmtui",
+        "bluetooth": "bluetuith",
+        "sound": "wiremix",
         "terminal": "kitty",
         "fileManager": "dolphin",
         "textEditor": "kate",

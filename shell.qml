@@ -67,6 +67,7 @@ Scope {
     Network {
         id: networkWindow
         networkService: mainController.networkService
+        onManagerRequested: bar.popupManager(Theme.wifiApplication)
     }
     NotificationController {
         id: notificationBackend

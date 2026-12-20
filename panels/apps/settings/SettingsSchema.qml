@@ -304,8 +304,9 @@ QtObject {
                     title: I18n.t("Applications"),
                     description: I18n.t("Applications utilisées pour gérer les réseaux, exécuter des commandes et ouvrir les fichiers."),
                     fields: [
-                        { path: "apps.wifi", label: I18n.t("Gestionnaire réseau (Wi-Fi)"), type: "string" },
-                        { path: "apps.bluetooth", label: I18n.t("Gestionnaire Bluetooth"), type: "string" },
+                        { path: "apps.wifi", label: I18n.t("Gestionnaire réseau (Wi-Fi)"), type: "string", defaultValue: "nmtui" },
+                        { path: "apps.bluetooth", label: I18n.t("Gestionnaire Bluetooth"), type: "string", defaultValue: "bluetuith" },
+                        { path: "apps.sound", label: I18n.t("Gestionnaire audio"), type: "string", defaultValue: "wiremix" },
                         { path: "apps.terminal", label: I18n.t("Terminal"), type: "string" },
                         { path: "apps.fileManager", label: I18n.t("Gestionnaire de fichiers"), type: "string" },
                         { path: "apps.textEditor", label: I18n.t("Éditeur de texte"), type: "string" }

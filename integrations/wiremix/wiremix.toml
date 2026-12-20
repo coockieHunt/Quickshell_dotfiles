@@ -1,0 +1,38 @@
+fps = 30.0
+mouse = true
+peaks = "auto"
+max_volume_percent = 100.0
+char_set = "sharp"
+theme = "kitty"
+
+[char_sets.sharp]
+default_device = "◆"
+default_stream = "◇"
+selector_top = "┌"
+selector_middle = "│"
+selector_bottom = "└"
+volume_filled = "─"
+volume_empty = "┈"
+meter_left_inactive = "┈"
+meter_left_active = "─"
+meter_right_inactive = "┈"
+meter_right_active = "─"
+
+[themes.kitty]
+default_device = { fg = "magenta" }
+default_stream = { fg = "magenta" }
+selector = { fg = "magenta" }
+tab = { fg = "darkgray" }
+tab_selected = { fg = "magenta" }
+tab_marker = { fg = "magenta" }
+node_title = { fg = "white" }
+node_target = { fg = "darkgray" }
+volume = { fg = "gray" }
+volume_empty = { fg = "darkgray" }
+volume_filled = { fg = "magenta" }
+meter_inactive = { fg = "darkgray" }
+meter_active = { fg = "magenta" }
+meter_overload = { fg = "red" }
+dropdown_border = { fg = "darkgray" }
+dropdown_item = { fg = "gray" }
+dropdown_selected = { fg = "black", bg = "magenta" }

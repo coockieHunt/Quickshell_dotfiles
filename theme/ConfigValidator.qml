@@ -156,6 +156,7 @@ QtObject {
             || ["wifi", "bluetooth", "fileManager"].every(
                 key => isNonEmptyString(apps[key])
             )
+            && (apps.sound === undefined || typeof apps.sound === "string")
             && (apps.terminal === undefined
                 || isNonEmptyString(apps.terminal))
     }

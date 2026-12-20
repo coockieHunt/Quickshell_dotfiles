@@ -23,7 +23,7 @@ Singleton {
         controlPanel: "Chooses the default control panel view.",
         launcher: "Sets the launcher search URL, mode prefixes, and floating window size.",
         weather: "Sets the weather shown in the bar (Open-Meteo, no API key needed).",
-        apps: "Sets the network managers, terminal, and file-opening applications.",
+        apps: "Sets the network and sound managers, terminal, and file-opening applications.",
         panel: "Sets bar actions. Use \"none\" to disable a right-click action.",
         keybindings: "Sets the Hyprland keybinding file shown in the macros panel.",
         performance: "Sets system statistics refresh intervals, in seconds.",

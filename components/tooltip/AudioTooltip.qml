@@ -12,6 +12,7 @@ PopupWindow {
     property bool shown: false
 
     signal closeRequested()
+    signal managerRequested()
 
     anchor.window: anchorItem.QsWindow.window
     anchor.adjustment: PopupAdjustment.None
@@ -189,6 +190,14 @@ PopupWindow {
                     onClicked: root.audioService.setInput(inputRow.modelData)
                 }
             }
+        }
+
+        TextButton {
+            width: content.width
+            text: I18n.t("Ouvrir le gestionnaire audio")
+            icon: "open_in_new"
+            stretched: true
+            onClicked: root.managerRequested()
         }
     }
 }

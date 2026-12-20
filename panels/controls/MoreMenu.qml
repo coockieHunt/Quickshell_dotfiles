@@ -139,10 +139,10 @@ Item {
             hostBar.wallpaperPicker.toggle()
             break
         case "wifi":
-            hostBar.popup(Theme.wifiApplication)
+            hostBar.popupManager(Theme.wifiApplication)
             break
         case "bluetooth":
-            hostBar.popup(Theme.bluetoothApplication)
+            hostBar.popupManager(Theme.bluetoothApplication)
             break
         case "audio":
             hostBar.popup("pavucontrol")
