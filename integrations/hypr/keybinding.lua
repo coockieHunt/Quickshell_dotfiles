@@ -38,6 +38,7 @@ local actions = {
     return hl.dsp.focus({ workspace = ws, on_current_monitor = true })
   end,
   ws_move        = function(a) return hl.dsp.window.move({ workspace = tonumber(a.arg) or a.arg }) end,
+  ws_move_silent = function(a) return hl.dsp.window.move({ workspace = tonumber(a.arg) or a.arg, follow = false }) end,
   special_toggle = function(a) return hl.dsp.workspace.toggle_special(a.arg) end,
   special_move   = function(a) return hl.dsp.window.move({ workspace = "special:" .. a.arg }) end,
 }
