@@ -24,6 +24,18 @@ Item {
         root.stacked || root.choice || root.field.type === "slider"
         || root.field.type === "tabs"
 
+    function revealTab(index) {
+        if (root.field.type !== "tabs" || !fieldLoader.item
+                || index < 0 || index >= (root.field.tabs || []).length) {
+            console.warn("Unable to reveal settings tab:", index)
+            return
+        }
+        fieldLoader.item.selectedTabIndex = index
+        if (root.field.tabState)
+            root.field.tabState.selectedIndex = index
+        fieldLoader.item.forceLayout()
+    }
+
     function enabledConditionMatches(condition) {
         if (typeof condition === "string")
             return ConfigStore.val(condition, false) === true

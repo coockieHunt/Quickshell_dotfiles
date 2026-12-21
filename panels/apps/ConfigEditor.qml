@@ -224,6 +224,39 @@ PanelWindow {
         return false
     }
 
+    function openSearchResult(result) {
+        const pageData = schema.pages[result.pageIndex]
+        const sections = visibleSectionsFor(pageData, hasDesktop)
+        const sectionIndex = sections.indexOf(pageData.sections[result.sectionIndex])
+        if (sectionIndex < 0) {
+            console.warn("Search result section is no longer visible:", result.label)
+            return
+        }
+
+        if (result.pageIndex === 0)
+            themeSectionIndex = sectionIndex
+        page = result.pageIndex
+        Qt.callLater(() => {
+            const sectionItem = sectionsRepeater.itemAt(result.pageIndex === 0 ? 0 : sectionIndex)
+            const fieldItem = sectionItem ? sectionItem.fieldAt(result.fieldIndex) : null
+            if (!fieldItem) {
+                console.warn("Unable to locate search result:", result.label)
+                return
+            }
+            if (result.tabIndex >= 0)
+                fieldItem.revealTab(result.tabIndex)
+            for (let i = 0; i < sectionsRepeater.count; i++) {
+                const item = sectionsRepeater.itemAt(i)
+                if (item)
+                    item.layoutFields()
+            }
+            content.forceLayout()
+            const y = fieldItem.mapToItem(content, 0, 0).y
+            flick.contentY = Math.max(0, Math.min(y - win.s4,
+                flick.contentHeight - flick.height))
+        })
+    }
+
 
     screen: Quickshell.screens[0]
     color: "transparent"
@@ -274,7 +307,13 @@ PanelWindow {
     Shortcut {
         sequence: "Escape"
         enabled: win.visible && !win.confirming
-        onActivated: win.requestClose()
+        onActivated: search.searching ? search.clear() : win.requestClose()
+    }
+
+    Shortcut {
+        sequence: "Ctrl+F"
+        enabled: win.visible && !win.confirming
+        onActivated: search.focusInput()
     }
 
     Shortcut {
@@ -307,7 +346,10 @@ PanelWindow {
         onActivated: win.page = Math.max(win.page - 1, 0)
     }
 
-    onPageChanged: flick.contentY = 0
+    onPageChanged: {
+        flick.contentY = 0
+        search.clear()
+    }
 
     ModalBackdrop {
         anchors.fill: parent
@@ -559,7 +601,10 @@ PanelWindow {
                                 anchors.fill: parent
                                 hoverEnabled: true
                                 cursorShape: Qt.PointingHandCursor
-                                onClicked: win.page = navCell.pageIndex
+                                onClicked: {
+                                    search.clear()
+                                    win.page = navCell.pageIndex
+                                }
                             }
                         }
                     }
@@ -664,7 +709,10 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: win.page = win.aboutPageIndex
+                        onClicked: {
+                            search.clear()
+                            win.page = win.aboutPageIndex
+                        }
                     }
                 }
             }
@@ -682,13 +730,15 @@ PanelWindow {
             height: 56
 
             Text {
-                x: Math.max(
-                    (header.width - implicitWidth) / 2,
-                    collapseBtn.x + collapseBtn.width + win.s2
-                )
+                readonly property real leftLimit: collapseBtn.x + collapseBtn.width + win.s2
+                readonly property real rightLimit: header.width - search.inputWidth - win.s4 - win.s2
+                width: Math.max(0, Math.min(implicitWidth, rightLimit - leftLimit))
+                x: Math.max(leftLimit, Math.min((header.width - width) / 2, rightLimit - width))
                 anchors.verticalCenter: parent.verticalCenter
 
                 text: schema.pages[win.page].name
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
                 color: Theme.text
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize + 6
@@ -752,10 +802,25 @@ PanelWindow {
             }
         }
 
+        SettingsSearch {
+            id: search
+
+            anchors {
+                left: win.navRight ? parent.left : sidebar.right
+                right: win.navRight ? sidebar.left : parent.right
+                top: header.top
+            }
+            height: searching ? Math.max(header.height, footer.y - y) : header.height
+            pages: win.visiblePages
+            itemVisible: item => win.isVisible(item)
+            maxContentWidth: win.width * 0.6
+            onResultSelected: result => win.openSearchResult(result)
+        }
+
         Item {
             id: themeTabsContainer
 
-            visible: win.page === 0 && win.visibleSections.length > 1
+            visible: !search.searching && win.page === 0 && win.visibleSections.length > 1
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
@@ -792,6 +857,7 @@ PanelWindow {
         Flickable {
             id: flick
 
+            visible: !search.searching
             anchors {
                 left: win.navRight ? parent.left : sidebar.right
                 right: win.navRight ? sidebar.left : parent.right
@@ -830,12 +896,21 @@ PanelWindow {
                 }
 
                 Repeater {
+                    id: sectionsRepeater
                     model: win.displayedSections
 
                     delegate: Rectangle {
                         id: sec
 
                         required property var modelData
+
+                        function fieldAt(index) {
+                            return fieldsRepeater.itemAt(index)
+                        }
+
+                        function layoutFields() {
+                            secColumn.forceLayout()
+                        }
 
                         width: content.width
                         height: secColumn.height + win.s4 * 2
@@ -902,6 +977,7 @@ PanelWindow {
                             }
 
                             Repeater {
+                                id: fieldsRepeater
                                 model: sec.modelData.fields
 
                                 delegate: SettingsField {
