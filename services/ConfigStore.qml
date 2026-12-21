@@ -9,6 +9,7 @@ Singleton {
     id: root
 
     property var cfg: ({})
+    property var baseline: ({})
     property int rev: 0
     property bool dirty: false
     property string status: ""
@@ -51,6 +52,32 @@ Singleton {
             o = o[p]
         }
         return (o === undefined || o === null) ? def : o
+    }
+
+    function baselineVal(path, def) {
+        let o = baseline
+        for (const p of path.split(".")) {
+            if (o === undefined || o === null)
+                return def
+            o = o[p]
+        }
+        return (o === undefined || o === null) ? def : o
+    }
+
+    function sameValue(a, b) {
+        return JSON.stringify(a) === JSON.stringify(b)
+    }
+
+    function isModified(path) {
+        rev
+        if (!path)
+            return false
+        return !sameValue(val(path, undefined), baselineVal(path, undefined))
+    }
+
+    function refreshDirtyState() {
+        dirty = !sameValue(cfg, baseline)
+        status = dirty ? "Modifications non enregistrées" : "Configuration chargée"
     }
 
     function setVal(path, v, updateThemePreview) {
@@ -98,6 +125,7 @@ Singleton {
         dirty = true
         status = "Modifications non enregistrées"
         rev++
+        refreshDirtyState()
 
         if (updateThemePreview && path.startsWith("theme."))
             Theme.previewTheme(root.cfg.theme)
@@ -138,6 +166,7 @@ Singleton {
         dirty = true
         status = "Modifications non enregistrées"
         rev++
+        refreshDirtyState()
         Theme.previewTheme(theme)
     }
 
@@ -161,8 +190,10 @@ Singleton {
         const previousLanguage = savedLanguage
         const nextLanguage = val("ui.language", "en")
         file.setText(serialize())
+        baseline = JSON.parse(JSON.stringify(cfg))
         dirty = false
         status = "Enregistré, appliqué en direct"
+        rev++
         savedLanguage = nextLanguage
         if (nextLanguage !== previousLanguage) {
             NotificationService.notify("languageChanged")
@@ -210,6 +241,7 @@ Singleton {
                     floatingWindows.snapOnDrag = false
                     floatingWindows.snapCorners = false
                 }
+                root.baseline = JSON.parse(JSON.stringify(root.cfg))
                 root.dirty = false
                 root.rev++
                 if (root.status === "")

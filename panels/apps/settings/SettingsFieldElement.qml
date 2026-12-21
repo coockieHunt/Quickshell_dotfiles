@@ -15,6 +15,21 @@ Item {
     implicitWidth: contentLoader.implicitWidth
     implicitHeight: contentLoader.implicitHeight
 
+    Rectangle {
+        visible: root.field.path
+            ? ConfigStore.isModified(root.field.path)
+            : false
+        width: 7
+        height: 7
+        radius: 3.5
+        color: Theme.accent
+        anchors {
+            left: parent.left
+            leftMargin: 0
+            verticalCenter: parent.verticalCenter
+        }
+    }
+
     Loader {
         id: contentLoader
         width: parent.width
@@ -44,6 +59,7 @@ Item {
                     root.labelWidth,
                     Math.max(0, parent.width - toggleControl.width - parent.spacing)
                 )
+                leftPadding: ConfigStore.isModified(root.field.path) ? 12 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.field.label || ""
                 wrapMode: Text.WordWrap
@@ -71,6 +87,7 @@ Item {
 
             Text {
                 width: Math.min(root.labelWidth, Math.max(0, parent.width - parent.spacing))
+                leftPadding: ConfigStore.isModified(root.field.path) ? 12 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 text: root.field.label || ""
                 wrapMode: Text.WordWrap
@@ -131,6 +148,15 @@ Item {
                         anchors.fill: parent
                         anchors.margins: 10
                         spacing: 8
+
+                        Rectangle {
+                            visible: ConfigStore.isModified(modelData.path)
+                            width: 7
+                            height: 7
+                            radius: 3.5
+                            color: Theme.accent
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
 
                         Text {
                             width: parent.width - colorControl.implicitWidth - parent.spacing

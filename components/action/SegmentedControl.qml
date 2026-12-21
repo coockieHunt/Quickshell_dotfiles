@@ -59,7 +59,18 @@ Rectangle {
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: modelData.icon ? 5 : 0
+                    spacing: 5
+
+                    Rectangle {
+                        visible: modelData.modified === true
+                        width: 7
+                        height: 7
+                        radius: 3.5
+                        color: root.currentIndex === index
+                               ? Theme.textOnAccent
+                               : Theme.accent
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
 
                     Text {
                         anchors.verticalCenter: parent.verticalCenter

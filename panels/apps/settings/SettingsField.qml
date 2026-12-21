@@ -70,6 +70,7 @@ Item {
         visible: root.field.type !== "separator" && !root.hideLabel
         anchors {
             left: parent.left
+            leftMargin: 12
             top: root.stacked ? parent.top : undefined
             verticalCenter: root.stacked ? undefined : parent.verticalCenter
         }
@@ -84,6 +85,21 @@ Item {
         color: Theme.text
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize
+    }
+
+    Rectangle {
+        visible: root.field.path
+            ? ConfigStore.isModified(root.field.path)
+            : false
+        width: 7
+        height: 7
+        radius: 3.5
+        color: Theme.accent
+        anchors {
+            left: labelText.left
+            leftMargin: -12
+            verticalCenter: labelText.verticalCenter
+        }
     }
 
     Loader {

@@ -179,6 +179,51 @@ PanelWindow {
         )
     }
 
+    function pathsInField(field) {
+        const paths = []
+        if (!field)
+            return paths
+        if (field.path)
+            paths.push(field.path)
+        for (const tab of field.tabs || []) {
+            for (const path of Object.keys(tab.onSelect || {}))
+                paths.push(path)
+            for (const element of tab.elements || [])
+                paths.push(...pathsInField(element))
+        }
+        for (const color of field.colors || []) {
+            if (color.path)
+                paths.push(color.path)
+        }
+        for (const option of field.options || []) {
+            for (const path of Object.keys(option.values || {}))
+                paths.push(path)
+        }
+        return paths
+    }
+
+    function pageModified(pageData) {
+        for (const section of (pageData.sections || [])) {
+            for (const field of (section.fields || [])) {
+                for (const path of pathsInField(field)) {
+                    if (ConfigStore.isModified(path))
+                        return true
+                }
+            }
+        }
+        return false
+    }
+
+    function sectionModified(section) {
+        for (const field of (section.fields || [])) {
+            for (const path of pathsInField(field)) {
+                if (ConfigStore.isModified(path))
+                    return true
+            }
+        }
+        return false
+    }
+
 
     screen: Quickshell.screens[0]
     color: "transparent"
@@ -438,7 +483,10 @@ PanelWindow {
                         readonly property int pageIndex: modelData.index
                         readonly property var pageData: modelData.data
                         readonly property bool selected: win.page === pageIndex
-                        readonly property real preferredWidth: win.s3 + Theme.iconSize + win.s3 + navLabelText.implicitWidth + win.s3
+                        readonly property bool modified: win.pageModified(pageData)
+                        readonly property real preferredWidth: win.s3 + Theme.iconSize + win.s3
+                            + navLabelText.implicitWidth + win.s3
+                            + (modified ? 8 + win.s3 : 0)
 
                         width: topNav.width
                         height: 36
@@ -456,15 +504,10 @@ PanelWindow {
                                       : "transparent")
 
                             Row {
-                                anchors {
-                                    verticalCenter: parent.verticalCenter
-                                    left: win.navCollapsed ? undefined : parent.left
-                                    leftMargin: win.navCollapsed ? 0 : win.s3
-                                    horizontalCenter: win.navCollapsed
-                                                      ? parent.horizontalCenter
-                                                      : undefined
-                                }
-
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: implicitWidth
+                                x: win.navCollapsed ? (parent.width - width) / 2
+                                    : win.s3 + (navCell.modified ? 8 + win.s3 : 0)
                                 spacing: win.s3
 
                                 Text {
@@ -489,6 +532,18 @@ PanelWindow {
                                     font.pixelSize: Theme.fontSize
                                     font.bold: navCell.selected
                                 }
+                            }
+
+                            Rectangle {
+                                visible: navCell.modified
+                                width: 8
+                                height: 8
+                                radius: 4
+                                color: navCell.selected
+                                       ? Theme.textOnAccent
+                                       : Theme.accent
+                                x: win.navCollapsed ? parent.width - width - 3 : win.s3
+                                y: win.navCollapsed ? 3 : (parent.height - height) / 2
                             }
 
                             PopupTooltip {
@@ -554,15 +609,9 @@ PanelWindow {
                               : "transparent")
 
                     Row {
-                        anchors {
-                            verticalCenter: parent.verticalCenter
-                            left: win.navCollapsed ? undefined : parent.left
-                            leftMargin: win.navCollapsed ? 0 : win.s3
-                            horizontalCenter: win.navCollapsed
-                                              ? parent.horizontalCenter
-                                              : undefined
-                        }
-
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: implicitWidth
+                        x: win.navCollapsed ? (parent.width - width) / 2 : win.s3
                         spacing: win.s3
 
                         Text {
@@ -672,21 +721,6 @@ PanelWindow {
                     font.pixelSize: Theme.iconSize
                 }
 
-                Rectangle {
-                    visible: ConfigStore.dirty && win.navCollapsed
-                    width: 8
-                    height: 8
-                    radius: 4
-                    color: Theme.accent
-
-                    anchors {
-                        top: parent.top
-                        right: parent.right
-                        topMargin: 2
-                        rightMargin: 2
-                    }
-                }
-
                 PopupTooltip {
                     anchorItem: collapseBtn
                     text: win.navCollapsed
@@ -741,7 +775,8 @@ PanelWindow {
                 height: 40
                 tabs: win.visibleSections.length > 0
                     ? win.visibleSections.map(section => ({
-                        label: section.tabLabel || section.title
+                        label: section.tabLabel || section.title,
+                        modified: win.sectionModified(section)
                     }))
                     : [{ label: "" }]
                 selectedIndex: win.visibleSections.length > 0
