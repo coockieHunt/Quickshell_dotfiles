@@ -8,9 +8,7 @@ QtObject {
     required property string screenName
 
     readonly property var workspaces: Hyprland.workspaces.values
-        .filter(w => w.id > 0 && w.monitor?.name === root.screenName
-            && (w.id !== Theme.hiddenWorkspaceId
-                || w.monitor?.activeWorkspace?.id === w.id))
+        .filter(w => w.id > 0 && w.monitor?.name === root.screenName)
         .sort((x, y) => x.id - y.id)
 
     property string specialName: ""

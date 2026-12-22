@@ -206,6 +206,7 @@ Singleton {
     property bool snapOnDrag: true
     property bool snapCorners: true
     property int hiddenWorkspaceId: 999
+    readonly property string hiddenWorkspaceName: "hidden-" + hiddenWorkspaceId
 
     readonly property string configFilePath: Quickshell.env("HOME")
         + "/.config/quickshell/config/config.jsonc"

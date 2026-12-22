@@ -89,8 +89,8 @@ Scope {
         description: I18n.t("Cacher la fenêtre active")
         onPressed: {
             if (!ModalService.modalActive)
-                Hyprland.dispatch("hl.dsp.window.move({ workspace = "
-                    + Theme.hiddenWorkspaceId + ", follow = false })")
+                Hyprland.dispatch('hl.dsp.window.move({ workspace = "special:'
+                    + Theme.hiddenWorkspaceName + '", follow = false })')
         }
     }
 
@@ -99,8 +99,8 @@ Scope {
         description: I18n.t("Aller au workspace des fenêtres cachées")
         onPressed: {
             if (!ModalService.modalActive)
-                Hyprland.dispatch("hl.dsp.focus({ workspace = "
-                    + Theme.hiddenWorkspaceId + ", on_current_monitor = true })")
+                Hyprland.dispatch('hl.dsp.workspace.toggle_special("'
+                    + Theme.hiddenWorkspaceName + '")')
         }
     }
 

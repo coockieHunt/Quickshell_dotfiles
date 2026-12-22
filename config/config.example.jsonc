@@ -197,7 +197,7 @@
         "showInactive": true,
     },
 
-    // Restore hidden windows before changing this workspace ID.
+    // Identifier for special:hidden-<workspaceId>. Restore hidden windows before changing it.
     "hiddenWindows": {
         "workspaceId": 999,
     },

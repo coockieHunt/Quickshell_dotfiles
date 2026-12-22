@@ -34,7 +34,7 @@ Singleton {
         eco: "Defines eco and normal sound and brightness levels.",
         wallpaperPaletteLabels: "Provides labels for wallpaper palette colors.",
         notifications: "Sets the desktop notification position and appearance.",
-        hiddenWindows: "Sets the workspace ID reserved for hidden windows."
+        hiddenWindows: "Sets the identifier of the special workspace for hidden windows."
     })
 
     readonly property var sectionOrder: [

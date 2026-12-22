@@ -292,8 +292,6 @@
     "Niveaux éco / normal (%)": "Eco / normal levels (%)",
     "Nom de la machine": "Machine name",
     "Nombre maximal de tentatives atteint.": "Maximum number of attempts reached.",
-    "Numéro du workspace": "Workspace number",
-    "Numéro du workspace réservé aux fenêtres cachées (1 à 2147483647). Restaure les fenêtres cachées avant de changer ce numéro.": "Workspace number reserved for hidden windows (1 to 2147483647). Restore hidden windows before changing this number.",
     "Noms des couleurs de la palette": "Palette color names",
     "Non": "No",
     "Non connecté": "Not connected",

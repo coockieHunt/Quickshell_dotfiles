@@ -10,7 +10,11 @@ Scope {
     property bool shown: false
 
     function restore(toplevel) {
-        const ws = Hyprland.focusedWorkspace.id
+        const ws = Hyprland.focusedMonitor?.activeWorkspace?.id
+        if (ws === undefined || ws <= 0) {
+            console.error("Cannot restore hidden window: no active normal workspace")
+            return
+        }
         const cmd = 'hl.dsp.window.move({ workspace = ' + ws
             + ', window = "address:0x' + toplevel.address + '" })'
         console.log("DISPATCH:", cmd)
@@ -97,7 +101,7 @@ Scope {
 
             model: ScriptModel {
                 values: Hyprland.toplevels.values.filter(
-                    t => t.workspace && t.workspace.id === Theme.hiddenWorkspaceId)
+                    t => t.workspace && t.workspace.name === "special:" + Theme.hiddenWorkspaceName)
             }
 
             delegate: Rectangle {

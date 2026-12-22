@@ -16,21 +16,15 @@ Item {
         ? root.workspace.occupied : false
 
     readonly property bool showSpecial: root.specialOpen && root.active
-    readonly property bool showHidden: !root.specialOpen
-        && root.workspace.id === Theme.hiddenWorkspaceId
-        && root.workspace.monitor?.activeWorkspace?.id === root.workspace.id
-    readonly property bool hidden: root.specialOpen
-        ? !root.active
-        : root.workspace.monitor?.activeWorkspace?.id === Theme.hiddenWorkspaceId
-            && root.workspace.id !== Theme.hiddenWorkspaceId
+    readonly property bool hidden: root.specialOpen && !root.active
 
-    readonly property bool showNumber: !root.hidden && !root.showSpecial && !root.showHidden
+    readonly property bool showNumber: !root.hidden && !root.showSpecial
         && (root.active || mouse.containsMouse || Theme.workspaceShowInactive)
 
     readonly property bool showDot: !root.hidden && !root.showSpecial
-        && !root.showHidden && !root.showNumber
+        && !root.showNumber
 
-    implicitWidth: root.showSpecial || root.showHidden ? specialText.implicitWidth + 20
+    implicitWidth: root.showSpecial ? specialText.implicitWidth + 20
         : root.hidden ? 0
         : root.active ? Theme.workspaceSize * 1.4
         : 14
@@ -47,7 +41,7 @@ Item {
         width: parent.width
         height: Theme.workspaceSize * 0.8
         radius: height / 2
-        color: root.active || root.showHidden ? Theme.accent : "transparent"
+        color: root.active ? Theme.accent : "transparent"
 
         Behavior on color { ColorAnimation { duration: AnimationService.duration(140) } }
     }
@@ -76,8 +70,8 @@ Item {
     Text {
         id: specialText
         anchors.centerIn: parent
-        text: root.showSpecial ? root.specialLabel.toUpperCase() : "HIDDEN"
-        visible: root.showSpecial || root.showHidden
+        text: root.specialLabel === Theme.hiddenWorkspaceName ? "HIDDEN" : root.specialLabel.toUpperCase()
+        visible: root.showSpecial
         color: Theme.textOnAccent
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSize - 1
