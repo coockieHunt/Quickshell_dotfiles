@@ -135,6 +135,7 @@ Ajuste le chemin dans [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profi
 | ---------------- | ------------------------------------------------- |
 | `osd`            | `qs ipc call osd brightness`                      |
 | `launcher`       | `qs ipc call launcher toggle`                     |
+| `launcher`       | `qs ipc call launcher openApplet emoji`            |
 | `network`        | `qs ipc call network toggle`                      |
 | `wallpaper`      | `qs ipc call wallpaper toggle`                    |
 | `notifications`  | `qs ipc call notifications colorCopied "<color>"` |
@@ -155,6 +156,9 @@ Ajuste le chemin dans [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profi
 | `macro`          | `qs ipc call macro toggle`                        |
 
 Replace `<color>` with a color value, for example `"#ff0000"`.
+
+`openApplet` accepte `web`, `term`, `calc` ou `emoji`. Le raccourci Hyprland
+`Super + Maj + E` ouvre le sélecteur d'emojis.
 
 </details>
 

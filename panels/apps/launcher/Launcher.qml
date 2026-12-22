@@ -118,6 +118,24 @@ PanelWindow {
         searchBox.focusSearch()
     }
 
+    function openApplet(name) {
+        const appletsByName = {
+            web: webApplet,
+            term: termApplet,
+            calc: calcApplet,
+            emoji: emojiApplet
+        }
+        if (!Object.prototype.hasOwnProperty.call(appletsByName, name)) {
+            console.warn("Launcher: unknown applet:", name)
+            return
+        }
+        root.visible = true
+        root.activeApplet = appletsByName[name]
+        searchBox.searchText = ""
+        resultsArea.currentIndex = 0
+        searchBox.focusSearch()
+    }
+
     property var results: {
         if (!appMode)
             return []
@@ -128,9 +146,10 @@ PanelWindow {
     }
 
     property bool detailsVisible: false
+    readonly property bool showDetails: appMode && detailsVisible
     readonly property int detailsWidth: 280
     readonly property real launcherWidth: Math.min(
-        Math.max(0, width - 32 - (detailsVisible ? detailsWidth : 0)),
+        Math.max(0, width - 32 - (showDetails ? detailsWidth : 0)),
         Math.max(560, Math.round(width * 0.35))
     )
     readonly property var selectedEntry: resultsArea.currentIndex >= 0
@@ -165,6 +184,7 @@ PanelWindow {
     IpcHandler {
         target: "launcher"
         function toggle(): void { root.toggle() }
+        function openApplet(name: string): void { root.openApplet(name) }
     }
 
     WebApplet {
@@ -194,6 +214,7 @@ PanelWindow {
     EmojiApplet {
         id: emojiApplet
         prefix: Theme.launcherEmojiPrefix
+        query: root.effectiveQuery
         onCloseRequested: root.visible = false
     }
 
@@ -210,7 +231,7 @@ PanelWindow {
 
     Rectangle {
         anchors.centerIn: parent
-        width: root.launcherWidth + (root.detailsVisible ? root.detailsWidth : 0)
+        width: root.launcherWidth + (root.showDetails ? root.detailsWidth : 0)
         height: root.implicitHeight
         radius: Theme.cornerRadius
         color: Qt.rgba(
@@ -278,7 +299,7 @@ PanelWindow {
         }
 
         Rectangle {
-            visible: root.detailsVisible
+            visible: root.showDetails
             anchors {
                 left: launcherPanel.right
                 top: parent.top

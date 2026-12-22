@@ -11,7 +11,11 @@ Row {
     spacing: Theme.spacing / 2
 
     Text {
-        width: Math.max(0, parent.width - (launcher.appMode ? shortcutHintRow.implicitWidth : 0) - footerDivider.implicitWidth - countLabel.implicitWidth - detailsButton.width - desktopFolderButton.width - parent.spacing * (launcher.appMode ? 5 : 4))
+        width: Math.max(0, parent.width - desktopFolderButton.width
+            - (launcher.appMode
+                ? shortcutHintRow.implicitWidth + footerDivider.implicitWidth
+                    + countLabel.implicitWidth + detailsButton.width + parent.spacing * 5
+                : parent.spacing))
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -56,6 +60,7 @@ Row {
 
     Text {
         id: footerDivider
+        visible: launcher.appMode
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         text: "|"
@@ -66,6 +71,7 @@ Row {
 
     Text {
         id: countLabel
+        visible: launcher.appMode
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         text: I18n.t(launcher.results.length === 1 ? "{n} application" : "{n} applications", {
@@ -78,6 +84,7 @@ Row {
 
     BarButton {
         id: detailsButton
+        visible: launcher.appMode
         width: 20
         height: 20
         label: "info"

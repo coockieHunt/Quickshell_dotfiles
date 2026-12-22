@@ -6,7 +6,7 @@ Rectangle {
     id: detailsPanel
     property var launcher: null
     property var parserLoader: null
-    visible: launcher.detailsVisible
+    visible: launcher.showDetails
     color: "transparent"
     border.width: 0
 

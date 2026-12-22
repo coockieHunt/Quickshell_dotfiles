@@ -61,6 +61,7 @@ local macros = {
       title = "Quickshell",
       binds = {
         { desc = "Lanceur Quickshell", keys = "SUPER + SPACE", action = "exec", arg = "${QS}launcher toggle" },
+        { desc = "Sélecteur d'emojis", keys = "SUPER + SHIFT + E", action = "exec", arg = "${QS}launcher openApplet emoji" },
         { desc = "Sélecteur de fond d'écran", keys = "SUPER + W", action = "exec", arg = "${QS}wallpaper toggle" },
         { desc = "Panneau de contrôle", keys = "SUPER + N", action = "exec", arg = "${QS}control-panel toggle" },
         { desc = "Afficher / masquer la barre", keys = "SUPER + B", action = "exec", arg = "${QS}bar toggle" },

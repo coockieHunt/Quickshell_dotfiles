@@ -82,7 +82,7 @@ Rectangle {
                 return
             }
             if (event.modifiers & Qt.ControlModifier) {
-                if (event.key === Qt.Key_I) {
+                if (event.key === Qt.Key_I && launcher.appMode) {
                     launcher.detailsVisible = !launcher.detailsVisible
                     event.accepted = true
                     return
