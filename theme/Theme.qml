@@ -268,6 +268,7 @@ Singleton {
     property int iconSize: 16
 
     property bool workspaceShowInactive: false
+    property bool workspaceShowHiddenCount: true
 
     function soundPath(event) {
         const name = root.sounds[event]
@@ -568,6 +569,10 @@ Singleton {
             typeof config.workspaceIndicator?.showInactive === "boolean"
                 ? config.workspaceIndicator.showInactive
                 : false
+        root.workspaceShowHiddenCount =
+            typeof config.workspaceIndicator?.showHiddenCount === "boolean"
+                ? config.workspaceIndicator.showHiddenCount
+                : true
 
         root.hiddenWorkspaceId = config.hiddenWindows?.workspaceId ?? 999
 

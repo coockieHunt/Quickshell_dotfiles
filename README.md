@@ -77,6 +77,7 @@ Main options:
 - `ui.barStyle`: `islands` or `full`
 - `ui.barLayout`: `expanded` or `compact`
 - `ui.barScreens`: `all`, `primary`, or screen name (`DP-1`, etc.)
+- `workspaceIndicator.showHiddenCount`: show the hidden-window count in the bar only when nonzero (enabled by default).
 - `apps.wifi`: network manager launched from the network panel (default: `nmtui`, opened in the configured terminal)
 - `apps.bluetooth`: Bluetooth manager launched from the bar (default: `bluetuith`, opened in the configured terminal)
 - `apps.sound`: audio manager launched from the sound popup (default: `wiremix`, opened in the configured terminal)

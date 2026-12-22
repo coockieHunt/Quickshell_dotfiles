@@ -195,6 +195,7 @@
     // Workspace settings.
     "workspaceIndicator": {
         "showInactive": true,
+        "showHiddenCount": true,
     },
 
     // Identifier for special:hidden-<workspaceId>. Restore hidden windows before changing it.

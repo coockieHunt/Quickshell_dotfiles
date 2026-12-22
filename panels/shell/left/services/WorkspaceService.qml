@@ -10,6 +10,8 @@ QtObject {
     readonly property var workspaces: Hyprland.workspaces.values
         .filter(w => w.id > 0 && w.monitor?.name === root.screenName)
         .sort((x, y) => x.id - y.id)
+    readonly property int hiddenWindowCount: Hyprland.toplevels.values.filter(
+        t => t.workspace && t.workspace.name === "special:" + Theme.hiddenWorkspaceName).length
 
     property string specialName: ""
     readonly property bool specialOpen: specialName !== ""

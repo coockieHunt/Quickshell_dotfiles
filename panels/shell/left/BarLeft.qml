@@ -37,6 +37,42 @@ BarBlock {
             }
         }
 
+        Item {
+            visible: Theme.workspaceShowHiddenCount && workspaceService.hiddenWindowCount > 0
+            anchors.verticalCenter: parent.verticalCenter
+            width: hiddenCounterContent.implicitWidth
+            height: hiddenCounterContent.implicitHeight
+
+            Row {
+                id: hiddenCounterContent
+                spacing: 3
+
+                Text {
+                    text: "visibility_off"
+                    color: Theme.accent
+                    font.family: Theme.iconFont
+                    font.pixelSize: Theme.iconSize - 2
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Text {
+                    text: workspaceService.hiddenWindowCount
+                    color: hiddenCounterMouse.containsMouse ? Theme.accent : Theme.text
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSize - 1
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
+            MouseArea {
+                id: hiddenCounterMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.hostBar.hiddenWindowsControl.shown = !root.hostBar.hiddenWindowsControl.shown
+            }
+        }
+
         BarButton {
             label: Theme.archLogo
             iconFont: Theme.brandFont

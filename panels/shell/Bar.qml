@@ -16,6 +16,7 @@ Scope {
     id: barRoot
     required property bool barVisible
     required property var launcherControl
+    required property var hiddenWindowsControl
     required property var wallpaperPicker
     required property var controller
     required property var networkWindow

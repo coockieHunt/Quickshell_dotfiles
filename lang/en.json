@@ -186,6 +186,8 @@
     "Exécuter dans le terminal : {command}": "Run in terminal: {command}",
     "Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes).": "Font families and sizes used throughout the interface (text, technical blocks, and icons).",
     "Fenêtres cachées": "Hidden windows",
+    "Affichage des workspaces et des fenêtres cachées dans la barre.": "Display workspaces and hidden windows in the bar.",
+    "Afficher le nombre de fenêtres cachées": "Show hidden window count",
     "Fenêtres flottantes": "Floating windows",
     "Fermer": "Close",
     "Fermer la fenêtre active": "Close active window",

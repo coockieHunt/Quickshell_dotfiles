@@ -108,6 +108,7 @@ Scope {
         id: bar
         barVisible: root.barVisible && !mainController.panelOpen
         launcherControl: launcher
+        hiddenWindowsControl: hiddenWindows
         wallpaperPicker: picker
         controller: mainController
         networkWindow: networkWindow

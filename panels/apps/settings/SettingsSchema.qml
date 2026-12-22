@@ -271,9 +271,10 @@ QtObject {
                 },
                 {
                     title: I18n.t("Workspaces"),
-                    description: I18n.t("Affichage des numéros des workspaces inactifs dans la barre."),
+                    description: I18n.t("Affichage des workspaces et des fenêtres cachées dans la barre."),
                     fields: [
-                        { path: "workspaceIndicator.showInactive", label: I18n.t("Afficher les numéros inactifs"), type: "bool" }
+                        { path: "workspaceIndicator.showInactive", label: I18n.t("Afficher les numéros inactifs"), type: "bool" },
+                        { path: "workspaceIndicator.showHiddenCount", label: I18n.t("Afficher le nombre de fenêtres cachées"), type: "bool", defaultValue: true }
                     ]
                 }
             ]

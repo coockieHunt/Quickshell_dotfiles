@@ -184,6 +184,8 @@
     "Exécuter dans le terminal : {command}": "Exécuter dans le terminal : {command}",
     "Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes).": "Familles typographiques et dimensions appliquées à l'ensemble de l'interface (textes, blocs techniques et icônes).",
     "Fenêtres cachées": "Fenêtres cachées",
+    "Affichage des workspaces et des fenêtres cachées dans la barre.": "Affichage des workspaces et des fenêtres cachées dans la barre.",
+    "Afficher le nombre de fenêtres cachées": "Afficher le nombre de fenêtres cachées",
     "Fenêtres flottantes": "Fenêtres flottantes",
     "Fermer": "Fermer",
     "Fermer la fenêtre active": "Fermer la fenêtre active",
