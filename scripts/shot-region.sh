@@ -1,4 +1,3 @@
 #!/bin/sh
-dir="$HOME/Pictures/Screenshots"; mkdir -p "$dir"
-g=$(slurp) || exit
-grim -g "$g" - | satty --filename - --output-filename "$dir/$(date +%F_%H-%M-%S).png" --copy-command wl-copy
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+exec bash "$script_dir/shot.sh" region "$@"

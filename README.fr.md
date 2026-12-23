@@ -18,7 +18,7 @@ Environnement de bureau personnel avec Quickshell et Hyprland.
 - Audio: `wpctl`, `wiremix`
 - Luminosité: `brightnessctl`
 - Veille: `hypridle`, `hyprctl`, `systemctl`
-- Captures: `grim`, `slurp`, `satty`, `wl-clipboard`
+- Captures: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
 - Couleurs: Matugen
 - Presse-papiers: `cliphist`, `wl-clipboard`
 - Alimentation: TLP, `pkexec`, agent Polkit
@@ -144,6 +144,10 @@ Ajuste le chemin dans [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profi
 | `control-panel`  | `qs ipc call control-panel show`                  |
 | `config`         | `qs ipc call config toggle`                       |
 | `clipboard`      | `qs ipc call clipboard toggle`                    |
+| `screenshot`     | `qs ipc call screenshot toggle`                   |
+| `screenshot`     | `qs ipc call screenshot region`                   |
+| `screenshot`     | `qs ipc call screenshot window`                   |
+| `screenshot`     | `qs ipc call screenshot screen`                   |
 | `drift-backdrop` | `qs ipc call drift-backdrop hide`                 |
 | `drift-backdrop` | `qs ipc call drift-backdrop show`                 |
 | `power`          | `qs ipc call power toggle`                        |

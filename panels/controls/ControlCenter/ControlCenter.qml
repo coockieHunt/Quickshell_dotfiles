@@ -153,6 +153,19 @@ Item {
                 }
             }
 
+            QuickSetting {
+                width: (parent.width - Theme.spacing) / 2
+                height: 72
+                label: I18n.t("Capture d’écran")
+                icon: "photo_camera"
+                active: false
+                known: true
+                onClicked: {
+                    controller.panelOpen = false
+                    controller.screenshotRequested()
+                }
+            }
+
             PowerSlider {
                 id: powerSlider
                 width: parent.width

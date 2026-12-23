@@ -18,7 +18,7 @@ Personal desktop environment with Quickshell and Hyprland.
 - Audio: `wpctl`, `wiremix`
 - Brightness: `brightnessctl`
 - Idle lock: `hypridle`, `hyprctl`, `systemctl`
-- Screenshots: `grim`, `slurp`, `satty`, `wl-clipboard`
+- Screenshots: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
 - Colors: Matugen
 - Clipboard: `cliphist`, `wl-clipboard`
 - Power: TLP, `pkexec`, Polkit agent
@@ -145,6 +145,10 @@ Adjust path in [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profile.sh) 
 | `control-panel`  | `qs ipc call control-panel show`                  |
 | `config`         | `qs ipc call config toggle`                       |
 | `clipboard`      | `qs ipc call clipboard toggle`                    |
+| `screenshot`     | `qs ipc call screenshot toggle`                   |
+| `screenshot`     | `qs ipc call screenshot region`                   |
+| `screenshot`     | `qs ipc call screenshot window`                   |
+| `screenshot`     | `qs ipc call screenshot screen`                   |
 | `drift-backdrop` | `qs ipc call drift-backdrop hide`                 |
 | `drift-backdrop` | `qs ipc call drift-backdrop show`                 |
 | `power`          | `qs ipc call power toggle`                        |

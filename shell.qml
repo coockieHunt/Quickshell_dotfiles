@@ -54,6 +54,7 @@ Scope {
     Launcher { id: launcher }
     WallpaperPicker { id: picker }
     ClipboardHistory {}
+    ScreenshotDialog { id: screenshotDialog }
     ConfigEditor {
         controller: mainController
     }
@@ -64,6 +65,7 @@ Scope {
         id: mainController
         performanceControl: bar.performanceSource
         macroControl: macro
+        onScreenshotRequested: screenshotDialog.toggle()
     }
     Network {
         id: networkWindow

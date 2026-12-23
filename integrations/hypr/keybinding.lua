@@ -124,9 +124,9 @@ local macros = {
     {
       title = "Captures d'écran",
       binds = {
-        { desc = "Capturer une zone avec Satty", keys = "SUPER + Insert", action = "exec", arg = "${scripts}shot-region.sh" },
-        { desc = "Capturer tout l'écran avec Satty", keys = "SUPER + SHIFT + Insert", action = "exec", arg = "${scripts}shot-screen.sh" },
-        { desc = "Capturer la fenêtre active avec Satty", keys = "SUPER + CTRL + Insert", action = "exec", arg = "${scripts}shot-window.sh" },
+        { desc = "Capturer une zone", keys = "SUPER + Insert", action = "exec", arg = "${scripts}shot-region.sh" },
+        { desc = "Capturer l'écran actif", keys = "SUPER + SHIFT + Insert", action = "exec", arg = "${scripts}shot-screen.sh" },
+        { desc = "Capturer une fenêtre", keys = "SUPER + CTRL + Insert", action = "exec", arg = "${scripts}shot-window.sh" },
       },
     },
     {

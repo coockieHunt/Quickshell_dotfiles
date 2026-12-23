@@ -15,6 +15,8 @@ Scope {
     property var performanceControl: null
     property bool caffeineEnabled: false
 
+    signal screenshotRequested()
+
     Process {
         id: caffeineProcess
         command: ["systemd-inhibit", "--what=idle", "--who=Quickshell", "--why=Mode Caféine", "sleep", "infinity"]
