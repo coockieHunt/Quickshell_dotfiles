@@ -458,6 +458,14 @@ QtObject {
             icon: "volume_up",
             sections: [
                 {
+                    title: I18n.t("Périphériques audio"),
+                    description: I18n.t("Choisis les périphériques par défaut et règle leurs niveaux. Les changements sont appliqués immédiatement."),
+                    fields: [
+                        { label: I18n.t("Sortie par défaut"), type: "audioDevice", layout: "stacked" },
+                        { label: I18n.t("Entrée par défaut"), type: "audioDevice", layout: "stacked", input: true }
+                    ]
+                },
+                {
                     title: I18n.t("Dossier et format"),
                     description: I18n.t("Répertoire source et format des fichiers audio utilisés pour les alertes système."),
                     fields: [

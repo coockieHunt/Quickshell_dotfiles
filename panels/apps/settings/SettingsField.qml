@@ -9,6 +9,7 @@ Item {
     id: root
 
     required property var field
+    property var audioService: null
 
     signal actionTriggered(string action)
 
@@ -144,6 +145,7 @@ Item {
             case "timePair": return timePairField
             case "slider": return sliderField
             case "notificationPosition": return notificationPositionField
+            case "audioDevice": return audioDeviceField
             case "button": return buttonField
             default: return stringField
             }
@@ -297,5 +299,12 @@ Item {
     Component {
         id: notificationPositionField
         NotificationPositionField { path: root.field.path }
+    }
+    Component {
+        id: audioDeviceField
+        SettingsAudioDevice {
+            audioService: root.audioService
+            input: root.field.input === true
+        }
     }
 }

@@ -991,6 +991,7 @@ PanelWindow {
 
                                     width: secColumn.width
                                     field: modelData
+                                    audioService: win.controller ? win.controller.audioService : null
                                     onActionTriggered: action => {
                                         if (action === "testNotification") {
                                             NotificationService.notify("testNotification")

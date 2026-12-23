@@ -8,6 +8,15 @@ Item {
     property bool soundMuted: false
     property bool soundStateKnown: false
     property int soundVolume: 0
+    readonly property bool ready: Pipewire.ready
+    readonly property var outputs: Pipewire.nodes.values.filter(node =>
+        node.audio && node.isSink && !node.isStream)
+    readonly property var inputs: Pipewire.nodes.values.filter(node =>
+        node.audio && !node.isSink && !node.isStream)
+    readonly property var defaultOutput: Pipewire.defaultAudioSink
+    readonly property var defaultInput: Pipewire.defaultAudioSource
+    onDefaultOutputChanged: refresh()
+    onDefaultInputChanged: refresh()
     readonly property var audio: Pipewire.defaultAudioSink
         ? Pipewire.defaultAudioSink.audio : null
 
@@ -43,6 +52,11 @@ Item {
     function setMicVolume(value) {
         if (!mic) return
         mic.volume = Math.max(0, Math.min(1, value))
+    }
+
+    function setSoundVolume(value) {
+        if (!audio) return
+        audio.volume = Math.max(0, Math.min(1, value))
     }
 
     function setOutput(node) {
