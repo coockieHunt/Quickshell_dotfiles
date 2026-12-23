@@ -67,6 +67,8 @@ PanelWindow {
         reveal = 0
         if (visible)
             revealAnimation.start()
+        else
+            search.clear()
     }
 
     NumberAnimation {
@@ -309,7 +311,7 @@ PanelWindow {
     Shortcut {
         sequence: "Escape"
         enabled: win.visible && !win.confirming
-        onActivated: search.searching ? search.clear() : win.requestClose()
+        onActivated: search.expanded ? search.clear() : win.requestClose()
     }
 
     Shortcut {

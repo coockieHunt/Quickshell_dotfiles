@@ -1,5 +1,7 @@
 import QtQuick
 import QtQuick.Controls
+import "../../../components/action"
+import "../../../services"
 import "../../../theme"
 
 Item {
@@ -9,7 +11,9 @@ Item {
     required property var itemVisible
     required property real maxContentWidth
     property alias text: searchInput.text
-    readonly property real inputWidth: Math.min(280, Math.max(0, width * 0.4))
+    property bool expanded: false
+    readonly property real inputWidth: searchBox.width
+        + (shortcutHint.visible ? shortcutHint.width + 8 : 0)
     readonly property bool searching: searchInput.text.trim().length > 0
     readonly property var results: findResults()
 
@@ -18,9 +22,11 @@ Item {
     function clear() {
         searchInput.clear()
         searchInput.focus = false
+        expanded = false
     }
 
     function focusInput() {
+        expanded = true
         searchInput.forceActiveFocus()
     }
 
@@ -103,10 +109,33 @@ Item {
         root.clear()
     }
 
+    Row {
+        id: shortcutHint
+
+        visible: !root.expanded
+        anchors.right: searchBox.left
+        anchors.rightMargin: 8
+        anchors.verticalCenter: searchBox.verticalCenter
+        spacing: 4
+
+        KeyCap { keyText: "Ctrl"; height: 22 }
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "+"
+            color: Theme.text
+            opacity: 0.6
+            font.family: Theme.monoFont
+            font.pixelSize: Theme.fontSize - 2
+        }
+
+        KeyCap { keyText: "F"; height: 22 }
+    }
+
     Rectangle {
         id: searchBox
 
-        width: root.inputWidth
+        width: root.expanded ? Math.max(36, Math.min(280, root.width * 0.4)) : 36
         height: 36
         anchors.right: parent.right
         anchors.rightMargin: 16
@@ -116,26 +145,40 @@ Item {
         color: Theme.componentSurface
         border.width: 1
         border.color: searchInput.activeFocus ? Theme.accent : Theme.componentBorder
+        clip: true
+
+        Behavior on width {
+            NumberAnimation { duration: AnimationService.duration(150) }
+        }
 
         Text {
             id: searchIcon
             anchors.left: parent.left
-            anchors.leftMargin: 10
+            anchors.leftMargin: root.expanded ? 10 : (parent.width - width) / 2
             anchors.verticalCenter: parent.verticalCenter
             text: "search"
             color: Theme.text
             font.family: Theme.iconFont
             font.pixelSize: Theme.iconSize
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                hoverEnabled: true
+                onClicked: root.focusInput()
+                ToolTip.visible: containsMouse && !root.expanded
+                ToolTip.text: I18n.t("Rechercher dans les paramètres") + " (Ctrl+F)"
+            }
         }
 
         TextInput {
             id: searchInput
 
+            visible: root.expanded
             anchors.left: searchIcon.right
             anchors.leftMargin: 8
             anchors.right: parent.right
             anchors.rightMargin: 8 + clearButton.width
-                + (shortcutHint.visible ? shortcutHint.width + 10 : 0)
             anchors.top: parent.top
             anchors.bottom: parent.bottom
             verticalAlignment: TextInput.AlignVCenter
@@ -146,31 +189,19 @@ Item {
             font.pixelSize: Theme.fontSize
             selectByMouse: true
             clip: true
+            onActiveFocusChanged: if (!activeFocus && !root.searching) root.expanded = false
             onAccepted: if (root.results.length > 0) root.selectResult(root.results[0])
 
             Text {
                 anchors.fill: parent
                 verticalAlignment: Text.AlignVCenter
-                visible: searchInput.text.length === 0 && !searchInput.activeFocus
+                visible: searchInput.text.length === 0
                 text: I18n.t("Rechercher dans les paramètres")
                 color: Theme.text
                 opacity: 0.5
                 font: searchInput.font
                 elide: Text.ElideRight
             }
-        }
-
-        Text {
-            id: shortcutHint
-            visible: searchInput.text.length === 0 && !searchInput.activeFocus
-            anchors.right: parent.right
-            anchors.rightMargin: 10
-            anchors.verticalCenter: parent.verticalCenter
-            text: "Ctrl+F"
-            color: Theme.text
-            opacity: 0.5
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize - 1
         }
 
         Item {
