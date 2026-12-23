@@ -7,6 +7,7 @@ import "../../../components/info"
 import "../../../components/tooltip"
 import "../../../theme"
 import "../../controls"
+import "../center"
 
 BarBlock {
     id: root
@@ -30,27 +31,16 @@ BarBlock {
         anchors.centerIn: parent
         spacing: Theme.spacing / 2
 
-        Rectangle {
+        StatusBadge {
             visible: root.hostBar.recordingControl.recording
-            width: visible ? recordingLabel.implicitWidth + 18 : 0
-            height: Theme.buttonSize
-            radius: Theme.cornerRadius
-            color: "#b3261e"
-
-            Text {
-                id: recordingLabel
-                anchors.centerIn: parent
-                text: "● " + root.hostBar.recordingControl.duration
-                color: "white"
-                font.family: Theme.monoFont
-                font.pixelSize: Theme.fontSize
-            }
-
-            MouseArea {
-                anchors.fill: parent
-                cursorShape: Qt.PointingHandCursor
-                onClicked: root.hostBar.recordingControl.toggle()
-            }
+            icon: "screen_record"
+            label: root.hostBar.recordingControl.duration
+            labelFontSize: Theme.fontSize - 2
+            tooltipTitle: I18n.t("Enregistrement vidéo")
+            tooltipText: root.hostBar.recordingControl.stopping
+                ? I18n.t("Finalisation de l’enregistrement…")
+                : I18n.t("Clique pour arrêter l’enregistrement.")
+            onClicked: root.hostBar.recordingControl.toggle()
         }
 
         ConnectivityButton {

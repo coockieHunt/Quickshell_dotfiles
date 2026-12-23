@@ -12,6 +12,7 @@ Item {
     property string tooltipTitle: ""
     property string tooltipText: ""
     property color tint: Theme.accent
+    property int labelFontSize: Theme.fontSize - 4
     signal clicked()
 
     width: content.implicitWidth + 14
@@ -69,7 +70,7 @@ Item {
             text: root.label
             color: root.tint
             font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize - 4
+            font.pixelSize: root.labelFontSize
             font.weight: Font.DemiBold
             anchors.verticalCenter: parent.verticalCenter
         }
