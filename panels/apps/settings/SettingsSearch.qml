@@ -64,6 +64,10 @@ Item {
                     const field = fields[i]
                     if (!itemVisible(field) || field.type === "separator")
                         continue
+                    if (field.type === "timePair") {
+                        for (const child of field.fields || [])
+                            add(page, section, s, i, -1, child.label, child.path, "")
+                    }
                     if (field.type !== "tabs") {
                         add(page, section, s, i, -1, field.label || field.buttonLabel,
                             field.path, "")

@@ -38,7 +38,7 @@ QtObject {
 
     readonly property var pages: [
         {
-            name: I18n.t("Thème"),
+            name: I18n.t("Apparence"),
             icon: "palette",
             sections: [
                 {
@@ -138,6 +138,24 @@ QtObject {
                                         }
                                     ]
                                 }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    title: I18n.t("Lumière bleue"),
+                    tabLabel: I18n.t("Confort"),
+                    description: I18n.t("Programme les heures d’activation et de désactivation du filtre anti-lumière bleue."),
+                    fields: [
+                        { path: "controlPanel.blueLightScheduleEnabled", label: I18n.t("Activation automatique"), type: "bool", defaultValue: false },
+                        {
+                            type: "timePair",
+                            label: I18n.t("Horaires"),
+                            layout: "stacked",
+                            enabledWhen: "controlPanel.blueLightScheduleEnabled",
+                            fields: [
+                                { path: "controlPanel.blueLightActivationTime", label: I18n.t("Activation"), defaultValue: "20:00" },
+                                { path: "controlPanel.blueLightDeactivationTime", label: I18n.t("Désactivation"), defaultValue: "08:00" }
                             ]
                         }
                     ]

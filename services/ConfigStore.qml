@@ -21,7 +21,7 @@ Singleton {
         watchers: "Defines system sounds, inactivity locking, and automatic sleep settings.",
         fonts: "Defines global fonts and sizes.",
         ui: "Sets shared corner and border styles.",
-        controlPanel: "Chooses the default control panel view.",
+        controlPanel: "Chooses the default control panel view and blue-light filter schedule.",
         screenshot: "Sets the screenshot directory; an empty path uses the system Pictures folder.",
         recording: "Sets the recording directory, format and audio sources.",
         launcher: "Sets the launcher search URL, mode prefixes, and floating window size.",
@@ -107,6 +107,13 @@ Singleton {
                 status = "Chaque préfixe doit être un caractère différent."
                 return
             }
+        }
+
+        if ((path === "controlPanel.blueLightActivationTime"
+                    || path === "controlPanel.blueLightDeactivationTime")
+                && (typeof v !== "string" || !/^([01]\d|2[0-3]):([0-5]\d)$/.test(v))) {
+            status = "L’heure doit être au format HH:mm (00:00–23:59)."
+            return
         }
 
         const parts = path.split(".")

@@ -135,16 +135,7 @@ Item {
                 spacing: Theme.spacing
 
                 QuickSetting {
-                    width: (parent.width - parent.spacing) / 2
-                    label: I18n.t("Caféine")
-                    icon: "coffee"
-                    active: controller.caffeineEnabled
-                    known: true
-                    onClicked: controller.toggleCaffeine()
-                }
-
-                QuickSetting {
-                    width: (parent.width - parent.spacing) / 2
+                    width: parent.width
                     label: I18n.t("Avion")
                     icon: "airplanemode_active"
                     active: controller.airplaneEnabled
@@ -160,15 +151,28 @@ Item {
 
                 QuickSetting {
                     width: (parent.width - parent.spacing) / 2
-                    label: I18n.t("Capture d’écran")
-                    icon: "photo_camera"
-                    active: false
+                    label: I18n.t("Caféine")
+                    icon: "coffee"
+                    active: controller.caffeineEnabled
                     known: true
-                    onClicked: {
-                        controller.panelOpen = false
-                        controller.screenshotRequested()
-                    }
+                    onClicked: controller.toggleCaffeine()
                 }
+
+                QuickSetting {
+                    width: (parent.width - parent.spacing) / 2
+                    label: I18n.t("Lumière bleue")
+                    icon: "nightlight"
+                    active: controller.blueLightEnabled
+                    known: controller.blueLightKnown
+                    onClicked: controller.toggleBlueLight()
+                }
+
+            }
+
+            Row {
+                width: parent.width
+                height: 72
+                spacing: Theme.spacing
 
                 QuickSetting {
                     width: (parent.width - parent.spacing) / 2
@@ -179,6 +183,18 @@ Item {
                     onClicked: {
                         controller.panelOpen = false
                         controller.recordingControl.toggle()
+                    }
+                }
+
+                QuickSetting {
+                    width: (parent.width - parent.spacing) / 2
+                    label: I18n.t("Capture d’écran")
+                    icon: "photo_camera"
+                    active: false
+                    known: true
+                    onClicked: {
+                        controller.panelOpen = false
+                        controller.screenshotRequested()
                     }
                 }
             }

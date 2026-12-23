@@ -185,6 +185,8 @@ PanelWindow {
             return paths
         if (field.path)
             paths.push(field.path)
+        for (const child of field.fields || [])
+            paths.push(...pathsInField(child))
         for (const tab of field.tabs || []) {
             for (const path of Object.keys(tab.onSelect || {}))
                 paths.push(path)

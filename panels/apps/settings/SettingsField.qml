@@ -22,7 +22,7 @@ Item {
         root.field.type === "choice" || root.field.type === "select"
     readonly property bool wideControl:
         root.stacked || root.choice || root.field.type === "slider"
-        || root.field.type === "tabs"
+        || root.field.type === "tabs" || root.field.type === "timePair"
 
     function revealTab(index) {
         if (root.field.type !== "tabs" || !fieldLoader.item
@@ -55,6 +55,8 @@ Item {
         : root.stacked
             ? (root.hideLabel ? 0 : labelText.implicitHeight + controlGap)
                 + fieldLoader.implicitHeight + (root.choice ? 0 : 12)
+            : root.field.type === "timePair"
+                ? fieldLoader.implicitHeight + 4
             : Math.max(minRowHeight, labelText.implicitHeight + 12,
                        root.choice || root.field.type === "slider"
                            || root.field.type === "color"
@@ -122,8 +124,9 @@ Item {
             left: parent.left
             right: root.wideControl ? parent.right : undefined
             top: root.stacked
-                 ? (root.hideLabel ? parent.top : labelText.bottom + root.controlGap)
+                 ? (root.hideLabel ? parent.top : labelText.bottom)
                  : undefined
+            topMargin: root.stacked && !root.hideLabel ? root.controlGap : 0
             leftMargin: root.stacked ? 0 : root.labelWidth + root.controlGap
             verticalCenter: root.stacked ? undefined : parent.verticalCenter
         }
@@ -138,6 +141,7 @@ Item {
             case "choice": return choiceField
             case "select": return selectField
             case "tabs": return tabsField
+            case "timePair": return timePairField
             case "slider": return sliderField
             case "notificationPosition": return notificationPositionField
             case "button": return buttonField
@@ -200,6 +204,38 @@ Item {
         }
     }
     Component {
+        id: timePairField
+        Row {
+            width: parent ? parent.width : implicitWidth
+            spacing: Theme.spacing
+
+            Repeater {
+                model: root.field.fields || []
+
+                delegate: Column {
+                    required property var modelData
+                    width: (parent.width - parent.spacing) / 2
+                    spacing: 4
+
+                    Text {
+                        width: parent.width
+                        text: modelData.label
+                        color: Theme.text
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                    }
+
+                    StringField {
+                        width: parent.width
+                        path: modelData.path
+                        defaultValue: modelData.defaultValue ?? ""
+                        maxLength: 5
+                    }
+                }
+            }
+        }
+    }
+    Component {
         id: tabsField
         Column {
             id: tabsView
@@ -229,7 +265,6 @@ Item {
                         ConfigStore.setValues(selectedTab.onSelect)
                 }
             }
-
             Repeater {
                 model: {
                     const selectedTab = tabsView.tabs[tabsView.selectedTabIndex]

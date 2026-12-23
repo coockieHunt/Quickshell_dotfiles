@@ -41,6 +41,25 @@ QtObject {
             || isNonEmptyString(display.settingsScreen)
     }
 
+    function validateControlPanel(controlPanel) {
+        return !controlPanel
+            || (typeof controlPanel === "object"
+                && !Array.isArray(controlPanel)
+                && (controlPanel.defaultMode === undefined
+                    || ["performance", "both", "control", "notifications"]
+                        .includes(controlPanel.defaultMode))
+                && (controlPanel.blueLightScheduleEnabled === undefined
+                    || typeof controlPanel.blueLightScheduleEnabled === "boolean")
+                && (controlPanel.blueLightActivationTime === undefined
+                    || (typeof controlPanel.blueLightActivationTime === "string"
+                        && /^([01]\d|2[0-3]):([0-5]\d)$/
+                            .test(controlPanel.blueLightActivationTime)))
+                && (controlPanel.blueLightDeactivationTime === undefined
+                    || (typeof controlPanel.blueLightDeactivationTime === "string"
+                        && /^([01]\d|2[0-3]):([0-5]\d)$/
+                            .test(controlPanel.blueLightDeactivationTime))))
+    }
+
     function validateDevice(device) {
         return !device
             || (typeof device === "object"
@@ -293,6 +312,7 @@ QtObject {
     function validate(config, defaults) {
         return validateUi(config.ui)
             && validateDisplay(config.display)
+            && validateControlPanel(config.controlPanel)
             && validateDevice(config.device)
             && validateHiddenWindows(config.hiddenWindows)
             && validateLauncher(config.launcher)

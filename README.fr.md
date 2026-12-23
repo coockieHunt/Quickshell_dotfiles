@@ -21,13 +21,14 @@ Environnement de bureau personnel avec Quickshell et Hyprland.
 - Captures: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
 - Enregistrement vidéo : `wf-recorder`, `pactl` (paquet `libpulse` sur Arch pour l'audio)
 - Couleurs: Matugen
+- Filtre anti-lumière bleue: `hyprsunset`, Python 3 (Hyprland)
 - Presse-papiers: `cliphist`, `wl-clipboard`
 - Alimentation: TLP, `pkexec`, agent Polkit
 
 **Arch Linux :** installe les paquets ci-dessous en une commande. `bluetuith` est dans l'AUR : l'assistant AUR `paru` est nécessaire.
 
 ```sh
-sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
+sudo pacman -S --needed hyprland quickshell hyprsunset ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
 ```
 
 ```sh
@@ -72,6 +73,7 @@ chmod 644 ~/.local/share/kio/servicemenus/matugen-wallpaper.desktop
 ## Configuration
 
 Modifie `config/config.jsonc` ou utilise le panneau de réglages.
+
 
 Clés principales:
 

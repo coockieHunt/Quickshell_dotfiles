@@ -21,13 +21,14 @@ Personal desktop environment with Quickshell and Hyprland.
 - Screenshots: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
 - Screen recording: `wf-recorder`, `pactl` (Arch's `libpulse` package for audio)
 - Colors: Matugen
+- Blue-light filter: `hyprsunset`, Python 3 (Hyprland)
 - Clipboard: `cliphist`, `wl-clipboard`
 - Power: TLP, `pkexec`, Polkit agent
 
 **Arch Linux:** Install the packages below in one command. `bluetuith` is in the AUR, so this requires the `paru` AUR helper.
 
 ```sh
-sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
+sudo pacman -S --needed hyprland quickshell hyprsunset ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
 ```
 
 ```sh

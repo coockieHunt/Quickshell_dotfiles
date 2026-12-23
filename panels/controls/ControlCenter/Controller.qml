@@ -35,6 +35,9 @@ Scope {
         id: brightnessService
         deviceInfo: root.deviceInfo
     }
+    BlueLightService {
+        id: blueLightService
+    }
 
     PowerService {
         id: power
@@ -67,6 +70,9 @@ Scope {
 
     readonly property real brightness: brightnessService.brightness
     readonly property bool brightnessStateKnown: brightnessService.brightnessStateKnown
+    readonly property bool blueLightEnabled: blueLightService.filterEnabled
+    readonly property bool blueLightKnown: blueLightService.known
+        && !blueLightService.pending
 
     readonly property string powerProfile: power.powerProfile
     readonly property bool ecoModeActive: power.ecoModeActive
@@ -139,6 +145,7 @@ Scope {
     function toggleSound() { audioService.toggleSound() }
     function toggleCaffeine() { caffeineEnabled = !caffeineEnabled }
     function setBrightness(value) { brightnessService.setBrightness(value) }
+    function toggleBlueLight() { blueLightService.toggle() }
 
     function toggleEcoMode() { power.toggleEcoMode() }
     function handlePowerProfileSelected(profile) { power.handlePowerProfileSelected(profile) }

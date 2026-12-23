@@ -88,9 +88,12 @@
         "animationMode": "normal", // "disabled", "short", "normal", or "long"
     },
 
-    // Chooses the default control panel view.
+    // Sets the default control panel view and blue-light filter schedule.
     "controlPanel": {
         "defaultMode": "both",
+        "blueLightScheduleEnabled": false,
+        "blueLightActivationTime": "20:00",
+        "blueLightDeactivationTime": "08:00",
     },
 
     // Sets the desktop notification position and appearance.
