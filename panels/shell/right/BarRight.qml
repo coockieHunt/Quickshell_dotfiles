@@ -30,6 +30,29 @@ BarBlock {
         anchors.centerIn: parent
         spacing: Theme.spacing / 2
 
+        Rectangle {
+            visible: root.hostBar.recordingControl.recording
+            width: visible ? recordingLabel.implicitWidth + 18 : 0
+            height: Theme.buttonSize
+            radius: Theme.cornerRadius
+            color: "#b3261e"
+
+            Text {
+                id: recordingLabel
+                anchors.centerIn: parent
+                text: "● " + root.hostBar.recordingControl.duration
+                color: "white"
+                font.family: Theme.monoFont
+                font.pixelSize: Theme.fontSize
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: root.hostBar.recordingControl.toggle()
+            }
+        }
+
         ConnectivityButton {
             icon: {
                 const c = root.hostBar.controller

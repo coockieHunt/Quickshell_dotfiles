@@ -1,11 +1,3 @@
-------------------
----- SNIPETS  ----
-------------------
-local QS = "qs ipc call " --WARN SPACE
-
-----------------
----- CURSOR ----
-----------------
 hl.config({
 	cursor = {
 		no_hardware_cursors = 0,
@@ -13,34 +5,15 @@ hl.config({
 	},
 })
 
-------------------
----- MONITORS ----
-------------------
-
 hl.monitor({ output = "DP-3", mode = "1920x1080@100", position = "0x0", scale = 1 })
 hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1920x0", scale = 1 })
 hl.workspace_rule({ workspace = "1", monitor = "DP-3", default = true })
 hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1", default = true })
 
----------------------
----- MY PROGRAMS ----
----------------------
-
-local terminal = "kitty"
-local fileManager = "dolphin"
-
--------------------------------
----- ENVIRONMENT VARIABLES ----
--------------------------------
-
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-
------------------------
----- LOOK AND FEEL ----
------------------------
 
 hl.config({
 	general = {
@@ -113,10 +86,6 @@ hl.config({
 	},
 })
 
-----------------
-----  MISC  ----
-----------------
-
 hl.config({
 	misc = {
 		allow_session_lock_restore = true,
@@ -125,10 +94,6 @@ hl.config({
 		background_color = 0x111111,
 	},
 })
-
----------------
----- INPUT ----
----------------
 
 hl.config({
 	input = {
@@ -153,27 +118,12 @@ hl.device({
 	sensitivity = -0.5,
 })
 
-------------------
---- ANIMATIONS ---
-------------------
 require("animations")
 
-------------------
----- GESTURES ----
-------------------
 require("gestures")
 
----------------------
----- KEYBINDINGS ----
----------------------
 require("keybinding")
 
---------------------------------
----- WINDOWS AND WORKSPACES ----
---------------------------------
 require("windows")
 
--------------------
----- AUTOSTART ----
--------------------
 require("autostart")

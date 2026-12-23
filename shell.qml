@@ -60,11 +60,13 @@ Scope {
     }
     PowerMenu { id: powerMenu }
     Macro { id: macro }
+    RecordingService { id: recording }
     Watchers {}
     Controller {
         id: mainController
         performanceControl: bar.performanceSource
         macroControl: macro
+        recordingControl: recording
         onScreenshotRequested: screenshotDialog.toggle()
     }
     Network {
@@ -115,6 +117,7 @@ Scope {
         controller: mainController
         networkWindow: networkWindow
         notificationController: notificationBackend
+        recordingControl: recording
         onHideRequested: root.barVisible = false
     }
 
@@ -138,6 +141,12 @@ Scope {
         target: "notifications"
         function colorCopied(color: string): void {
             NotificationService.notify("colorCopied", { color: color })
+        }
+        function screenshotSaved(path: string): void {
+            NotificationService.notify("screenshotSaved", { path: path }, path)
+        }
+        function screenshotDirectoryFailed(): void {
+            NotificationService.notify("screenshotDirectoryFailed")
         }
     }
 

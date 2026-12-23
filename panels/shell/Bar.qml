@@ -21,6 +21,7 @@ Scope {
     required property var controller
     required property var networkWindow
     required property var notificationController
+    required property var recordingControl
     property bool superHeld: false
     property real reveal: 0
     signal hideRequested()

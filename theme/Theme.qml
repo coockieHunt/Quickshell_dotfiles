@@ -249,6 +249,11 @@ Singleton {
     property bool randomWallpaperOnStartup: true
     property string macrosFile:
         Quickshell.env("HOME") + "/.config/hypr/keybinding.lua"
+    property string screenshotDirectory: ""
+    property string recordingDirectory: Quickshell.env("HOME") + "/Videos/Recordings"
+    property string recordingFormat: "mp4"
+    property bool recordingSystemAudio: false
+    property bool recordingMicrophone: false
 
     property int barHeight: 30
     property int spacing: 8
@@ -527,6 +532,17 @@ Singleton {
         root.macrosFile = macrosPath.startsWith("~/")
             ? Quickshell.env("HOME") + macrosPath.slice(1)
             : macrosPath
+
+        const screenshotPath = config.screenshot?.directory || ""
+        root.screenshotDirectory = screenshotPath.startsWith("~/")
+            ? Quickshell.env("HOME") + screenshotPath.slice(1) : screenshotPath
+
+        const recordingPath = config.recording?.directory || "~/Videos/Recordings"
+        root.recordingDirectory = recordingPath.startsWith("~/")
+            ? Quickshell.env("HOME") + recordingPath.slice(1) : recordingPath
+        root.recordingFormat = config.recording?.format || "mp4"
+        root.recordingSystemAudio = config.recording?.systemAudio === true
+        root.recordingMicrophone = config.recording?.microphone === true
 
         root.ecoSettings = config.eco
         root.wallpaperPaletteLabels = config.wallpaperPaletteLabels

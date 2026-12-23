@@ -8,20 +8,29 @@ if [[ ! "$mode" =~ ^(region|window|screen)$ ]] || [[ -n "$option" && "$option" !
     exit 2
 fi
 
-dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+if [[ -v QUICKSHELL_SCREENSHOT_DIR ]]; then
+    dir=$QUICKSHELL_SCREENSHOT_DIR
+elif ! dir=$(qs ipc call screenshot directory); then
+    echo "Cannot read the screenshot directory; make sure Quickshell is running and up to date." >&2
+    qs ipc call notifications screenshotDirectoryFailed || echo "Could not send screenshot failure notification." >&2
+    exit 1
+fi
+if [[ -z "$dir" ]]; then
+    dir="$(xdg-user-dir PICTURES 2>/dev/null || echo "$HOME/Pictures")/Screenshots"
+fi
 mkdir -p "$dir" || exit 1
 file="$dir/capture-$(date +%Y%m%d-%H%M%S-%3N).png"
 
 if [[ "$mode" == window && -n "$NIRI_SOCKET" ]]; then
     if [[ "$option" == --satty ]]; then
-        echo "Satty n'est pas disponible pour la capture de fenêtre Niri." >&2
+        echo "Satty is not available for Niri window screenshots." >&2
         exit 1
     fi
     exec niri msg action screenshot-window
 fi
 
 if [[ "$mode" != screen ]] && ! command -v slurp >/dev/null; then
-    echo "slurp est introuvable." >&2
+    echo "slurp not found." >&2
     exit 1
 fi
 
@@ -48,10 +57,10 @@ case "$mode" in
                 '.. | objects | select(.pid? and .visible?) | .rect
                  | "\(.x),\(.y) \(.width)x\(.height)"') || exit 1
         else
-            echo "Compositeur non pris en charge." >&2
+            echo "Unsupported compositor." >&2
             exit 1
         fi
-        [[ -n "$boxes" ]] || { echo "Aucune fenêtre visible." >&2; exit 1; }
+        [[ -n "$boxes" ]] || { echo "No visible windows." >&2; exit 1; }
         geo=$(printf '%s\n' "$boxes" | slurp -r) || exit 130
         grim -g "$geo" "$image" || exit 1
         ;;
@@ -76,5 +85,5 @@ if [[ "$option" == --satty ]]; then
     satty --filename "$image" --output-filename "$file" --copy-command wl-copy
 else
     wl-copy --type image/png < "$file" || exit 1
-    notify-send -i "$file" "Capture enregistrée" "$file" 2>/dev/null || true
+    qs ipc call notifications screenshotSaved "$file" || echo "Could not send screenshot notification." >&2
 fi

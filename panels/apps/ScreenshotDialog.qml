@@ -40,6 +40,7 @@ DialogWindow {
         function regionSatty(): void { root.capture("region", true) }
         function windowSatty(): void { root.capture("window", true) }
         function screenSatty(): void { root.capture("screen", true) }
+        function directory(): string { return Theme.screenshotDirectory }
     }
 
     function capture(mode, withSatty) {
@@ -82,6 +83,7 @@ DialogWindow {
 
     Process {
         id: captureProcess
+        environment: ({ QUICKSHELL_SCREENSHOT_DIR: Theme.screenshotDirectory })
 
         stderr: SplitParser {
             onRead: line => console.warn("Screenshot:", line)

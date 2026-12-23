@@ -64,9 +64,9 @@ Item {
         icon: root.icon
         status: root.showWiredStatus
             ? (!root.networkStateKnown
-                ? "Lecture…"
+                ? I18n.t("Lecture…")
                 : root.networkConnected ? I18n.t("Connecté") : I18n.t("Non connecté"))
-            : (!root.stateKnown ? "Lecture…" : root.stateEnabled ? I18n.t("Activé") : I18n.t("Désactivé"))
+            : (!root.stateKnown ? I18n.t("Lecture…") : root.stateEnabled ? I18n.t("Activé") : I18n.t("Désactivé"))
         detail: !root.showWiredStatus && (!root.stateKnown || !root.stateEnabled)
             ? ""
             : root.detail || root.emptyDetail

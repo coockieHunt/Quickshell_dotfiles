@@ -272,6 +272,24 @@ QtObject {
         return !macros || pathOk(macros.file)
     }
 
+    function validateRecording(recording) {
+        return recording === undefined
+            || (recording !== null && typeof recording === "object"
+                && !Array.isArray(recording)
+                && (recording.directory === undefined || pathOk(recording.directory))
+                && (recording.format === undefined || ["mp4", "mkv", "webm"].includes(recording.format))
+                && (recording.systemAudio === undefined || typeof recording.systemAudio === "boolean")
+                && (recording.microphone === undefined || typeof recording.microphone === "boolean"))
+    }
+
+    function validateScreenshot(screenshot) {
+        return screenshot === undefined
+            || (screenshot !== null && typeof screenshot === "object"
+                && !Array.isArray(screenshot)
+                && (screenshot.directory === undefined || screenshot.directory === ""
+                    || pathOk(screenshot.directory)))
+    }
+
     function validate(config, defaults) {
         return validateUi(config.ui)
             && validateDisplay(config.display)
@@ -286,6 +304,8 @@ QtObject {
             && validateWallpaper(config.wallpaper)
             && validateKeybindings(config.keybindings)
             && validateMacros(config.macros)
+            && validateScreenshot(config.screenshot)
+            && validateRecording(config.recording)
             && validatePowerProfile(config.powerProfile, defaults.tlpChargeModes)
             && validatePerformance(config.performance)
             && validateEco(config.eco)

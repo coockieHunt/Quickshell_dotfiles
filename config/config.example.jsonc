@@ -30,6 +30,19 @@
         "file": "~/.config/hypr/keybinding.lua",
     },
 
+    // Empty directory uses the system Pictures folder/Screenshots.
+    "screenshot": {
+        "directory": "",
+    },
+
+    // Recording output directory and optional audio sources.
+    "recording": {
+        "directory": "~/Videos/Recordings",
+        "format": "mp4", // "mp4", "mkv", or "webm"
+        "systemAudio": false,
+        "microphone": false,
+    },
+
     // Defines system sounds, inactivity locking, and automatic sleep settings.
     "watchers": {
         "autoLockEnabled": true,

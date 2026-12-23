@@ -12,6 +12,7 @@ Scope {
     property bool panelOpen: false
     property string panelMode: "control"
     property var macroControl: null
+    property var recordingControl: null
     property var performanceControl: null
     property bool caffeineEnabled: false
 

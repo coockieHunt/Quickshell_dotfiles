@@ -1,8 +1,3 @@
--- File: animations.lua
--- Purpose: Defines Hyprland animation curves and timings
--- Last modified: 2026-10-27
--- Imported by: hyprland.lua
-
 hl.config({
     animations = {
         enabled = true,

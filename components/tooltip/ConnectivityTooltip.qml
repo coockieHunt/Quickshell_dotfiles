@@ -242,7 +242,7 @@ PopupWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         width: Math.min(implicitWidth, parent.width)
                         text: !root.wiredStateKnown
-                            ? "Lecture…"
+                            ? I18n.t("Lecture…")
                             : root.wiredConnected ? I18n.t("Connecté") : I18n.t("Non connecté")
                         color: Theme.text
                         opacity: 0.7

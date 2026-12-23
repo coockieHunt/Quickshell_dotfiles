@@ -10,7 +10,7 @@ Item {
     property real textOpacity: 0.8
 
     readonly property string colorHex: {
-        if (notification.appName !== "Sélecteur de couleur")
+        if (notification.appName !== I18n.t("Sélecteur de couleur"))
             return ""
         const body = String(notification.body || "").trim()
         return /^#[0-9a-f]{6}$/i.test(body) ? body.toUpperCase() : ""

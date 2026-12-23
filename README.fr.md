@@ -19,6 +19,7 @@ Environnement de bureau personnel avec Quickshell et Hyprland.
 - Luminosité: `brightnessctl`
 - Veille: `hypridle`, `hyprctl`, `systemctl`
 - Captures: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
+- Enregistrement vidéo : `wf-recorder`, `pactl` (paquet `libpulse` sur Arch pour l'audio)
 - Couleurs: Matugen
 - Presse-papiers: `cliphist`, `wl-clipboard`
 - Alimentation: TLP, `pkexec`, agent Polkit
@@ -26,7 +27,7 @@ Environnement de bureau personnel avec Quickshell et Hyprland.
 **Arch Linux :** installe les paquets ci-dessous en une commande. `bluetuith` est dans l'AUR : l'assistant AUR `paru` est nécessaire.
 
 ```sh
-sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix brightnessctl hypridle grim slurp satty wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
+sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
 ```
 
 ```sh
@@ -83,6 +84,10 @@ Clés principales:
 - `wallpaper.directory`: chemin dossier (défaut: `~/Pictures/wallpapers`)
 - `device.mode`: `auto`, `desktop`, ou `mobile`
 - `macros.file`: chemin du fichier keybinding.lua Hyprland
+- `screenshot.directory` : dossier des captures PNG ; vide par défaut pour utiliser `Screenshots` dans le dossier Images du système
+- `recording.directory` : dossier des vidéos (défaut : `~/Videos/Recordings`)
+- `recording.format` : format vidéo `mp4` (défaut), `mkv` ou `webm` ; WebM nécessite l'encodeur FFmpeg `libvpx-vp9` et `libopus` si l'audio est activé
+- `recording.systemAudio` et `recording.microphone` : sources audio indépendantes, désactivées par défaut
 - `watchers.autoLockEnabled`: active verrouillage à l'inactivité
 - `watchers.autoLockTimeoutMinutes`: délai avant verrouillage
 - `watchers.autoSleepEnabled`: active la veille automatique après verrouillage
@@ -148,6 +153,7 @@ Ajuste le chemin dans [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profi
 | `screenshot`     | `qs ipc call screenshot region`                   |
 | `screenshot`     | `qs ipc call screenshot window`                   |
 | `screenshot`     | `qs ipc call screenshot screen`                   |
+| `recording`      | `qs ipc call recording toggle`                    |
 | `drift-backdrop` | `qs ipc call drift-backdrop hide`                 |
 | `drift-backdrop` | `qs ipc call drift-backdrop show`                 |
 | `power`          | `qs ipc call power toggle`                        |

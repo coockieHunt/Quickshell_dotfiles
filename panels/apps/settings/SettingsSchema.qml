@@ -501,6 +501,34 @@ QtObject {
             ]
         },
         {
+            name: I18n.t("Capture"),
+            icon: "photo_camera",
+            sections: [
+                {
+                    title: I18n.t("Captures d’écran"),
+                    description: I18n.t("Dossier des captures PNG. Laisse vide pour utiliser le dossier Images du système."),
+                    fields: [
+                        { path: "screenshot.directory", label: I18n.t("Dossier des captures"), type: "string", defaultValue: "" }
+                    ]
+                },
+                {
+                    title: I18n.t("Enregistrement vidéo"),
+                    description: I18n.t("Enregistre l’écran sélectionné. Les sources audio sont désactivées par défaut."),
+                    fields: [
+                        { path: "recording.directory", label: I18n.t("Dossier des vidéos"), type: "string", defaultValue: "~/Videos/Recordings" },
+                        { path: "recording.format", label: I18n.t("Format vidéo"), type: "select", defaultValue: "mp4",
+                          options: [
+                              { label: "MP4", value: "mp4" },
+                              { label: "MKV", value: "mkv" },
+                              { label: "WebM", value: "webm" }
+                          ] },
+                        { path: "recording.systemAudio", label: I18n.t("Son du système"), type: "bool", defaultValue: false },
+                        { path: "recording.microphone", label: I18n.t("Microphone"), type: "bool", defaultValue: false }
+                    ]
+                }
+            ]
+        },
+        {
             name: I18n.t("Gestion des touches"),
             icon: "keyboard",
             sections: [

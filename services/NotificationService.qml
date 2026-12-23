@@ -70,6 +70,34 @@ Singleton {
             urgency: "normal"
         },
         {
+            id: "recordingSaved",
+            appName: "Quickshell",
+            title: "Enregistrement terminé",
+            body: "Vidéo enregistrée : {path}",
+            urgency: "normal"
+        },
+        {
+            id: "recordingFailed",
+            appName: "Quickshell",
+            title: "Échec de l’enregistrement",
+            body: "Vérifie wf-recorder, les sources audio et les journaux de Quickshell.",
+            urgency: "critical"
+        },
+        {
+            id: "screenshotSaved",
+            appName: "Quickshell",
+            title: "Capture enregistrée",
+            body: "{path}",
+            urgency: "normal"
+        },
+        {
+            id: "screenshotDirectoryFailed",
+            appName: "Quickshell",
+            title: "Capture impossible",
+            body: "Impossible de lire le dossier de capture. Redémarre Quickshell.",
+            urgency: "critical"
+        },
+        {
             id: "colorCopied",
             appName: "Sélecteur de couleur",
             title: "Couleur copiée",
@@ -78,7 +106,7 @@ Singleton {
         }
     ]
 
-    function notify(id, params) {
+    function notify(id, params, icon) {
         const entry = catalog.find(item => item.id === id)
         if (!entry) {
             console.warn("[NotificationService] Unknown notification:", id)
@@ -88,6 +116,8 @@ Singleton {
         const args = ["notify-send"]
         if (entry.appName)
             args.push("--app-name", I18n.t(entry.appName))
+        if (icon)
+            args.push("--icon", icon)
         args.push(
             "--urgency", entry.urgency,
             I18n.t(entry.title),

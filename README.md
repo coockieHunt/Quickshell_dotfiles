@@ -19,6 +19,7 @@ Personal desktop environment with Quickshell and Hyprland.
 - Brightness: `brightnessctl`
 - Idle lock: `hypridle`, `hyprctl`, `systemctl`
 - Screenshots: `grim`, `slurp`, `jq`, `satty`, `wl-clipboard`
+- Screen recording: `wf-recorder`, `pactl` (Arch's `libpulse` package for audio)
 - Colors: Matugen
 - Clipboard: `cliphist`, `wl-clipboard`
 - Power: TLP, `pkexec`, Polkit agent
@@ -26,7 +27,7 @@ Personal desktop environment with Quickshell and Hyprland.
 **Arch Linux:** Install the packages below in one command. `bluetuith` is in the AUR, so this requires the `paru` AUR helper.
 
 ```sh
-sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix brightnessctl hypridle grim slurp satty wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
+sudo pacman -S --needed hyprland quickshell ttf-material-symbols-variable networkmanager bluez bluez-utils pipewire wireplumber wiremix libpulse brightnessctl hypridle grim slurp satty wf-recorder wl-clipboard matugen cliphist tlp polkit polkit-gnome kitty && paru -S --needed bluetuith
 ```
 
 ```sh
@@ -84,6 +85,10 @@ Main options:
 - `wallpaper.directory`: wallpaper folder path (default: `~/Pictures/wallpapers`)
 - `device.mode`: `auto`, `desktop`, or `mobile`
 - `macros.file`: path to Hyprland keybinding.lua
+- `screenshot.directory`: PNG screenshot directory; empty by default to use `Screenshots` inside the system Pictures folder
+- `recording.directory`: video directory (default: `~/Videos/Recordings`)
+- `recording.format`: video format `mp4` (default), `mkv`, or `webm`; WebM requires FFmpeg's `libvpx-vp9` encoder and `libopus` when audio is enabled
+- `recording.systemAudio` and `recording.microphone`: independent audio sources, disabled by default
 - `watchers.autoLockEnabled`: enable idle lock
 - `watchers.autoLockTimeoutMinutes`: idle lock delay (minutes)
 - `watchers.autoSleepEnabled`: enable automatic sleep after locking
@@ -149,6 +154,7 @@ Adjust path in [`scripts/tlp-power-profile.sh`](./scripts/tlp-power-profile.sh) 
 | `screenshot`     | `qs ipc call screenshot region`                   |
 | `screenshot`     | `qs ipc call screenshot window`                   |
 | `screenshot`     | `qs ipc call screenshot screen`                   |
+| `recording`      | `qs ipc call recording toggle`                    |
 | `drift-backdrop` | `qs ipc call drift-backdrop hide`                 |
 | `drift-backdrop` | `qs ipc call drift-backdrop show`                 |
 | `power`          | `qs ipc call power toggle`                        |

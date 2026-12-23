@@ -22,6 +22,8 @@ Singleton {
         fonts: "Defines global fonts and sizes.",
         ui: "Sets shared corner and border styles.",
         controlPanel: "Chooses the default control panel view.",
+        screenshot: "Sets the screenshot directory; an empty path uses the system Pictures folder.",
+        recording: "Sets the recording directory, format and audio sources.",
         launcher: "Sets the launcher search URL, mode prefixes, and floating window size.",
         weather: "Sets the weather shown in the bar (Open-Meteo, no API key needed).",
         apps: "Sets the network and sound managers, terminal, and file-opening applications.",
@@ -38,7 +40,7 @@ Singleton {
     })
 
     readonly property var sectionOrder: [
-        "theme", "superHighlight", "watchers", "fonts", "ui", "controlPanel", "launcher",
+        "theme", "superHighlight", "watchers", "fonts", "ui", "controlPanel", "screenshot", "recording", "launcher",
         "weather", "notifications", "apps", "panel", "keybindings", "performance", "powerProfile",
         "device", "wallpaper", "eco", "wallpaperPaletteLabels", "hiddenWindows"
     ]

@@ -17,7 +17,6 @@ Scope {
         }
         const cmd = 'hl.dsp.window.move({ workspace = ' + ws
             + ', window = "address:0x' + toplevel.address + '" })'
-        console.log("DISPATCH:", cmd)
         Hyprland.dispatch(cmd)
         root.shown = false
     }

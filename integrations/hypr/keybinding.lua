@@ -64,6 +64,7 @@ local macros = {
         { desc = "Sélecteur d'emojis", keys = "SUPER + SHIFT + E", action = "exec", arg = "${QS}launcher openApplet emoji" },
         { desc = "Sélecteur de fond d'écran", keys = "SUPER + W", action = "exec", arg = "${QS}wallpaper toggle" },
         { desc = "Panneau de contrôle", keys = "SUPER + N", action = "exec", arg = "${QS}control-panel toggle" },
+        { desc = "Démarrer / arrêter l'enregistrement vidéo", keys = "SUPER + SHIFT + R", action = "exec", arg = "${QS}recording toggle" },
         { desc = "Afficher / masquer la barre", keys = "SUPER + B", action = "exec", arg = "${QS}bar toggle" },
         { desc = "Menu d'alimentation", keys = "SUPER + X", action = "exec", arg = "${QS}power toggle" },
         { desc = "Afficher les raccourcis clavier", keys = "SUPER + K",action = "exec", arg = "${QS}macro toggle" },

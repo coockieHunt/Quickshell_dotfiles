@@ -8,6 +8,7 @@ Macro 1.0 Macro.qml
 NetworkService 1.0 NetworkService.qml
 PerformanceService 1.0 PerformanceService.qml
 PowerService 1.0 PowerService.qml
+RecordingService 1.0 RecordingService.qml
 singleton ModalService 1.0 ModalService.qml
 Watchers 1.0 Watchers.qml
 singleton NotificationService 1.0 NotificationService.qml

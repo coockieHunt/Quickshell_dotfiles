@@ -153,16 +153,33 @@ Item {
                 }
             }
 
-            QuickSetting {
-                width: (parent.width - Theme.spacing) / 2
+            Row {
+                width: parent.width
                 height: 72
-                label: I18n.t("Capture d’écran")
-                icon: "photo_camera"
-                active: false
-                known: true
-                onClicked: {
-                    controller.panelOpen = false
-                    controller.screenshotRequested()
+                spacing: Theme.spacing
+
+                QuickSetting {
+                    width: (parent.width - parent.spacing) / 2
+                    label: I18n.t("Capture d’écran")
+                    icon: "photo_camera"
+                    active: false
+                    known: true
+                    onClicked: {
+                        controller.panelOpen = false
+                        controller.screenshotRequested()
+                    }
+                }
+
+                QuickSetting {
+                    width: (parent.width - parent.spacing) / 2
+                    label: I18n.t("Enregistrement vidéo")
+                    icon: "screen_record"
+                    active: controller.recordingControl.recording || controller.recordingControl.starting
+                    known: !controller.recordingControl.stopping
+                    onClicked: {
+                        controller.panelOpen = false
+                        controller.recordingControl.toggle()
+                    }
                 }
             }
 
