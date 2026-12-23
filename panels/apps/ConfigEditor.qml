@@ -35,6 +35,8 @@ PanelWindow {
     readonly property int minCardHeight: 420
 
     property var controller: null
+    required property var wallpaperPicker
+    property bool suspendedForWallpaper: false
 
     property int page: 0
     property int themeSectionIndex: 0
@@ -91,6 +93,10 @@ PanelWindow {
     }
 
     function toggle() {
+        if (suspendedForWallpaper) {
+            wallpaperPicker.visible = false
+            return
+        }
         if (visible) {
             requestClose()
             return
@@ -99,6 +105,23 @@ PanelWindow {
         Hyprland.refreshMonitors()
         screen = screenService.pickScreen()
         visible = true
+    }
+
+    function openWallpaperPicker() {
+        suspendedForWallpaper = true
+        visible = false
+        if (!wallpaperPicker.visible)
+            wallpaperPicker.toggle()
+    }
+
+    Connections {
+        target: win.wallpaperPicker
+        function onVisibleChanged() {
+            if (win.suspendedForWallpaper && !win.wallpaperPicker.visible) {
+                win.suspendedForWallpaper = false
+                win.visible = true
+            }
+        }
     }
 
     function requestSave() {
@@ -997,6 +1020,8 @@ PanelWindow {
                                             NotificationService.notify("testNotification")
                                         } else if (action === "resetCustomThemeColors") {
                                             ConfigStore.resetCustomThemeColors()
+                                        } else if (action === "openWallpaperPicker") {
+                                            win.openWallpaperPicker()
                                         }
                                     }
                                 }

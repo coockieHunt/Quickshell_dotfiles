@@ -494,7 +494,10 @@ QtObject {
                     title: I18n.t("Dossier"),
                     description: I18n.t("Répertoire exploré par le sélecteur pour lister les fonds d'écran disponibles."),
                     fields: [
-                        { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" }
+                        { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" },
+                        { type: "button", label: I18n.t("Sélecteur de fond d’écran"),
+                          buttonLabel: I18n.t("Ouvrir le sélecteur"), buttonIcon: "wallpaper",
+                          action: "openWallpaperPicker" }
                     ]
                 },
                 {

@@ -57,6 +57,7 @@ Scope {
     ScreenshotDialog { id: screenshotDialog }
     ConfigEditor {
         controller: mainController
+        wallpaperPicker: picker
     }
     PowerMenu { id: powerMenu }
     Macro { id: macro }
