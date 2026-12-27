@@ -37,12 +37,7 @@ hl.window_rule({
     size = {"monitor_w * 0.7", "monitor_h * 0.7"},
 })
 
-hl.window_rule({
-    name  = "kdenlive",
-    match = { class = "^kdenlive$" },
-    float  = true,
-    size = {"monitor_w * 0.8", "monitor_h * 0.8"},
-})
+
 
 hl.window_rule({
     match = { class = "^idle-screen-term$" },
@@ -108,3 +103,22 @@ hl.window_rule({
     size   = "(monitor_w*0.6) (monitor_h*0.7)",
 })
 
+-- rule for modal and dialog windows
+hl.window_rule({
+    name   = "modales-centrees",
+    match  = { modal = true },
+    float  = true,
+    size   = { "monitor_w*0.6", "monitor_h*0.7" },
+    center = true,
+})
+
+hl.window_rule({
+    name   = "dialogues-centres",
+    match  = { title = "^(Open File|Save As|Ouvrir.*|Enregistrer.*|Préférences|Preferences|Settings)$" },
+    float  = true,
+    size   = { "monitor_w*0.6", "monitor_h*0.7" },
+    center = true,
+})
+--
+
+require("fix")
