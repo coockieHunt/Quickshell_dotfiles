@@ -141,6 +141,7 @@ Item {
             case "color": return colorField
             case "choice": return choiceField
             case "select": return selectField
+            case "skeletonChoice": return skeletonChoiceField
             case "tabs": return tabsField
             case "timePair": return timePairField
             case "slider": return sliderField
@@ -203,6 +204,14 @@ Item {
             path: root.field.path
             options: root.field.options || []
             defaultValue: root.field.defaultValue ?? ""
+        }
+    }
+    Component {
+        id: skeletonChoiceField
+        SkeletonChoiceField {
+            path: root.field.path
+            options: root.field.options
+            defaultValue: root.field.defaultValue
         }
     }
     Component {

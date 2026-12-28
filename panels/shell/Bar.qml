@@ -110,6 +110,7 @@ Scope {
                 id: barContent
                 anchors.fill: parent
                 property real p: barRoot.reveal
+                readonly property int compactGap: Theme.barStyle === "islands" ? 8 : 0
                 transform: Translate {
                     y: -(1 - barContent.p) * Theme.barHeight
                 }
@@ -130,23 +131,13 @@ Scope {
                     }
                 }
 
-                BarBlock {
-                    x: leftBlock.x
-                    width: leftBlock.width + clockBlock.width + rightBlock.width
-                    visible: Theme.barLayout === "compact" && Theme.barStyle === "islands"
-                    borderColor: clockBlock.borderColor
-
-                    Behavior on border.color {
-                        ColorAnimation { duration: AnimationService.duration(120) }
-                    }
-                }
-
                 BarLeft {
                     id: leftBlock
                     anchors.top: parent.top
-                    backgroundEnabled: Theme.barLayout !== "compact"
+                    backgroundEnabled: Theme.barLayout !== "compact" || Theme.barStyle === "islands"
                     x: Theme.barLayout === "compact"
-                        ? (panelWindow.width - width - clockBlock.width - rightBlock.width) / 2
+                        ? (panelWindow.width - width - clockBlock.width - rightBlock.width
+                           - 2 * barContent.compactGap) / 2
                         : 5
                     hostBar: barRoot
                     screenName: modelData.name
@@ -155,9 +146,9 @@ Scope {
                 BarCenter {
                     id: clockBlock
                     anchors.verticalCenter: parent.verticalCenter
-                    backgroundEnabled: Theme.barLayout !== "compact"
+                    backgroundEnabled: Theme.barLayout !== "compact" || Theme.barStyle === "islands"
                     x: Theme.barLayout === "compact"
-                        ? leftBlock.x + leftBlock.width
+                        ? leftBlock.x + leftBlock.width + barContent.compactGap
                         : (panelWindow.width - width) / 2
                     hostBar: barRoot
                     weatherService: weather
@@ -176,9 +167,9 @@ Scope {
                 BarRight {
                     id: rightBlock
                     anchors.top: parent.top
-                    backgroundEnabled: Theme.barLayout !== "compact"
+                    backgroundEnabled: Theme.barLayout !== "compact" || Theme.barStyle === "islands"
                     x: Theme.barLayout === "compact"
-                        ? clockBlock.x + clockBlock.width
+                        ? clockBlock.x + clockBlock.width + barContent.compactGap
                         : panelWindow.width - width - 5
                     hostBar: barRoot
                     networkWindow: barRoot.networkWindow

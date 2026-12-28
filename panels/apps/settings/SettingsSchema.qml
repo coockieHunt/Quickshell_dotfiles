@@ -1,5 +1,6 @@
 import QtQuick
 import "../../../theme"
+import "../../../services"
 
 QtObject {
     property var languageOptions: []
@@ -29,6 +30,38 @@ QtObject {
     readonly property var colorThemeOptions: Theme.colorThemeOptions.map(
         option => colorThemeOption(option)
     )
+
+    readonly property string selectedBarStyle: ConfigStore.val("ui.barStyle", "islands")
+    readonly property string selectedBarLayout: ConfigStore.val("ui.barLayout", "expanded")
+
+    function barSkeleton(style, layout) {
+        const groups = layout === "compact"
+            ? [{ x: 25, width: 30 }, { x: 62, width: 36 }, { x: 105, width: 30 }]
+            : [{ x: 12, width: 30 }, { x: 62, width: 36 }, { x: 118, width: 30 }]
+        const outline = Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.3)
+        const shapes = [
+            { x: 10, y: 6, width: 146, height: 54, radius: 5, color: "#000000", opacity: 0.18 },
+            { x: 7, y: 3, width: 146, height: 54, radius: 5, color: Theme.bg,
+              borderWidth: 1, borderColor: outline }
+        ]
+        if (style === "full") {
+            shapes.push({ x: 10, y: 7, width: 140, height: 20, radius: 2,
+                          color: Theme.componentSurface, borderWidth: 1, borderColor: outline })
+        } else {
+            for (const group of groups)
+                shapes.push({ x: group.x, y: 7, width: group.width, height: 20,
+                              radius: 3, color: Theme.componentSurface,
+                              borderWidth: 1, borderColor: outline })
+        }
+        shapes.push(
+            { x: groups[0].x + 5, y: 15, width: 8, height: 3, radius: 1, color: Theme.text, opacity: 0.7 },
+            { x: groups[0].x + 17, y: 15, width: 8, height: 3, radius: 1, color: Theme.text, opacity: 0.7 },
+            { x: groups[1].x + 5, y: 15, width: 26, height: 3, radius: 1, color: Theme.text, opacity: 0.7 },
+            { x: groups[2].x + 5, y: 15, width: 8, height: 3, radius: 1, color: Theme.text, opacity: 0.7 },
+            { x: groups[2].x + 17, y: 15, width: 8, height: 3, radius: 1, color: Theme.text, opacity: 0.7 }
+        )
+        return shapes
+    }
 
     readonly property string appVersion: "1.0.0"
     readonly property string repoUrl: "https://github.com/coockieHunt/Quickshell_dotfiles"
@@ -225,17 +258,23 @@ QtObject {
                     title: I18n.t("Style de la barre"),
                     description: I18n.t("Choisis une barre continue ou des îlots séparés, puis la disposition des blocs.\nAffichage : sélectionne sur quels écrans afficher la barre :\n- all : tous les écrans.\n- primary : le premier écran détecté.\n- Nom de sortie : un écran précis, par exemple DP-1 ou HDMI-A-1."),
                     fields: [
-                        { path: "ui.barStyle", label: I18n.t("Style"), type: "select",
+                        { path: "ui.barStyle", label: I18n.t("Style"), type: "skeletonChoice",
+                          layout: "stacked",
                           defaultValue: "islands",
                           options: [
-                              { label: I18n.t("Îlots"), value: "islands" },
-                              { label: I18n.t("Barre pleine"), value: "full" }
+                              { label: I18n.t("Îlots"), value: "islands",
+                                shapes: barSkeleton("islands", selectedBarLayout) },
+                              { label: I18n.t("Barre pleine"), value: "full",
+                                shapes: barSkeleton("full", selectedBarLayout) }
                           ] },
-                        { path: "ui.barLayout", label: I18n.t("Disposition"), type: "select",
+                        { path: "ui.barLayout", label: I18n.t("Disposition"), type: "skeletonChoice",
+                          layout: "stacked",
                           defaultValue: "expanded",
                           options: [
-                              { label: I18n.t("Étendue"), value: "expanded" },
-                              { label: I18n.t("Compacte"), value: "compact" }
+                              { label: I18n.t("Étendue"), value: "expanded",
+                                shapes: barSkeleton(selectedBarStyle, "expanded") },
+                              { label: I18n.t("Compacte"), value: "compact",
+                                shapes: barSkeleton(selectedBarStyle, "compact") }
                           ] },
                         { path: "ui.barScreens", label: I18n.t("Affichage"), type: "choice",
                           defaultValue: "all",
