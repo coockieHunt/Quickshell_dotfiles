@@ -1,7 +1,6 @@
 import Quickshell
-import Quickshell.Io
+import Quickshell.Hyprland
 import Quickshell.Services.SystemTray
-import Quickshell.Widgets
 import QtQuick
 import "../../components/action"
 import "../../services"
@@ -13,138 +12,99 @@ PopupWindow {
     required property Item anchorItem
     property bool open: false
     property bool barVisible: true
+    signal closeRequested()
+
+    property var expanded: null  
+    property var pending: null   
 
     property bool confirming: false
     property string appLabel: ""
-    property var appNames: []
-    property var focusKeys: []
-    property int targetPid: 0
-    property string pendingAction: ""
-
-    readonly property int maxListHeight: 400
+    property var targetPids: []
+    property var targetNames: []
 
     readonly property var aliases: ({
-        "chrome_status_icon_1": "google-chrome",
         "spotify-client": "spotify"
     })
 
-    signal closeRequested()
-
-    function trayKeys(item) {
-        const raw = [item.id, item.title, item.tooltipTitle]
-        const out = []
-        for (const r of raw) {
-            if (!r) continue
-            out.push(aliases[r] || r)
-            const last = r.split(".").pop()
-            if (last && last !== r) out.push(last)
-            out.push(r.replace(/[-_]?\d+$/, ""))
-        }
-        return out.filter((v, i) => v && v.length > 0 && out.indexOf(v) === i)
+    function norm(s) {
+        return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "")
     }
 
-    function findWindowCmd(keys) {
-        const script =
-            "hyprctl clients -j | jq -r --args '" +
-            "def norm: ascii_downcase | gsub(\"[^a-z0-9]\"; \"\");" +
-            "($ARGS.positional | map(norm) | map(select(length >= 3))) as $keys" +
-            " | [ .[] as $w" +
-            "   | ([($w.class // \"\"), ($w.initialClass // \"\"), ($w.title // \"\"), ($w.initialTitle // \"\")] | map(norm)) as $fields" +
-            "   | select(any($keys[]; . as $k | any($fields[]; . == $k or contains($k) or (($k | contains(.)) and (length >= 3)))))" +
-            "   | $w ]" +
-            " | .[0] // empty | \"\\(.address) \\(.pid) \\(.workspace.id)\"' \"$@\""
-        return ["bash", "-c", script, "_"].concat(keys)
+    function nameOf(item) {
+        const raw = item.tooltipTitle || item.title || item.id
+        return raw.replace(/([_-](status|system|tray|icon))+([_-]?\d+)*$/i, "") || raw
+    }
+
+    function windowsOf(item) {
+        const keys = [item.id, aliases[item.id], item.title, item.tooltipTitle, nameOf(item)]
+            .map(norm).filter(k => k.length >= 3)
+        return Hyprland.toplevels.values.filter(t => {
+            const appId = t.wayland ? t.wayland.appId : ""
+            if (!appId) return false
+            return keys.includes(norm(appId)) || keys.includes(norm(appId.split(".").pop()))
+        })
+    }
+
+    function clean(entries, appName) {
+        const out = []
+        for (const e of entries) {
+            if (e.isSeparator) {
+                if (out.length && !out[out.length - 1].isSeparator) out.push(e)
+            } else if (e.hasChildren || norm(e.text) !== norm(appName)) {
+                out.push(e)
+            }
+        }
+        if (out.length && out[out.length - 1].isSeparator) out.pop()
+        return out
+    }
+
+    function focusWindow(toplevel) {
+        const target = toplevel.wayland
+        closeRequested()
+        Qt.callLater(() => { if (target) target.activate() })
+    }
+
+    function openItem(item) {
+        const found = windowsOf(item)
+        if (found.length > 0) {
+            focusWindow(found[0])
+        } else {
+            item.activate()
+            pending = item
+            waitWindow.restart()
+        }
     }
 
     function askClose(item) {
-        appLabel = item.tooltipTitle || item.title || item.id
-        appNames = trayKeys(item)
-        targetPid = 0
-        pendingAction = "close"
-        finder.command = findWindowCmd(appNames)
-        finder.running = true
+        appLabel = nameOf(item)
+        targetPids = windowsOf(item)
+            .map(t => t.lastIpcObject ? t.lastIpcObject.pid : 0)
+            .filter((pid, i, all) => pid > 0 && all.indexOf(pid) === i)
+        targetNames = [aliases[item.id], item.id, appLabel, item.title]
+            .filter(n => n && n.length >= 3 && /^[\w .-]+$/.test(n))
         confirming = true
     }
 
-    function focusItem(item) {
-        focusKeys = trayKeys(item)
-        pendingAction = "focus"
-        focusTimer.attempts = 0
-        focusTimer.interval = 250
-        focusTimer.restart()
-    }
-
     function killApp() {
-        if (targetPid > 0) {
-            killer.command = ["bash", "-c", `kill -15 ${targetPid} || kill -9 ${targetPid}`]
-        } else {
-            killer.command = [
-                "bash", "-c",
-                'for n in "$@"; do pkill -ix -- "$n" && exit 0; done; exit 1',
-                "_"
-            ].concat(appNames)
-        }
-        killer.running = true
-    }
-
-    function focusWindow(address, workspaceId) {
-        focuser.command = [
-            "bash", "-c",
-            'if [ -n "$1" ]; then hyprctl dispatch "hl.dsp.focus({ workspace = \\"$1\\" })"; fi; ' +
-            'hyprctl dispatch "hl.dsp.focus({ window = \\"address:$2\\" })"',
-            "_", isNaN(workspaceId) ? "" : String(workspaceId), String(address)
-        ]
-        focuser.running = true
+        if (targetPids.length > 0)
+            Quickshell.execDetached(["kill"].concat(targetPids.map(String)))
+        else
+            Quickshell.execDetached(["bash", "-c",
+                'for n in "$@"; do pkill -ix -- "$n" && exit 0; done', "_"
+            ].concat(targetNames))
     }
 
     Timer {
-        id: focusTimer
-        property int attempts: 0
-        interval: 250
-        repeat: false
+        id: waitWindow
+        interval: 700
         onTriggered: {
-            finder.found = false
-            finder.command = popup.findWindowCmd(popup.focusKeys)
-            finder.running = true
+            const item = popup.pending
+            popup.pending = null
+            if (!item) return
+            const found = popup.windowsOf(item)
+            if (found.length > 0) popup.focusWindow(found[0])
+            else popup.closeRequested()
         }
-    }
-
-    Process {
-        id: finder
-        property bool found: false
-
-        stdout: SplitParser {
-            onRead: line => {
-                const parts = line.trim().split(" ")
-                if (parts.length < 2) return
-                const address = parts[0]
-                const pid = parseInt(parts[1])
-                const ws = parts.length > 2 ? parseInt(parts[2]) : NaN
-                finder.found = true
-
-                if (popup.pendingAction === "close") {
-                    if (!isNaN(pid) && pid > 0)
-                        popup.targetPid = pid
-                } else if (popup.pendingAction === "focus") {
-                    popup.focusWindow(address, (!isNaN(ws) && ws > 0) ? ws : NaN)
-                }
-            }
-        }
-        onExited: {
-            if (popup.pendingAction === "focus" && !found && focusTimer.attempts < 4) {
-                focusTimer.attempts++
-                focusTimer.interval = 400
-                focusTimer.restart()
-            }
-        }
-    }
-
-    Process {
-        id: focuser
-    }
-
-    Process {
-        id: killer
     }
 
     anchor.window: anchorItem.QsWindow.window
@@ -152,31 +112,33 @@ PopupWindow {
     anchor.gravity: Edges.Bottom | Edges.Right
     anchor.onAnchoring: {
         const content = anchorItem.QsWindow.contentItem
-        const pos = content.mapFromItem(
-            anchorItem,
-            anchorItem.width / 2 - popup.width / 2,
-            anchorItem.height
-        )
+        const pos = content.mapFromItem(anchorItem,
+            anchorItem.width / 2 - popup.width / 2, anchorItem.height)
         anchor.rect.x = Math.max(4, Math.min(pos.x, content.width - popup.width - 4))
         anchor.rect.y = pos.y + Theme.dropdownGap
     }
 
     visible: open && barVisible
     grabFocus: true
-    implicitWidth: confirming ? 340 : 220
-    implicitHeight: confirming
-        ? 220
-        : Math.min(maxListHeight, Math.max(48, trayContent.implicitHeight + 16))
+    implicitWidth: confirming ? 340 : 260
+    implicitHeight: confirming ? 220 : Math.min(440, column.implicitHeight + footer.height + 16)
     color: "transparent"
-    onVisibleChanged: {
-        if (!visible) {
-            confirming = false
-            closeRequested()
-        }
-    }
+
     onConfirmingChanged: {
         if (visible && anchor.updateAnchor)
             anchor.updateAnchor()
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            Hyprland.refreshToplevels()
+        } else {
+            waitWindow.stop()
+            pending = null
+            expanded = null
+            confirming = false
+            closeRequested()
+        }
     }
 
     Rectangle {
@@ -187,146 +149,163 @@ PopupWindow {
         border.color: Theme.componentBorder
 
         Flickable {
-            id: flick
-            anchors.fill: parent
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: footer.top
             anchors.margins: 8
+            anchors.bottomMargin: 0
             contentWidth: width
-            contentHeight: trayContent.implicitHeight
+            contentHeight: column.implicitHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            interactive: contentHeight > height
 
             Column {
-                id: trayContent
-                width: flick.width
-                spacing: 0
+                id: column
+                width: parent.width
 
                 Repeater {
-                    model: SystemTray.items
+                    model: SystemTray.items.values
 
-                    delegate: Rectangle {
-                        id: row
+                    delegate: Column {
+                        id: app
                         required property var modelData
-                        required property int index
+                        readonly property bool unfolded: popup.expanded === modelData
+                        property var sub: null  
+                        width: column.width
+                        onUnfoldedChanged: sub = null
 
-                        width: trayContent.width
-                        height: 34
-                        radius: Theme.cornerRadius
-                        color: rowHover.hovered ? Theme.buttonHover : "transparent"
-
-                        HoverHandler {
-                            id: rowHover
+                        QsMenuOpener {
+                            id: menu
+                            menu: app.unfolded ? app.modelData.menu : null
                         }
 
-                        Row {
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 36
-                            spacing: 8
-
-                            IconImage {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: 20
-                                height: 20
-                                source: row.modelData.icon
-                                    || "image://icon/application-x-executable"
-                            }
-
-                            Text {
-                                anchors.verticalCenter: parent.verticalCenter
-                                width: parent.width - 28
-                                text: row.modelData.tooltipTitle
-                                    || row.modelData.title
-                                    || row.modelData.id
-                                color: Theme.text
-                                font.family: Theme.fontFamily
-                                font.pixelSize: Theme.fontSize
-                                elide: Text.ElideRight
+                        TrayLine {
+                            label: popup.nameOf(app.modelData)
+                            iconSource: app.modelData.icon
+                            suffix: app.modelData.hasMenu ? (app.unfolded ? "⌄" : "›") : ""
+                            onClicked: button => {
+                                if (button === Qt.RightButton)
+                                    popup.askClose(app.modelData)
+                                else if (button === Qt.LeftButton && app.modelData.hasMenu)
+                                    popup.expanded = app.unfolded ? null : app.modelData
+                                else
+                                    popup.openItem(app.modelData)
                             }
                         }
 
-                        MouseArea {
-                            anchors.fill: parent
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.MiddleButton) {
-                                    row.modelData.secondaryActivate()
-                                    popup.closeRequested()
-                                } else if (row.modelData.onlyMenu
-                                        || (mouse.button === Qt.RightButton && row.modelData.hasMenu)) {
-                                    row.modelData.display(popup, Math.round(mouse.x), Math.round(mouse.y))
-                                } else if (mouse.button === Qt.LeftButton) {
-                                    row.modelData.activate()
-                                    popup.focusItem(row.modelData)
-                                    popup.closeRequested()
+                        Column {
+                            visible: app.unfolded
+                            x: 16
+                            width: app.width - 16
+
+                            Repeater {
+                                model: app.unfolded
+                                    ? popup.clean(menu.children.values, popup.nameOf(app.modelData)) : []
+
+                                delegate: Column {
+                                    id: group
+                                    required property var modelData
+                                    readonly property bool unfolded: app.sub === modelData
+                                    width: parent ? parent.width : 0
+
+                                    TrayLine {
+                                        height: group.modelData.isSeparator ? 9 : 34
+                                        enabled: !group.modelData.isSeparator && group.modelData.enabled
+                                        opacity: enabled || group.modelData.isSeparator ? 1 : 0.45
+                                        label: group.modelData.isSeparator ? "" : group.modelData.text
+                                        suffix: group.modelData.hasChildren ? (group.unfolded ? "⌄" : "›")
+                                            : group.modelData.checkState === Qt.Checked ? "✓" : ""
+                                        onClicked: {
+                                            if (group.modelData.hasChildren) {
+                                                app.sub = group.unfolded ? null : group.modelData
+                                                return
+                                            }
+                                            const toggles = group.modelData.buttonType !== QsMenuButtonType.None
+                                            group.modelData.triggered()
+                                            if (!toggles) popup.closeRequested()
+                                        }
+
+                                        Rectangle {
+                                            visible: group.modelData.isSeparator
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            width: parent.width
+                                            height: 1
+                                            color: Theme.componentBorder
+                                        }
+                                    }
+
+                                    QsMenuOpener {
+                                        id: subMenu
+                                        menu: group.unfolded ? group.modelData : null
+                                    }
+
+                                    Column {
+                                        visible: group.unfolded
+                                        x: 16
+                                        width: group.width - 16
+
+                                        Repeater {
+                                            model: group.unfolded
+                                                ? popup.clean(subMenu.children.values, "") : []
+
+                                            delegate: TrayLine {
+                                                id: child
+                                                required property var modelData
+                                                height: modelData.isSeparator ? 9 : 34
+                                                enabled: !modelData.isSeparator && modelData.enabled
+                                                opacity: enabled || modelData.isSeparator ? 1 : 0.45
+                                                label: modelData.isSeparator ? "" : modelData.text
+                                                suffix: modelData.checkState === Qt.Checked ? "✓" : ""
+                                                onClicked: {
+                                                    modelData.triggered()
+                                                    popup.closeRequested()
+                                                }
+
+                                                Rectangle {
+                                                    visible: child.modelData.isSeparator
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    width: parent.width
+                                                    height: 1
+                                                    color: Theme.componentBorder
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
-                            }
-                        }
-
-                        Rectangle {
-                            visible: row.index < SystemTray.items.values.length - 1
-                            anchors.bottom: parent.bottom
-                            anchors.left: parent.left
-                            anchors.right: parent.right
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            height: 1
-                            color: Theme.componentBorder
-                            opacity: 0.5
-                        }
-
-                        Rectangle {
-                            id: closeButton
-                            anchors.right: parent.right
-                            anchors.rightMargin: 6
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 24
-                            height: 24
-                            radius: Theme.cornerRadius
-                            z: 10
-
-                            opacity: rowHover.hovered ? 1 : 0
-                            enabled: opacity > 0
-                            Behavior on opacity {
-                                NumberAnimation { duration: AnimationService.duration(120) }
-                            }
-
-                            color: closeMouse.containsMouse
-                                ? Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.28)
-                                : "transparent"
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "close"
-                                color: Theme.danger
-                                font.family: Theme.iconFont
-                                font.pixelSize: Theme.iconSize - 2
-                            }
-
-                            MouseArea {
-                                id: closeMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: popup.askClose(row.modelData)
                             }
                         }
                     }
                 }
 
-                Text {
+                TrayLine {
                     visible: SystemTray.items.values.length === 0
-                    width: trayContent.width
-                    height: 32
-                    text: I18n.t("Aucune icône disponible")
-                    color: Theme.text
-                    opacity: 0.7
-                    font.family: Theme.fontFamily
-                    font.pixelSize: Theme.fontSize
-                    horizontalAlignment: Text.AlignHCenter
-                    verticalAlignment: Text.AlignVCenter
+                    enabled: false
+                    label: I18n.t("Aucune icône disponible")
                 }
+            }
+        }
+
+        Item {
+            id: footer
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            height: 24
+
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: Theme.componentBorder
+            }
+
+            Text {
+                anchors.centerIn: parent
+                text: I18n.t("Clic gauche : menu · Clic droit : fermer")
+                color: Theme.text
+                opacity: 0.6
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSize - 3
             }
         }
     }
