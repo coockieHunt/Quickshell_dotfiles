@@ -1,0 +1,61 @@
+[config]
+
+[templates.quickshell]
+input_path = '~/.config/matugen/templates/colors.json'
+output_path = '~/.cache/quickshell-theme-colors.json'
+
+[templates.vscode-raw]
+input_path = '~/.config/matugen/templates/vscode-colors'
+output_path = '~/.cache/matugen/vscode-colors'
+
+[templates.vscode-json]
+input_path = '~/.config/matugen/templates/vscode-colors.json'
+output_path = '~/.cache/matugen/vscode-colors.json'
+
+[templates.zsh]
+input_path = '~/.config/matugen/templates/colors.zsh'
+output_path = '~/.config/zsh/colors.zsh'
+
+[templates.kitty]
+input_path = '~/.config/matugen/templates/kitty.conf'
+output_path = '~/.config/kitty/colors.conf'
+post_hook = 'sh ~/.config/matugen/reload-kitty.sh'
+
+[templates.pywalfox]
+input_path = '~/.config/matugen/templates/pywal-colors.json'
+output_path = '~/.cache/wal/colors.json'
+post_hook = 'sh ~/.config/matugen/reload-pywalfox.sh'
+
+[templates.gtk4]
+input_path = '~/.config/matugen/templates/gtk-colors.css'
+output_path = '~/.config/gtk-4.0/colors.css'
+
+[templates.gtk3]
+input_path = '~/.config/matugen/templates/gtk-colors.css'
+output_path = '~/.config/gtk-3.0/colors.css'
+post_hook = 'sh ~/.config/matugen/reload-gtk.sh'
+
+[templates.qt5ct]
+input_path = '~/.config/matugen/templates/qtct-colors.conf'
+output_path = '~/.config/qt5ct/colors/matugen.conf'
+post_hook = 'sh ~/.config/matugen/reload-qt.sh qt5ct'
+
+[templates.qt6ct]
+input_path = '~/.config/matugen/templates/qtct-colors.conf'
+output_path = '~/.config/qt6ct/colors/matugen.conf'
+post_hook = 'sh ~/.config/matugen/reload-qt.sh qt6ct'
+
+[templates.kdecolors]
+input_path = '~/.config/matugen/templates/kdeglobals'
+output_path = '~/.local/share/color-schemes/Matugen.colors'
+
+# Enabling this replaces the entire kdeglobals file, including unrelated settings.
+# [templates.kdeglobals]
+# input_path = '~/.config/matugen/templates/kdeglobals'
+# output_path = '~/.config/kdeglobals'
+# post_hook = 'sh ~/.config/matugen/reload-qt.sh'
+
+# Enabling this replaces the entire Starship configuration.
+# [templates.starship]
+# input_path = '~/.config/matugen/templates/starship.toml'
+# output_path = '~/.config/starship.toml'

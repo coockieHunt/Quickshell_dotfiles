@@ -352,25 +352,6 @@ Singleton {
         return true
     }
 
-    function previewTheme(theme) {
-        if (!isValidTheme(theme))
-            return false
-
-        root.useWallpaperColors = theme.useWallpaperColors !== false
-        root.reduceBackGroundAccent =
-            root.useWallpaperColors
-                && typeof theme.reduceBackGroundAccent === "boolean"
-                ? theme.reduceBackGroundAccent
-                : false
-
-        if (root.useWallpaperColors)
-            colorsFile.reload()
-        else
-            root.applyThemeColors(theme)
-
-        return true
-    }
-
     function applyConfig(config, c) {
         const ui = config.ui
         const controlPanel = config.controlPanel
@@ -439,10 +420,8 @@ Singleton {
             }
         } else if (!root.themeReady) {
             root.applyThemeColors(c)
-        } else if (
-            !wasWallpaper
-            || wasReducedBackgroundAccent !== root.reduceBackGroundAccent
-        ) {
+        } else if (wasWallpaper
+                   && wasReducedBackgroundAccent !== root.reduceBackGroundAccent) {
             colorsFile.reload()
         }
 
@@ -614,7 +593,80 @@ Singleton {
             ? 8
             : config.ui.spacing
 
+        if (!root.useWallpaperColors) {
+            root._restoringWallpaperColors = false
+            const color = "#" + c.accent.replace(/^#/, "").toLowerCase()
+            const key = color + "|" + root.matugenScheme
+            if (root._manualMatugenKey !== key) {
+                root._manualMatugenKey = key
+                root.syncManualColors()
+            }
+        } else {
+            root._manualMatugenKey = ""
+            if (!wasWallpaper) {
+                root._pendingMatugen = null
+                root._restoringWallpaperColors = true
+                root.restoreWallpaperColors()
+            }
+        }
+
         root.configRevision++
+    }
+
+    property string _manualMatugenKey: ""
+    property bool _restoringWallpaperColors: false
+    property var _pendingMatugen: null
+
+    function requestMatugen(args, wallpaperColors) {
+        root._pendingMatugen = { args: args, wallpaperColors: wallpaperColors }
+        root.startMatugen()
+    }
+
+    function startMatugen() {
+        if (matugenProcess.running || !root._pendingMatugen)
+            return
+        const request = root._pendingMatugen
+        root._pendingMatugen = null
+        matugenProcess.wallpaperColors = request.wallpaperColors
+        matugenProcess.manualKey = request.wallpaperColors ? "" : root._manualMatugenKey
+        matugenProcess.exec(["matugen"].concat(request.args))
+    }
+
+    function syncManualColors() {
+        const color = root._manualMatugenKey.split("|")[0]
+        const args = ["color", "hex", color, "-m", "dark", "-t", root.matugenScheme]
+        if (root.wallpaper)
+            args.push("--import-json-string", JSON.stringify({ image: root.wallpaper }))
+        root.requestMatugen(args, false)
+    }
+
+    function restoreWallpaperColors() {
+        if (!root.wallpaper) {
+            console.warn("Cannot restore wallpaper colors: no wallpaper is set")
+            return
+        }
+        root.requestMatugen(["image", root.wallpaper, "-m", "dark",
+                             "-t", root.matugenScheme, "-r", "nearest",
+                             "--prefer", "saturation"], true)
+    }
+
+    Process {
+        id: matugenProcess
+        property bool wallpaperColors: false
+        property string manualKey: ""
+        stderr: SplitParser { onRead: line => console.warn("Matugen:", line) }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0) {
+                console.warn("Matugen theme synchronization failed:", exitCode, exitStatus)
+                if (!wallpaperColors && manualKey === root._manualMatugenKey
+                        && !root._pendingMatugen)
+                    root._manualMatugenKey = ""
+            } else if (wallpaperColors && root.useWallpaperColors && !root._pendingMatugen) {
+                root._restoringWallpaperColors = false
+                colorsFile.reload()
+            }
+            Qt.callLater(root.startMatugen)
+        }
     }
 
     FileView {
@@ -700,7 +752,7 @@ Singleton {
         onFileChanged: reload()
 
         onLoaded: {
-            if (!root.useWallpaperColors)
+            if (!root.useWallpaperColors || root._restoringWallpaperColors)
                 return
 
             try {
@@ -732,6 +784,15 @@ Singleton {
         watchChanges: true
 
         onFileChanged: reload()
-        onLoaded: root.wallpaper = text().trim()
+        onLoaded: {
+            root.wallpaper = text().trim()
+            if (root.configRevision === 0)
+                return
+            if (!root.useWallpaperColors && root._manualMatugenKey) {
+                root.syncManualColors()
+            } else if (root.useWallpaperColors && root._restoringWallpaperColors) {
+                root.restoreWallpaperColors()
+            }
+        }
     }
 }

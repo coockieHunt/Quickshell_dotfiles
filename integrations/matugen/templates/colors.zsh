@@ -1,0 +1,5 @@
+typeset -g C_ACCENT="{{colors.primary.default.hex}}"
+typeset -g C_DIR="{{colors.tertiary.default.hex}}"
+typeset -g C_GIT="{{colors.secondary.default.hex}}"
+typeset -g C_ERR="{{colors.error.default.hex}}"
+typeset -g C_MUTED="{{colors.outline.default.hex}}"

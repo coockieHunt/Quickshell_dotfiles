@@ -1,0 +1,59 @@
+add_newline = true
+format = """
+$username$hostname$directory$git_branch$git_status$fill$cmd_duration$time
+$character"""
+
+[fill]
+symbol = " "
+
+[username]
+show_always = true
+style_user = "bold {{colors.secondary.default.hex}}"
+style_root = "bold {{colors.error.default.hex}}"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+style = "bold {{colors.secondary.default.hex}}"
+format = "[@$hostname]($style) "
+
+[directory]
+style = "bold {{colors.primary.default.hex}}"
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " \uf023"
+format = "[\uf07b $path]($style)[$read_only]($style) "
+
+[git_branch]
+symbol = "\uf418 "
+style = "{{colors.tertiary.default.hex}}"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "{{colors.error.default.hex}}"
+format = '([$all_status$ahead_behind]($style) )'
+conflicted = "=${count}"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕"
+untracked = "?${count}"
+stashed = "\uf01c"
+modified = "\uf040 ${count}"
+staged = "\uf067 ${count}"
+renamed = "»"
+deleted = "\uf1f8 ${count}"
+
+[cmd_duration]
+min_time = 2000
+style = "{{colors.outline.default.hex}}"
+format = "[\uf017 $duration]($style) "
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "{{colors.outline.default.hex}}"
+format = "[$time]($style)"
+
+[character]
+success_symbol = "[❯](bold {{colors.primary.default.hex}})"
+error_symbol = "[❯](bold {{colors.error.default.hex}})"

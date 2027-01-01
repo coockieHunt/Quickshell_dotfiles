@@ -105,14 +105,22 @@ qs ipc call config toggle   # open settings from terminal
 
 ## Theme and colors
 
-Matugen automatically generates colors on wallpaper change. Configure it to write `~/.cache/quickshell-theme-colors.json`:
+The included Matugen templates cover Quickshell, Kitty, GTK, Qt, KDE, Pywalfox, VS Code and Zsh (tested with Matugen 4.2). Install them without overwriting an existing configuration:
 
-```toml
-[templates.quickshell]
-output_path = '~/.cache/quickshell-theme-colors.json'
+```sh
+mkdir -p ~/.config/matugen/templates
+cp -n integrations/matugen/config.toml ~/.config/matugen/config.toml
+cp -n integrations/matugen/templates/* ~/.config/matugen/templates/
+cp -n integrations/matugen/reload-*.sh ~/.config/matugen/
 ```
 
-JSON must provide: `bg`, `surface`, `text`, `accent`, `textOnAccent`, `buttonHover`.
+If Matugen is already configured, manually merge the desired sections from `integrations/matugen/config.toml`. Each generation overwrites the declared output files: remove sections for applications you do not use. Pywalfox, `gsettings` and `pgrep` are required for their respective hooks.
+
+Applications also need to be configured to use the generated colors: import `colors.css` from their `gtk.css` files, include `colors.conf` in Kitty, select the Matugen scheme in qt5ct/qt6ct, and use a VS Code extension compatible with the generated files. Pywalfox requires its Firefox extension. The KDE color scheme is generated separately; writing the entire `kdeglobals` and the Starship template are disabled by default because they replace those configurations.
+
+Limitation: the Pywalfox and VS Code JSON templates do not escape quotes, backslashes or control characters in image paths.
+
+Quickshell reads `~/.cache/quickshell-theme-colors.json`, which must contain `bg`, `surface`, `text`, `accent`, `textOnAccent` and `buttonHover`. Themes apply when saved; for a manual theme, Matugen generates an approximate palette from its accent color.
 
 ## Power management
 

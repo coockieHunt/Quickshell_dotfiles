@@ -122,7 +122,7 @@ QtObject {
                                     elements: [
                                         {
                                             type: "wallpaperPalette",
-                                            preview: true,
+                                            preview: false,
                                             labels: Theme.wallpaperPaletteLabels,
                                             colors: [
                                                 { key: "background", themeProperty: "bg" },

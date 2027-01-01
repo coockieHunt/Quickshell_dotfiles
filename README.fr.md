@@ -105,14 +105,22 @@ qs ipc call config toggle  # ouvre le menu depuis terminal
 
 ## Thème et couleurs
 
-Matugen génère automatiquement les couleurs au changement de fond d'écran. Configure Matugen pour écrire dans `~/.cache/quickshell-theme-colors.json`:
+Les modèles Matugen fournis couvrent Quickshell, Kitty, GTK, Qt, KDE, Pywalfox, VS Code et Zsh (testés avec Matugen 4.2). Pour les installer sans écraser une configuration existante :
 
-```toml
-[templates.quickshell]
-output_path = '~/.cache/quickshell-theme-colors.json'
+```sh
+mkdir -p ~/.config/matugen/templates
+cp -n integrations/matugen/config.toml ~/.config/matugen/config.toml
+cp -n integrations/matugen/templates/* ~/.config/matugen/templates/
+cp -n integrations/matugen/reload-*.sh ~/.config/matugen/
 ```
 
-Le JSON doit fournir: `bg`, `surface`, `text`, `accent`, `textOnAccent`, `buttonHover`.
+Si Matugen est déjà configuré, fusionne manuellement les sections souhaitées de `integrations/matugen/config.toml` dans ta configuration. Chaque génération remplace les fichiers de sortie déclarés : supprime les sections des applications inutilisées. Pywalfox, `gsettings` et `pgrep` sont nécessaires pour leurs hooks respectifs.
+
+Pour voir les couleurs dans les applications, configure aussi chacune d'elles : importe `colors.css` depuis les fichiers `gtk.css`, inclus `colors.conf` dans la configuration Kitty, sélectionne la palette Matugen dans qt5ct/qt6ct et utilise une extension VS Code compatible avec les fichiers générés. Pywalfox nécessite son extension Firefox. La palette KDE est générée séparément ; l'écriture complète de `kdeglobals` et le modèle Starship sont désactivés par défaut car ils remplacent ces configurations.
+
+Limite : les modèles JSON Pywalfox et VS Code ne gèrent pas les chemins d'image contenant des guillemets, des antislashs ou des caractères de contrôle.
+
+Quickshell lit `~/.cache/quickshell-theme-colors.json`, qui doit contenir `bg`, `surface`, `text`, `accent`, `textOnAccent` et `buttonHover`. Les thèmes sont appliqués à l'enregistrement ; pour un thème manuel, Matugen utilise sa couleur d'accent et génère une palette approchante.
 
 ## Alimentation
 

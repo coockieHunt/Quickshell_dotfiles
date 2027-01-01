@@ -88,10 +88,7 @@ Singleton {
         status = dirty ? "Modifications non enregistrées" : "Configuration chargée"
     }
 
-    function setVal(path, v, updateThemePreview) {
-        if (updateThemePreview === undefined)
-            updateThemePreview = true
-
+    function setVal(path, v) {
         if (val(path, undefined) === v)
             return
 
@@ -141,21 +138,11 @@ Singleton {
         status = "Modifications non enregistrées"
         rev++
         refreshDirtyState()
-
-        if (updateThemePreview && path.startsWith("theme."))
-            Theme.previewTheme(root.cfg.theme)
     }
 
     function setValues(values) {
-        let themeChanged = false
-        for (const path of Object.keys(values || {})) {
-            if (path.startsWith("theme.")
-                    && val(path, undefined) !== values[path])
-                themeChanged = true
-            setVal(path, values[path], false)
-        }
-        if (themeChanged)
-            Theme.previewTheme(root.cfg.theme)
+        for (const path of Object.keys(values || {}))
+            setVal(path, values[path])
     }
 
     function resetCustomThemeColors() {
@@ -182,7 +169,6 @@ Singleton {
         status = "Modifications non enregistrées"
         rev++
         refreshDirtyState()
-        Theme.previewTheme(theme)
     }
 
     function serialize() {
