@@ -14,6 +14,12 @@ Singleton {
     property bool dirty: false
     property string status: ""
     property string savedLanguage: "en"
+    property bool saving: false
+    property var savingBaseline: ({})
+    property string savingLanguage: ""
+
+    signal saveSucceeded()
+    signal saveError(string error)
 
     readonly property var sectionComments: ({
         theme: "Defines the main interface colors.",
@@ -196,18 +202,12 @@ Singleton {
     }
 
     function save() {
-        const previousLanguage = savedLanguage
-        const nextLanguage = val("ui.language", "en")
+        if (saving)
+            return
+        savingBaseline = JSON.parse(JSON.stringify(cfg))
+        savingLanguage = val("ui.language", "en")
+        saving = true
         file.setText(serialize())
-        baseline = JSON.parse(JSON.stringify(cfg))
-        dirty = false
-        status = "Enregistré, appliqué en direct"
-        rev++
-        savedLanguage = nextLanguage
-        if (nextLanguage !== previousLanguage) {
-            NotificationService.notify("languageChanged")
-            languageReloadTimer.start()
-        }
     }
 
     function reload() {
@@ -230,6 +230,29 @@ Singleton {
         watchChanges: true
 
         onFileChanged: if (!root.dirty) reload()
+
+        onSaved: {
+            const previousLanguage = root.savedLanguage
+            root.baseline = root.savingBaseline
+            root.savedLanguage = root.savingLanguage
+            root.saving = false
+            root.refreshDirtyState()
+            if (!root.dirty)
+                root.status = "Enregistré, appliqué en direct"
+            root.rev++
+            if (root.savedLanguage !== previousLanguage) {
+                NotificationService.notify("languageChanged")
+                languageReloadTimer.start()
+            }
+            root.saveSucceeded()
+        }
+
+        onSaveFailed: error => {
+            root.saving = false
+            const message = FileViewError.toString(error)
+            root.status = "Erreur d'enregistrement : " + message
+            root.saveError(message)
+        }
 
         onLoaded: {
             try {

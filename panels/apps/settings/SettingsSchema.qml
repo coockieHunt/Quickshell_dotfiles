@@ -63,12 +63,39 @@ QtObject {
         return shapes
     }
 
+    function snapIndicatorSkeleton(showIndicators) {
+        const outline = Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.3)
+        const shapes = [
+            { x: 7, y: 3, width: 146, height: 54, radius: 5, color: Theme.bg,
+              borderWidth: 1, borderColor: outline },
+            { x: 12, y: 9, width: 65, height: 43, radius: 3,
+              color: Qt.alpha(Theme.accent, 0.18), borderWidth: 1, borderColor: Theme.accent },
+            { x: 80, y: 25, width: 55, height: 25, radius: 3,
+              color: Theme.componentSurface, borderWidth: 1, borderColor: outline }
+        ]
+        if (showIndicators) {
+            for (let i = 0; i < 3; i++) {
+                const x = 56 + i * 17
+                shapes.push(
+                    { x: x, y: 7, width: 15, height: 11, radius: 2,
+                      color: Theme.componentSurface, borderWidth: 1, borderColor: outline },
+                    { x: x + 3, y: 10, width: 9, height: 5, radius: 1,
+                      color: Theme.bg, borderWidth: 1, borderColor: outline },
+                    { x: x + (i === 2 ? 8 : 4), y: 11, width: i === 1 ? 7 : 3,
+                      height: 3, color: Theme.accent }
+                )
+            }
+        }
+        return shapes
+    }
+
     readonly property string appVersion: "1.0.0"
     readonly property string repoUrl: "https://github.com/coockieHunt/Quickshell_dotfiles"
     readonly property string authorName: "Jonathan Gleyze (coockieHunt)"
     readonly property string hibernationWarning: I18n.t("L’hibernation nécessite un espace swap adapté à la mémoire utilisée et une configuration de reprise (resume). Vérifie les prérequis système avant de l’activer.")
     readonly property string hibernationDocsUrl: "https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate#Hibernation"
 
+    // A field may declare reload: "hyprland" or "quickshell" after saving.
     readonly property var pages: [
         {
             key: "appearance",
@@ -586,7 +613,13 @@ QtObject {
                     fields: [
                         { path: "floatingWindows.toggleFloating", label: I18n.t("Bouton bascule flottant / mosaïque"), type: "bool" },
                         { path: "floatingWindows.snapOnDrag", label: I18n.t("Accrochage lors du déplacement"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" },
-                        { path: "floatingWindows.snapCorners", label: I18n.t("Accrochage aux coins"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" }
+                        { path: "floatingWindows.snapCorners", label: I18n.t("Accrochage aux coins"), type: "bool", enabledWhen: "floatingWindows.toggleFloating" },
+                        { path: "floatingWindows.snapIndicators", label: I18n.t("Afficher les indicateurs de placement"), type: "skeletonChoice",
+                          layout: "stacked", defaultValue: true, enabledWhen: "floatingWindows.toggleFloating",
+                          options: [
+                              { label: I18n.t("Activé"), value: true, shapes: snapIndicatorSkeleton(true) },
+                              { label: I18n.t("Désactivé"), value: false, shapes: snapIndicatorSkeleton(false) }
+                          ] }
                     ]
                 }
             ]
@@ -627,9 +660,8 @@ QtObject {
             sections: [
                 {
                     title: I18n.t("Raccourcis clavier"),
-                    description: I18n.t("Fichier Lua des raccourcis Hyprland, exécuté par Hyprland et lu par le panneau."),
                     fields: [
-                        { path: "macros.file", label: I18n.t("Fichier des macros"), type: "string" }
+                        { type: "keybindings", label: I18n.t("Raccourcis clavier"), layout: "stacked", reload: "hyprland" }
                     ]
                 }
             ]
@@ -670,6 +702,13 @@ QtObject {
                         { path: "wallpaperPaletteLabels.primary", label: I18n.t("Primaire"), type: "string" },
                         { path: "wallpaperPaletteLabels.secondary", label: I18n.t("Secondaire"), type: "string" },
                         { path: "wallpaperPaletteLabels.tertiary", label: I18n.t("Tertiaire"), type: "string" }
+                    ]
+                },
+                {
+                    title: I18n.t("Raccourcis clavier"),
+                    description: I18n.t("Fichier Lua des raccourcis Hyprland, exécuté par Hyprland et lu par le panneau."),
+                    fields: [
+                        { path: "macros.file", label: I18n.t("Fichier des macros"), type: "string" }
                     ]
                 },
                 {

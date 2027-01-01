@@ -206,6 +206,7 @@ Singleton {
     property bool toggleFloating: true
     property bool snapOnDrag: true
     property bool snapCorners: true
+    property bool snapIndicators: true
     property int hiddenWorkspaceId: 999
     readonly property string hiddenWorkspaceName: "hidden-" + hiddenWorkspaceId
 
@@ -588,6 +589,10 @@ Singleton {
                 && typeof floatingWindows?.snapCorners === "boolean"
                 ? floatingWindows.snapCorners
                 : root.toggleFloating
+        root.snapIndicators =
+            typeof floatingWindows?.snapIndicators === "boolean"
+                ? floatingWindows.snapIndicators
+                : true
 
         root.workspaceShowInactive =
             typeof config.workspaceIndicator?.showInactive === "boolean"

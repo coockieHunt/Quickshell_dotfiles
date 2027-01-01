@@ -8,6 +8,7 @@ Item {
     property bool opened: false
     property string title: I18n.t("Confirmer l’action")
     property string message: ""
+    property string warningMessage: ""
     property string cancelText: I18n.t("Annuler")
     property string confirmText: I18n.t("Confirmer")
     property bool destructive: false
@@ -109,6 +110,45 @@ Item {
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize
                 wrapMode: Text.WordWrap
+            }
+
+            Rectangle {
+                width: parent.width
+                height: warningRow.implicitHeight + 24
+                visible: root.warningMessage !== ""
+                radius: Theme.cornerRadius
+                color: Qt.rgba(Theme.warning.r, Theme.warning.g, Theme.warning.b, 0.12)
+                border.width: 1
+                border.color: Theme.warning
+
+                Row {
+                    id: warningRow
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        top: parent.top
+                        margins: 12
+                    }
+                    spacing: 10
+
+                    Text {
+                        id: warningIcon
+                        text: "warning"
+                        color: Theme.warning
+                        font.family: Theme.iconFont
+                        font.pixelSize: Theme.iconSize
+                    }
+
+                    Text {
+                        width: parent.width - warningIcon.width - parent.spacing
+                        text: root.warningMessage
+                        color: Theme.warning
+                        font.family: Theme.fontFamily
+                        font.pixelSize: Theme.fontSize
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.WordWrap
+                    }
+                }
             }
 
             Row {

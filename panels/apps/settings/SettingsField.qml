@@ -10,6 +10,7 @@ Item {
 
     required property var field
     property var audioService: null
+    property var keybindingStore: null
 
     signal actionTriggered(string action)
 
@@ -20,6 +21,7 @@ Item {
     readonly property bool stacked: root.field.layout === "stacked"
     readonly property bool hideLabel: root.field.type === "tabs"
         || root.field.type === "wallpaperPreview"
+        || root.field.type === "keybindings"
     readonly property bool choice:
         root.field.type === "choice" || root.field.type === "select"
     readonly property bool wideControl:
@@ -153,6 +155,7 @@ Item {
             case "sound": return soundField
             case "button": return buttonField
             case "wallpaperPreview": return wallpaperPreviewField
+            case "keybindings": return keybindingsField
             default: return stringField
             }
         }
@@ -196,6 +199,13 @@ Item {
             buttonLabel: root.field.buttonLabel
             buttonIcon: root.field.buttonIcon
             onOpenPicker: root.actionTriggered(root.field.action)
+        }
+    }
+    Component {
+        id: keybindingsField
+        SettingsKeybindings {
+            width: parent.width
+            store: root.keybindingStore
         }
     }
     Component {

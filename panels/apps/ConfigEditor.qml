@@ -61,6 +61,11 @@ PanelWindow {
     property string pendingAction: ""
     property string pendingExternalLink: ""
     readonly property bool confirming: pendingAction !== ""
+    readonly property bool dirty: ConfigStore.dirty || keybindings.dirty
+    property bool saving: false
+    property bool savedKeybindings: false
+    property string saveError: ""
+    property var pendingReloads: []
 
     readonly property bool hasDesktop: controller ? !!controller.hasDesktop : false
 
@@ -154,19 +159,26 @@ PanelWindow {
     }
 
     function requestSave() {
-        if (ConfigStore.dirty)
+        if (dirty && !saving)
             pendingAction = "save"
     }
 
     function requestReload() {
-        if (ConfigStore.dirty)
+        if (saving)
+            return
+        if (dirty)
             pendingAction = "reload"
-        else
+        else {
+            saveError = ""
             ConfigStore.reload()
+            keybindings.reload()
+        }
     }
 
     function requestClose() {
-        if (ConfigStore.dirty)
+        if (saving)
+            return
+        if (dirty)
             pendingAction = "close"
         else
             visible = false
@@ -258,7 +270,136 @@ PanelWindow {
         return paths
     }
 
+    function reloadsForChanges() {
+        const targets = []
+        function visit(field) {
+            if (field.reload) {
+                const modified = field.type === "keybindings" ? keybindings.dirty
+                    : pathsInField(field).some(path => ConfigStore.isModified(path))
+                if (modified && !targets.includes(field.reload))
+                    targets.push(field.reload)
+            }
+            for (const child of field.fields || [])
+                visit(child)
+            for (const tab of field.tabs || []) {
+                for (const child of tab.elements || [])
+                    visit(child)
+            }
+        }
+        for (const pageData of schema.pages) {
+            for (const section of pageData.sections || []) {
+                for (const field of section.fields || [])
+                    visit(field)
+            }
+        }
+        return targets
+    }
+
+    function saveChanges() {
+        saveError = ""
+        if (keybindings.dirty && ConfigStore.isModified("macros.file")) {
+            saveError = I18n.t("Enregistre le chemin du fichier avant de modifier ses raccourcis.")
+            return
+        }
+        if (keybindings.invalid) {
+            saveError = I18n.t("Un raccourci est vide ou contient des caractères interdits.")
+            return
+        }
+        pendingReloads = reloadsForChanges()
+        for (const target of pendingReloads) {
+            if (target !== "hyprland" && target !== "quickshell") {
+                saveError = I18n.t("Rechargement inconnu : {target}", { target: target })
+                console.warn(saveError)
+                return
+            }
+        }
+        saving = true
+        savedKeybindings = false
+        if (keybindings.dirty)
+            keybindings.save()
+        else if (ConfigStore.dirty)
+            ConfigStore.save()
+        else
+            finishSaving()
+    }
+
+    function finishSaving() {
+        if (pendingReloads.includes("hyprland")) {
+            hyprReload.startPending = true
+            hyprReload.running = true
+        } else {
+            finishReloads()
+        }
+    }
+
+    function finishReloads() {
+        saving = false
+        if (pendingReloads.includes("quickshell"))
+            Quickshell.reload(true)
+        pendingReloads = []
+    }
+
+    SettingsKeybindingStore {
+        id: keybindings
+        onSaveSucceeded: {
+            win.savedKeybindings = true
+            if (ConfigStore.dirty)
+                ConfigStore.save()
+            else
+                win.finishSaving()
+        }
+        onSaveError: error => {
+            win.saving = false
+            win.saveError = error
+        }
+    }
+
+    Connections {
+        target: ConfigStore
+        function onSaveSucceeded() {
+            if (win.saving)
+                win.finishSaving()
+        }
+        function onSaveError(error) {
+            if (win.saving) {
+                win.saving = false
+                win.saveError = I18n.t("Impossible d'enregistrer la configuration : {error}", { error: error })
+                if (win.savedKeybindings)
+                    win.saveError += " " + I18n.t("Les raccourcis ont été enregistrés ; recharge Hyprland manuellement.")
+            }
+        }
+    }
+
+    Process {
+        id: hyprReload
+        property bool startPending: false
+        command: ["hyprctl", "reload"]
+        stdout: StdioCollector { id: hyprReloadOutput }
+        stderr: StdioCollector { id: hyprReloadError }
+        onStarted: startPending = false
+        onRunningChanged: {
+            if (!running && startPending) {
+                startPending = false
+                win.saving = false
+                win.saveError = I18n.t("Impossible de recharger Hyprland.")
+                console.warn("Unable to start hyprctl reload")
+            }
+        }
+        onExited: (exitCode, exitStatus) => {
+            if (exitCode !== 0 || exitStatus !== 0 || hyprReloadOutput.text.trim() !== "ok") {
+                win.saving = false
+                win.saveError = I18n.t("Impossible de recharger Hyprland.")
+                console.warn("hyprctl reload failed:", exitCode, exitStatus,
+                             hyprReloadOutput.text, hyprReloadError.text)
+            } else {
+                win.finishReloads()
+            }
+        }
+    }
+
     function pageModified(pageData) {
+        if (pageData.key === "keybindings" && keybindings.dirty)
+            return true
         for (const section of (pageData.sections || [])) {
             for (const field of (section.fields || [])) {
                 for (const path of pathsInField(field)) {
@@ -272,6 +413,8 @@ PanelWindow {
 
     function sectionModified(section) {
         for (const field of (section.fields || [])) {
+            if (field.type === "keybindings" && keybindings.dirty)
+                return true
             for (const path of pathsInField(field)) {
                 if (ConfigStore.isModified(path))
                     return true
@@ -362,43 +505,43 @@ PanelWindow {
 
     Shortcut {
         sequence: "Escape"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: search.expanded ? search.clear() : win.requestClose()
     }
 
     Shortcut {
         sequence: "Ctrl+F"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: search.focusInput()
     }
 
     Shortcut {
         sequences: ["Ctrl+Return", "Ctrl+Enter"]
-        enabled: win.visible && ConfigStore.dirty && !win.confirming
+        enabled: win.visible && win.dirty && !win.confirming && !win.saving
         onActivated: win.requestSave()
     }
 
     Shortcut {
         sequence: "Ctrl+R"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: win.requestReload()
     }
 
     Shortcut {
         sequence: "Ctrl+B"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: win.navCollapsed = !win.navCollapsed
     }
 
     Shortcut {
         sequence: "Ctrl+PgDown"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: win.page = Math.min(win.page + 1, schema.pages.length - 1)
     }
 
     Shortcut {
         sequence: "Ctrl+PgUp"
-        enabled: win.visible && !win.confirming
+        enabled: win.visible && !win.confirming && !win.saving
         onActivated: win.page = Math.max(win.page - 1, 0)
     }
 
@@ -411,11 +554,12 @@ PanelWindow {
         anchors.fill: parent
         shown: win.visible
         showHint: false
-        onDismissed: if (!win.confirming) win.requestClose()
+        onDismissed: if (!win.confirming && !win.saving) win.requestClose()
     }
 
     Rectangle {
         id: card
+        enabled: !win.saving
 
         anchors.centerIn: parent
         width: Math.min(
@@ -1044,6 +1188,7 @@ PanelWindow {
                                     width: secColumn.width
                                     field: modelData
                                     audioService: win.controller ? win.controller.audioService : null
+                                    keybindingStore: keybindings
                                     onActionTriggered: action => {
                                         if (action === "testNotification") {
                                             NotificationService.notify("testNotification")
@@ -1131,12 +1276,13 @@ PanelWindow {
                     verticalCenter: parent.verticalCenter
                 }
 
-                text: ConfigStore.dirty
-                      ? "●  " + win.translatedStatus()
+                text: win.saveError !== "" ? win.saveError
+                      : win.dirty ? "●  " + (keybindings.dirty && !ConfigStore.dirty
+                          ? I18n.t("Modifications non enregistrées") : win.translatedStatus())
                       : win.translatedStatus()
                 elide: Text.ElideRight
-                color: ConfigStore.dirty ? Theme.accent : Theme.text
-                opacity: ConfigStore.dirty ? 1 : 0.7
+                color: win.dirty || win.saveError !== "" ? Theme.accent : Theme.text
+                opacity: win.dirty || win.saveError !== "" ? 1 : 0.7
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSize
             }
@@ -1165,7 +1311,7 @@ PanelWindow {
                     text: I18n.t("Enregistrer")
                     keycap: I18n.t("Ctrl+Entrée")
                     highlighted: true
-                    enabled: ConfigStore.dirty
+                    enabled: win.dirty
                     paddingH: Theme.margin * 0.8
                     paddingV: 4
                     contentHeight: 30
@@ -1204,6 +1350,18 @@ PanelWindow {
                      ? I18n.t("Les modifications seront écrites dans le fichier et appliquées en direct.")
                      : I18n.t("Les modifications non enregistrées seront perdues.")
 
+            warningMessage: {
+                if (win.pendingAction !== "save")
+                    return ""
+                const reloads = win.reloadsForChanges()
+                const warnings = []
+                if (reloads.includes("hyprland"))
+                    warnings.push(I18n.t("Hyprland sera rechargé."))
+                if (reloads.includes("quickshell"))
+                    warnings.push(I18n.t("Quickshell sera rechargé."))
+                return warnings.join("\n")
+            }
+
             cancelText: I18n.t("Annuler")
 
             confirmText: win.pendingAction === "save"
@@ -1217,11 +1375,15 @@ PanelWindow {
                 win.pendingAction = ""
 
                 if (action === "save") {
-                    ConfigStore.save()
+                    win.saveChanges()
                 } else if (action === "reload") {
+                    win.saveError = ""
                     ConfigStore.reload()
+                    keybindings.reload()
                 } else if (action === "close") {
+                    win.saveError = ""
                     ConfigStore.reload()
+                    keybindings.reload()
                     win.visible = false
                     if (win.pendingExternalLink !== "") {
                         const link = win.pendingExternalLink

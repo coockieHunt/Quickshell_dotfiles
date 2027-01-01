@@ -224,6 +224,7 @@ PanelWindow {
             readonly property bool isLeft: modelData.endsWith("Left")
             readonly property bool isTop: modelData.startsWith("top")
 
+            visible: Theme.snapIndicators
             width: win.cornerW
             height: win.cornerH
             x: isLeft ? win.cornerInset : win.width - width - win.cornerInset
@@ -274,6 +275,7 @@ PanelWindow {
 
     Row {
         id: targets
+        visible: Theme.snapIndicators
         spacing: win.panelGap
         y: win.topMargin
         anchors.horizontalCenter: parent.horizontalCenter

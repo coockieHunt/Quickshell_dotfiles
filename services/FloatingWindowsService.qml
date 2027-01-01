@@ -30,7 +30,12 @@ Singleton {
         snapTriggerEnabled && allFloating && !dragging && !cooldownTimer.running
 
     readonly property string floatLuaCmd:
-        "function() for _, w in ipairs(hl.get_windows()) do if not w.floating then hl.dispatch(hl.dsp.window.float({ action = 'set', window = w })) end end end"
+        "function() local pending = {}; for _, w in ipairs(hl.get_windows()) do if not w.floating then " +
+        "table.insert(pending, { window = w, x = w.at.x, y = w.at.y, width = w.size.x, height = w.size.y }) " +
+        "end end; for _, item in ipairs(pending) do " +
+        "hl.dispatch(hl.dsp.window.float({ action = 'set', window = item.window })); " +
+        "hl.dispatch(hl.dsp.window.resize({ x = item.width, y = item.height, window = item.window })); " +
+        "hl.dispatch(hl.dsp.window.move({ x = item.x, y = item.y, window = item.window })) end end"
 
     readonly property string tileLuaCmd:
         "function() for _, w in ipairs(hl.get_windows()) do if w.floating then hl.dispatch(hl.dsp.window.float({ action = 'unset', window = w })) end end end"
@@ -211,9 +216,12 @@ Singleton {
 
     Process {
         id: floatDispatchProc
+        stdout: StdioCollector { id: floatDispatchOutput }
         onExited: (exitCode, exitStatus) => {
             if (exitCode !== 0)
-                console.warn("FloatingWindows command failed:", exitCode, exitStatus)
+                console.warn("FloatingWindows command failed:", exitCode, exitStatus, floatDispatchOutput.text)
+            else if (floatDispatchOutput.text.trim() !== "ok")
+                console.warn("FloatingWindows command:", floatDispatchOutput.text.trim())
             refreshTimer.restart()
         }
         stderr: SplitParser { onRead: line => console.warn("FloatingWindows:", line) }

@@ -202,11 +202,12 @@
         "tertiary": "Tertiary",
     },
 
-    // Toggles the floating/tiled button in the bar.
+    // Controls floating windows, snap zones and their visual indicators.
     "floatingWindows": {
         "toggleFloating": true,
         "snapOnDrag": true,
         "snapCorners": false,
+        "snapIndicators": true, // Show snap-zone cards while dragging; snapping still works when hidden.
     },
 
     // Workspace settings.
