@@ -19,6 +19,7 @@ Item {
 
     readonly property bool stacked: root.field.layout === "stacked"
     readonly property bool hideLabel: root.field.type === "tabs"
+        || root.field.type === "wallpaperPreview"
     readonly property bool choice:
         root.field.type === "choice" || root.field.type === "select"
     readonly property bool wideControl:
@@ -148,6 +149,7 @@ Item {
             case "notificationPosition": return notificationPositionField
             case "audioDevice": return audioDeviceField
             case "button": return buttonField
+            case "wallpaperPreview": return wallpaperPreviewField
             default: return stringField
             }
         }
@@ -175,6 +177,15 @@ Item {
             text: root.field.buttonLabel || I18n.t("Exécuter")
             icon: root.field.buttonIcon || ""
             onClicked: root.actionTriggered(root.field.action || "")
+        }
+    }
+    Component {
+        id: wallpaperPreviewField
+        SettingsWallpaperPreview {
+            width: parent.width
+            buttonLabel: root.field.buttonLabel
+            buttonIcon: root.field.buttonIcon
+            onOpenPicker: root.actionTriggered(root.field.action)
         }
     }
     Component {

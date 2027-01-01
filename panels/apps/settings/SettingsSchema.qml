@@ -71,6 +71,7 @@ QtObject {
 
     readonly property var pages: [
         {
+            key: "appearance",
             name: I18n.t("Apparence"),
             icon: "palette",
             sections: [
@@ -251,6 +252,7 @@ QtObject {
             ]
         },
         {
+            key: "bar",
             name: I18n.t("Barre"),
             icon: "menu",
             sections: [
@@ -337,6 +339,7 @@ QtObject {
             ]
         },
         {
+            key: "notifications",
             name: I18n.t("Notifications"),
             icon: "notifications",
             sections: [
@@ -355,6 +358,7 @@ QtObject {
             ]
         },
         {
+            key: "applications",
             name: I18n.t("Applications"),
             icon: "apps",
             sections: [
@@ -373,6 +377,7 @@ QtObject {
             ]
         },
         {
+            key: "launcher",
             name: I18n.t("Lanceur"),
             icon: "search",
             sections: [
@@ -409,6 +414,7 @@ QtObject {
             ]
         },
         {
+            key: "power",
             name: I18n.t("Énergie & perf"),
             icon: "bolt",
             sections: [
@@ -493,6 +499,7 @@ QtObject {
             ]
         },
         {
+            key: "sound",
             name: I18n.t("Sons"),
             icon: "volume_up",
             sections: [
@@ -526,17 +533,24 @@ QtObject {
             ]
         },
         {
+            key: "wallpaper",
             name: I18n.t("Fond d'écran"),
             icon: "wallpaper",
             sections: [
                 {
+                    title: I18n.t("Fond actuel"),
+                    fields: [
+                        { type: "wallpaperPreview", layout: "stacked",
+                          label: I18n.t("Sélecteur de fond d’écran"),
+                          buttonLabel: I18n.t("Ouvrir le sélecteur"), buttonIcon: "wallpaper",
+                          action: "openWallpaperPicker" }
+                    ]
+                },
+                {
                     title: I18n.t("Dossier"),
                     description: I18n.t("Répertoire exploré par le sélecteur pour lister les fonds d'écran disponibles."),
                     fields: [
-                        { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" },
-                        { type: "button", label: I18n.t("Sélecteur de fond d’écran"),
-                          buttonLabel: I18n.t("Ouvrir le sélecteur"), buttonIcon: "wallpaper",
-                          action: "openWallpaperPicker" }
+                        { path: "wallpaper.directory", label: I18n.t("Dossier des fonds"), type: "string" }
                     ]
                 },
                 {
@@ -554,6 +568,7 @@ QtObject {
             ]
         },
         {
+            key: "floatingWindows",
             name: I18n.t("Fenêtres flottantes"),
             icon: "picture_in_picture_alt",
             sections: [
@@ -569,6 +584,7 @@ QtObject {
             ]
         },
         {
+            key: "capture",
             name: I18n.t("Capture"),
             icon: "photo_camera",
             sections: [
@@ -597,6 +613,7 @@ QtObject {
             ]
         },
         {
+            key: "keybindings",
             name: I18n.t("Gestion des touches"),
             icon: "keyboard",
             sections: [
@@ -610,6 +627,7 @@ QtObject {
             ]
         },
         {
+            key: "advanced",
             name: I18n.t("Avancé"),
             icon: "settings",
             warning: I18n.t("Ces réglages avancés peuvent modifier le comportement du système. Vérifie les valeurs avant de les enregistrer."),
@@ -656,6 +674,7 @@ QtObject {
             ]
         },
         {
+            key: "language",
             name: I18n.t("Langue"),
             icon: "language",
             sections: [
@@ -670,6 +689,7 @@ QtObject {
             ]
         },
         {
+            key: "about",
             name: I18n.t("À propos"),
             icon: "info",
             sections: []

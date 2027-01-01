@@ -114,8 +114,37 @@ PanelWindow {
             wallpaperPicker.toggle()
     }
 
+    function openPage(pageKey, sourceWindow) {
+        const pageIndex = schema.pages.findIndex(entry => entry.key === pageKey)
+        if (pageIndex < 0 || (pageIndex !== aboutPageIndex
+                && !visiblePages.some(entry => entry.index === pageIndex))) {
+            console.warn("Settings page not found or unavailable:", pageKey)
+            return false
+        }
+
+        if (sourceWindow) {
+            if (sourceWindow === wallpaperPicker)
+                suspendedForWallpaper = false
+            screen = sourceWindow.screen
+            sourceWindow.visible = false
+        } else if (!visible) {
+            Hyprland.refreshMonitors()
+            screen = screenService.pickScreen()
+        }
+
+        page = pageIndex
+        search.clear()
+        flick.contentY = 0
+        visible = true
+        return true
+    }
+
     Connections {
         target: win.wallpaperPicker
+        function onSettingsRequested(pageKey) {
+            win.openPage(pageKey, win.wallpaperPicker)
+        }
+
         function onVisibleChanged() {
             if (win.suspendedForWallpaper && !win.wallpaperPicker.visible) {
                 win.suspendedForWallpaper = false

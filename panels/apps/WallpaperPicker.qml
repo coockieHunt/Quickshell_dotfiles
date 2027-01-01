@@ -24,6 +24,8 @@ PanelWindow {
     property var previewPalette: []
     property real reveal: 0
 
+    signal settingsRequested(string pageKey)
+
     readonly property string matugenScheme:
         ConfigStore.val("wallpaper.matugenScheme", Theme.matugenScheme)
     readonly property var paletteLabels: Theme.wallpaperPaletteLabels
@@ -723,6 +725,13 @@ PanelWindow {
                             ])
                             root.visible = false
                         }
+                    }
+
+                    BarButton {
+                        height: parent.height
+                        label: "settings"
+                        tooltip: I18n.t("Paramètres")
+                        onClicked: root.settingsRequested("wallpaper")
                     }
 
                     BarButton {
