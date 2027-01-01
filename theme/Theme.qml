@@ -276,15 +276,21 @@ Singleton {
     property bool workspaceShowInactive: false
     property bool workspaceShowHiddenCount: true
 
-    function soundPath(event) {
-        const name = root.sounds[event]
+    function resolveSoundPath(name, directory, extension) {
         if (!name)
             return ""
 
         if (name.startsWith("/"))
             return name
 
-        return root.soundDir.replace(/\/+$/, "") + "/" + name + "." + root.soundExt
+        const soundDirectory = directory.startsWith("~/")
+            ? Quickshell.env("HOME") + directory.slice(1) : directory
+        return soundDirectory.replace(/\/+$/, "") + "/" + name + "."
+            + extension.replace(/^\./, "")
+    }
+
+    function soundPath(event) {
+        return root.resolveSoundPath(root.sounds[event], root.soundDir, root.soundExt)
     }
 
     function isValidTheme(theme) {

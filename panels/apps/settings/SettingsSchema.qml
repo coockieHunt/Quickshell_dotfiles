@@ -531,11 +531,11 @@ QtObject {
                     title: I18n.t("Sons par évènement"),
                     description: I18n.t("Fichier associé à chaque évènement système (nom sans extension ou chemin complet).\nPS : en cas de fichier introuvable, un bip système prend le relais."),
                     fields: [
-                        { path: "watchers.sounds.plug", label: I18n.t("Secteur branché"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                        { path: "watchers.sounds.unplug", label: I18n.t("Secteur débranché"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                        { path: "watchers.sounds.batteryLow", label: I18n.t("Batterie faible"), type: "string", visibleWhen: "@power.!hasDesktop" },
-                        { path: "watchers.sounds.usbAdd", label: I18n.t("USB branché"), type: "string" },
-                        { path: "watchers.sounds.usbRemove", label: I18n.t("USB retiré"), type: "string" }
+                        { path: "watchers.sounds.plug", label: I18n.t("Secteur branché"), type: "sound", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.unplug", label: I18n.t("Secteur débranché"), type: "sound", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.batteryLow", label: I18n.t("Batterie faible"), type: "sound", visibleWhen: "@power.!hasDesktop" },
+                        { path: "watchers.sounds.usbAdd", label: I18n.t("USB branché"), type: "sound" },
+                        { path: "watchers.sounds.usbRemove", label: I18n.t("USB retiré"), type: "sound" }
                     ]
                 }
             ]

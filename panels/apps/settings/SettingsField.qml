@@ -25,6 +25,7 @@ Item {
     readonly property bool wideControl:
         root.stacked || root.choice || root.field.type === "slider"
         || root.field.type === "tabs" || root.field.type === "timePair"
+        || root.field.type === "sound"
 
     function revealTab(index) {
         if (root.field.type !== "tabs" || !fieldLoader.item
@@ -62,6 +63,7 @@ Item {
             : Math.max(minRowHeight, labelText.implicitHeight + 12,
                        root.choice || root.field.type === "slider"
                            || root.field.type === "color"
+                           || root.field.type === "sound"
                            ? fieldLoader.implicitHeight + 4 : 0)
     opacity: locked ? 0.4 : 1
     enabled: !locked
@@ -148,6 +150,7 @@ Item {
             case "slider": return sliderField
             case "notificationPosition": return notificationPositionField
             case "audioDevice": return audioDeviceField
+            case "sound": return soundField
             case "button": return buttonField
             case "wallpaperPreview": return wallpaperPreviewField
             default: return stringField
@@ -168,6 +171,13 @@ Item {
             path: root.field.path
             defaultValue: root.field.defaultValue ?? ""
             maxLength: root.field.maxLength ?? 32767
+        }
+    }
+    Component {
+        id: soundField
+        SettingsSoundField {
+            width: parent.width
+            path: root.field.path
         }
     }
     Component { id: colorField; ColorField { path: root.field.path } }
