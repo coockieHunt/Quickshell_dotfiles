@@ -10,7 +10,7 @@ Environnement de bureau personnel avec Quickshell et Hyprland.
 
 ## Installation
 
-**Prérequis:** Wayland, Hyprland 0.55+, Quickshell, Material Symbols font.
+**Prérequis:** Wayland, Hyprland 0.55+, Quickshell, Material Symbols font.¨
 
 **Outils optionnels par fonctionnalité:**
 
