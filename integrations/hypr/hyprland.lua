@@ -1,21 +1,4 @@
 hl.config({
-	cursor = {
-		no_hardware_cursors = 0,
-		inactive_timeout = 0,
-	},
-})
-
-hl.monitor({ output = "DP-3", mode = "1920x1080@100", position = "0x0", scale = 1 })
-hl.monitor({ output = "HDMI-A-1", mode = "1920x1080@60", position = "1920x0", scale = 1 })
-hl.workspace_rule({ workspace = "1", monitor = "DP-3", default = true })
-hl.workspace_rule({ workspace = "2", monitor = "HDMI-A-1", default = true })
-
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-
-hl.config({
 	general = {
 		gaps_in = 2,
 		gaps_out = 3,
@@ -55,9 +38,31 @@ hl.config({
 		},
 	},
 
-	xwayland = {
-		force_zero_scaling = true,
+	xwayland = {force_zero_scaling = true,},
+	dwindle = {preserve_split = true,},
+	master = {new_status = "master",},
+	scrolling = {fullscreen_on_one_column = true,},
+	misc = {
+		allow_session_lock_restore = true,
+		force_default_wallpaper = 0,
+		disable_hyprland_logo = true,
+		background_color = 0x111111,
 	},
+	input = {
+		kb_layout = "fr",
+		kb_variant = "",
+		kb_model = "",
+		kb_options = "",
+		kb_rules = "",
+		follow_mouse = 1,
+		sensitivity = 0,
+		touchpad = {natural_scroll = false,},
+	}
+})
+
+hl.device({
+	name = "epic-mouse-v1",
+	sensitivity = -0.5,
 })
 
 hl.layer_rule({
@@ -68,62 +73,12 @@ hl.layer_rule({
 	blur = true,
 })
 
-hl.config({
-	dwindle = {
-		preserve_split = true,
-	},
-})
-
-hl.config({
-	master = {
-		new_status = "master",
-	},
-})
-
-hl.config({
-	scrolling = {
-		fullscreen_on_one_column = true,
-	},
-})
-
-hl.config({
-	misc = {
-		allow_session_lock_restore = true,
-		force_default_wallpaper = 0,
-		disable_hyprland_logo = true,
-		background_color = 0x111111,
-	},
-})
-
-hl.config({
-	input = {
-		kb_layout = "fr",
-		kb_variant = "",
-		kb_model = "",
-		kb_options = "",
-		kb_rules = "",
-
-		follow_mouse = 1,
-
-		sensitivity = 0,
-
-		touchpad = {
-			natural_scroll = false,
-		},
-	},
-})
-
-hl.device({
-	name = "epic-mouse-v1",
-	sensitivity = -0.5,
-})
-
+require("env")
 require("animations")
-
 require("gestures")
-
 require("keybinding")
-
 require("windows")
-
 require("autostart")
+require("monitor")
+require("cursor")
+
