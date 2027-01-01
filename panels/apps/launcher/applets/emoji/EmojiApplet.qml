@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../.."
 import "../../../../../theme"
 
@@ -93,6 +94,47 @@ LauncherApplet {
     property int selectedIndex: 0
     readonly property var selectedEmoji: selectedIndex >= 0
         && selectedIndex < filteredEmojis.length ? filteredEmojis[selectedIndex] : null
+    property var emojiNames: ({})
+    property bool namesReady: false
+    property bool namesFailed: false
+    readonly property string selectedName: {
+        if (!selectedEmoji)
+            return ""
+        if (!namesReady)
+            return namesFailed ? I18n.t("Indisponible") : I18n.t("Chargement…")
+        const name = emojiNames[selectedEmoji.emoji]
+        return typeof name === "string" && name.trim() ? name : I18n.t("Indisponible")
+    }
+
+    property FileView namesFile: FileView {
+        path: Qt.resolvedUrl("names.json")
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: {
+            try {
+                const names = JSON.parse(text())
+                if (!names || typeof names !== "object" || Array.isArray(names))
+                    throw new Error("Expected an object of emoji names")
+                const missing = applet.catalog.filter(item =>
+                    typeof names[item.emoji] !== "string" || !names[item.emoji].trim()
+                )
+                if (missing.length > 0)
+                    console.warn("Missing emoji names:", missing.map(item => item.emoji).join(" "))
+                applet.emojiNames = names
+                applet.namesReady = true
+                applet.namesFailed = false
+            } catch (error) {
+                applet.namesReady = false
+                applet.namesFailed = true
+                console.warn("Failed to parse emoji names:", error)
+            }
+        }
+        onLoadFailed: error => {
+            applet.namesReady = false
+            applet.namesFailed = true
+            console.warn("Failed to load emoji names:", error)
+        }
+    }
 
     label: I18n.t("Émojis")
     badge: "EMOJI"

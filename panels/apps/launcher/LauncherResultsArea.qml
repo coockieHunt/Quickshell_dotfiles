@@ -204,20 +204,26 @@ Item {
 
                 Text {
                     width: parent.width
-                    text: I18n.t("Appuie sur Entrée pour copier")
+                    text: emojiModeApplet.selectedEmoji
+                        ? emojiModeApplet.selectedName
+                        : I18n.t("Aucun emoji trouvé")
                     color: Theme.text
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize
+                    font.weight: Font.DemiBold
+                    elide: Text.ElideRight
                 }
 
                 Text {
                     width: parent.width
-                    text: I18n.t("{n} emojis", {
-                        n: emojiModeApplet.filteredEmojis.length
-                    })
+                    text: I18n.t("Appuie sur Entrée pour copier") + " · "
+                        + I18n.t("{n} emojis", {
+                            n: emojiModeApplet.filteredEmojis.length
+                        })
                     color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.58)
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSize - 2
+                    elide: Text.ElideRight
                 }
             }
         }
