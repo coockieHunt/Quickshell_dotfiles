@@ -18,6 +18,8 @@ PanelWindow {
     property bool ctrlHeld: false
     property bool altHeld: false
 
+    signal settingsRequested(string pageKey)
+
     readonly property var applets: [webApplet, termApplet, calcApplet, emojiApplet]
 
     readonly property string activePrefix: activeApplet ? activeApplet.prefix + " " : ""

@@ -11,11 +11,13 @@ Row {
     spacing: Theme.spacing / 2
 
     Text {
-        width: Math.max(0, parent.width - desktopFolderButton.width
+        width: Math.max(0, parent.width - desktopFolderButton.width - settingsButton.width
             - (launcher.appMode
-                ? shortcutHintRow.implicitWidth + footerDivider.implicitWidth
-                    + countLabel.implicitWidth + detailsButton.width + parent.spacing * 5
-                : parent.spacing))
+                ? countLabel.implicitWidth + detailsButton.width + parent.spacing * 4
+                    + (shortcutHintRow.visible
+                        ? shortcutHintRow.implicitWidth + footerDivider.implicitWidth
+                            + parent.spacing * 2 : 0)
+                : parent.spacing * 2))
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -29,7 +31,9 @@ Row {
         id: shortcutHintRow
         height: parent.height
         spacing: 8
-        visible: launcher.appMode
+        visible: launcher.appMode && footerRow.width >= implicitWidth
+            + footerDivider.implicitWidth + countLabel.implicitWidth + detailsButton.width
+            + desktopFolderButton.width + settingsButton.width + footerRow.spacing * 6
 
         Repeater {
             model: launcher.applets
@@ -60,7 +64,7 @@ Row {
 
     Text {
         id: footerDivider
-        visible: launcher.appMode
+        visible: shortcutHintRow.visible
         height: parent.height
         verticalAlignment: Text.AlignVCenter
         text: "|"
@@ -91,6 +95,15 @@ Row {
         tooltip: launcher.detailsVisible ? I18n.t("Masquer les détails (Ctrl+I)") : I18n.t("Afficher les détails (Ctrl+I)")
         highlighted: launcher.detailsVisible
         onClicked: launcher.detailsVisible = !launcher.detailsVisible
+    }
+
+    BarButton {
+        id: settingsButton
+        width: 20
+        height: 20
+        label: "settings"
+        tooltip: I18n.t("Paramètres")
+        onClicked: launcher.settingsRequested("launcher")
     }
 
     BarButton {

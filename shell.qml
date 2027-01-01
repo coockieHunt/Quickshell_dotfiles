@@ -51,11 +51,15 @@ Scope {
         sleepTimeout: Theme.autoSleepTimeoutMinutes * 60
         sleepAction: Theme.autoSleepAction
     }
-    Launcher { id: launcher }
+    Launcher {
+        id: launcher
+        onSettingsRequested: pageKey => configEditor.openPage(pageKey, launcher)
+    }
     WallpaperPicker { id: picker }
     ClipboardHistory {}
     ScreenshotDialog { id: screenshotDialog }
     ConfigEditor {
+        id: configEditor
         controller: mainController
         wallpaperPicker: picker
     }
