@@ -110,6 +110,7 @@
         "termPrefix": ">",
         "calcPrefix": "=",
         "emojiPrefix": ":",
+        "detailsByDefault": false, // Open application details when the launcher opens.
         "floatingSizePercent": 80,
     },
 

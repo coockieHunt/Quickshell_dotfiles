@@ -160,6 +160,7 @@ PanelWindow {
     onVisibleChanged: {
         if (visible) {
             root.activeApplet = null
+            root.detailsVisible = Theme.launcherDetailsByDefault
             root.ctrlHeld = false
             root.altHeld = false
             searchBox.searchText = ""

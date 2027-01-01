@@ -183,6 +183,7 @@ Singleton {
     property string launcherTermPrefix: ">"
     property string launcherCalcPrefix: "="
     property string launcherEmojiPrefix: ":"
+    property bool launcherDetailsByDefault: false
     property int launcherFloatingSizePercent: 80
 
     property var weather: ({
@@ -468,6 +469,7 @@ Singleton {
                 : controlPanel.defaultMode
         root.notificationPosition = notifications?.position || "top-right"
         root.notificationCompact = notifications?.compact_notify ?? false
+        root.launcherDetailsByDefault = launcher?.detailsByDefault ?? false
         root.launcherFloatingSizePercent = launcher?.floatingSizePercent ?? 80
 
         if (launcher) {

@@ -1,5 +1,4 @@
 import QtQuick
-import "../../../components/action"
 import "../../../theme"
 
 Rectangle {
@@ -36,7 +35,7 @@ Rectangle {
         id: search
         anchors.fill: parent
         anchors.leftMargin: 10 + (!launcher.appMode ? prefixOverlay.implicitWidth : 0)
-        anchors.rightMargin: launcher.appMode && !launcher.hasQuery ? 138 : 64
+        anchors.rightMargin: launcher.appMode ? 10 : 64
         verticalAlignment: TextInput.AlignVCenter
         color: Theme.text
         font.family: (launcher.activeApplet && launcher.activeApplet.monoInput) ? Theme.monoFont : Theme.fontFamily
@@ -125,42 +124,6 @@ Rectangle {
         }
     }
 
-    Row {
-        visible: launcher.appMode && !launcher.hasQuery
-        anchors.right: parent.right
-        anchors.rightMargin: 8
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
-
-        KeyCap {
-            keyText: "Ctrl"
-            height: 22
-            accentColor: launcher.detailsVisible ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.72)
-        }
-
-        Text {
-            text: "+"
-            anchors.verticalCenter: parent.verticalCenter
-            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.5)
-            font.family: Theme.monoFont
-            font.pixelSize: Theme.fontSize - 2
-        }
-
-        KeyCap {
-            keyText: "I"
-            height: 22
-            accentColor: launcher.detailsVisible ? Theme.accent : Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.72)
-        }
-
-        Text {
-            text: I18n.t("Informations")
-            anchors.verticalCenter: parent.verticalCenter
-            color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.65)
-            font.family: Theme.fontFamily
-            font.pixelSize: Theme.fontSize - 2
-        }
-    }
-
     Rectangle {
         visible: !launcher.appMode
         anchors.right: parent.right
@@ -185,7 +148,7 @@ Rectangle {
     Text {
         anchors.fill: parent
         anchors.leftMargin: 10 + (!launcher.appMode ? prefixOverlay.implicitWidth : 0)
-        anchors.rightMargin: launcher.appMode && !launcher.hasQuery ? 138 : 64
+        anchors.rightMargin: launcher.appMode ? 10 : 64
         verticalAlignment: TextInput.AlignVCenter
         text: launcher.activeApplet ? launcher.activeApplet.placeholder : I18n.t("Rechercher une application...")
         color: Qt.rgba(Theme.text.r, Theme.text.g, Theme.text.b, 0.6)

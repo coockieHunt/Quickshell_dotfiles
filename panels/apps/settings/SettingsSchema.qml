@@ -382,6 +382,14 @@ QtObject {
             icon: "search",
             sections: [
                 {
+                    title: I18n.t("Affichage"),
+                    fields: [
+                        { path: "launcher.detailsByDefault",
+                          label: I18n.t("Ouvrir le panneau d’informations par défaut"),
+                          type: "bool", defaultValue: false }
+                    ]
+                },
+                {
                     title: I18n.t("Mode flottant"),
                     fields: [
                         { path: "launcher.floatingSizePercent",

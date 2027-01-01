@@ -97,6 +97,8 @@ QtObject {
                 && validPrefix(launcher.termPrefix)
                 && validPrefix(launcher.calcPrefix)
                 && validPrefix(launcher.emojiPrefix)
+                && (launcher.detailsByDefault === undefined
+                    || typeof launcher.detailsByDefault === "boolean")
                 && (launcher.floatingSizePercent === undefined
                     || intInRange(launcher.floatingSizePercent, 20, 100))
                 && new Set(prefixes).size === prefixes.length)
